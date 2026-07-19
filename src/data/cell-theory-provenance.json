@@ -1,0 +1,23 @@
+{
+  "schema": "lifelens.cell-theory-provenance",
+  "version": 1,
+  "checkedAt": "2026-07-18",
+  "reviewStatus": "pending",
+  "reviewedAt": null,
+  "scopeNote": "This is a bounded introductory model. Scale values are order-of-magnitude teaching references, not measurements of one individual organism or a claim that every cell has the same size.",
+  "sources": [
+    { "id": "openstax-cells", "publisher": "OpenStax", "title": "Biology 2e, 4.1 Studying Cells", "url": "https://openstax.org/books/biology-2e/pages/4-1-studying-cells", "checkedAt": "2026-07-18", "locator": "Cell theory and cell-size sections" },
+    { "id": "openstax-tissues", "publisher": "OpenStax", "title": "Biology 2e, 4.2 Prokaryotic Cells", "url": "https://openstax.org/books/biology-2e/pages/4-2-prokaryotic-cells", "checkedAt": "2026-07-18", "locator": "Cell size and scale framing" }
+  ],
+  "statements": [
+    { "id": "organisms-made-of-cells", "text": "All living things are made of one or more cells.", "sourceIds": ["openstax-cells"] },
+    { "id": "cell-basic-unit", "text": "The cell is the basic unit of structure and function in living things.", "sourceIds": ["openstax-cells"] },
+    { "id": "cells-from-cells", "text": "All cells come from pre-existing cells.", "sourceIds": ["openstax-cells"] }
+  ],
+  "scaleReferences": [
+    { "id": "organism", "display": "about 1 m", "boundary": "Selected whole-human example only", "sourceIds": ["openstax-cells"] },
+    { "id": "tissue", "display": "about 1 mm", "boundary": "Selected teaching order; tissues vary", "sourceIds": ["openstax-cells"] },
+    { "id": "cell", "display": "about 10–100 μm", "boundary": "Cell types vary widely", "sourceIds": ["openstax-cells", "openstax-tissues"] },
+    { "id": "mitochondrion", "display": "about 1 μm", "boundary": "Order-of-magnitude teaching reference", "sourceIds": ["openstax-cells"] }
+  ]
+}

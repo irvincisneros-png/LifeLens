@@ -1,0 +1,27 @@
+{
+  "schema": "lifelens.cell-compare-provenance",
+  "version": 1,
+  "checkedAt": "2026-07-18",
+  "reviewStatus": "pending",
+  "reviewedAt": null,
+  "scopeNote": "Occurrences describe two selected typical eukaryotic teaching models. They do not claim that every plant or animal cell contains or visibly shows every listed structure.",
+  "sources": [
+    {
+      "id": "openstax-eukaryotic-cells",
+      "publisher": "OpenStax",
+      "title": "Biology 2e, 4.3 Eukaryotic Cells",
+      "url": "https://openstax.org/books/biology-2e/pages/4-3-eukaryotic-cells",
+      "checkedAt": "2026-07-18",
+      "locator": "Figure 4.8 and Animal Cells versus Plant Cells"
+    }
+  ],
+  "structures": [
+    { "id": "membrane", "label": "Cell membrane", "occurrence": "both", "sourceId": "openstax-eukaryotic-cells", "locator": "Figure 4.8; Plasma Membrane" },
+    { "id": "cytoplasm", "label": "Cytoplasm", "occurrence": "both", "sourceId": "openstax-eukaryotic-cells", "locator": "Figure 4.8; Cytoplasm" },
+    { "id": "nucleus", "label": "Nucleus containing DNA", "occurrence": "both", "sourceId": "openstax-eukaryotic-cells", "locator": "Figure 4.8; Nucleus" },
+    { "id": "mitochondria", "label": "Mitochondria", "occurrence": "both", "sourceId": "openstax-eukaryotic-cells", "locator": "Figure 4.8; Mitochondria" },
+    { "id": "cell-wall", "label": "Cell wall", "occurrence": "plant-model", "sourceId": "openstax-eukaryotic-cells", "locator": "Figure 4.8; Cell Wall" },
+    { "id": "chloroplast", "label": "Chloroplast", "occurrence": "plant-model", "sourceId": "openstax-eukaryotic-cells", "locator": "Figure 4.8; Chloroplasts", "limit": "Recorded only for the selected plant teaching model." },
+    { "id": "vacuole", "label": "Large central vacuole", "occurrence": "plant-model", "sourceId": "openstax-eukaryotic-cells", "locator": "Figure 4.8; Central Vacuole", "limit": "Recorded only for the selected typical plant teaching model." }
+  ]
+}

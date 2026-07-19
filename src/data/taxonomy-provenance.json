@@ -1,0 +1,124 @@
+{
+  "schema": "lifelens.taxonomy-provenance",
+  "version": 1,
+  "checkedAt": "2026-07-17",
+  "reviewStatus": "pending",
+  "reviewedAt": null,
+  "scopeNote": "A bounded teaching snapshot of the seven required ranks. Intermediate ranks shown by the source are deliberately omitted; taxonomic concepts and accepted combinations can be revised.",
+  "namingSources": [
+    {
+      "id": "iczn-article-5",
+      "title": "ICZN Article 5: Principle of Binominal Nomenclature",
+      "url": "https://code.iczn.org/chapter-2-the-number-of-words-in-the-scientific-names-of-animals/article-5-principle-of-binominal-nomenclature/",
+      "checkedAt": "2026-07-17"
+    },
+    {
+      "id": "iczn-appendix-b",
+      "title": "ICZN Appendix B: General Recommendations",
+      "url": "https://code.iczn.org/appendices/appendix-b-general-recommendations/",
+      "checkedAt": "2026-07-17"
+    }
+  ],
+  "taxa": [
+    {
+      "id": "eastern-grey-kangaroo",
+      "commonName": "Eastern grey kangaroo",
+      "acceptedScientificName": "Macropus giganteus",
+      "specificEpithet": "giganteus",
+      "rankPath": {
+        "kingdom": "Animalia",
+        "phylum": "Chordata",
+        "class": "Mammalia",
+        "order": "Diprotodontia",
+        "family": "Macropodidae",
+        "genus": "Macropus",
+        "species": "Macropus giganteus"
+      },
+      "synonyms": ["Macropus major", "Dipus tridactylus", "Kangurus labiatus", "Halmaturus griseofuscus"],
+      "source": {
+        "id": "afd-macropus-giganteus",
+        "title": "Australian Faunal Directory: Macropus giganteus",
+        "url": "https://biodiversity.org.au/afd/taxa/Macropus_giganteus",
+        "publisher": "Australian Biological Resources Study",
+        "sourceLastModified": "2023-02-04",
+        "checkedAt": "2026-07-17"
+      },
+      "revisionNote": "AFD and its current ALA record mark Macropus giganteus as the accepted combination. Similar-looking genus names must not be substituted from another macropod species."
+    },
+    {
+      "id": "common-wombat",
+      "commonName": "Common wombat",
+      "acceptedScientificName": "Vombatus ursinus",
+      "specificEpithet": "ursinus",
+      "rankPath": {
+        "kingdom": "Animalia",
+        "phylum": "Chordata",
+        "class": "Mammalia",
+        "order": "Diprotodontia",
+        "family": "Vombatidae",
+        "genus": "Vombatus",
+        "species": "Vombatus ursinus"
+      },
+      "synonyms": [],
+      "source": {
+        "id": "afd-vombatus-ursinus",
+        "title": "Australian Faunal Directory: Vombatus ursinus",
+        "url": "https://biodiversity.org.au/afd/taxa/Vombatus_ursinus",
+        "publisher": "Australian Biological Resources Study",
+        "sourceLastModified": "2023-02-04",
+        "checkedAt": "2026-07-17"
+      },
+      "revisionNote": "This route records the seven required ranks from the checked AFD concept and omits intervening ranks such as subclass and suborder."
+    },
+    {
+      "id": "eastern-blue-tongue",
+      "commonName": "Eastern blue-tongue lizard",
+      "acceptedScientificName": "Tiliqua scincoides",
+      "specificEpithet": "scincoides",
+      "rankPath": {
+        "kingdom": "Animalia",
+        "phylum": "Chordata",
+        "class": "Reptilia",
+        "order": "Squamata",
+        "family": "Scincidae",
+        "genus": "Tiliqua",
+        "species": "Tiliqua scincoides"
+      },
+      "synonyms": [],
+      "source": {
+        "id": "afd-tiliqua-scincoides",
+        "title": "Australian Faunal Directory: Tiliqua scincoides",
+        "url": "https://biodiversity.org.au/afd/taxa/Tiliqua_scincoides",
+        "publisher": "Australian Biological Resources Study",
+        "sourceLastModified": "2025-05-14",
+        "checkedAt": "2026-07-17"
+      },
+      "revisionNote": "The checked AFD path includes additional intermediate ranks; only the seven syllabus ranks are assessed here."
+    },
+    {
+      "id": "eastern-brown-snake",
+      "commonName": "Eastern brown snake",
+      "acceptedScientificName": "Pseudonaja textilis",
+      "specificEpithet": "textilis",
+      "rankPath": {
+        "kingdom": "Animalia",
+        "phylum": "Chordata",
+        "class": "Reptilia",
+        "order": "Squamata",
+        "family": "Elapidae",
+        "genus": "Pseudonaja",
+        "species": "Pseudonaja textilis"
+      },
+      "synonyms": [],
+      "source": {
+        "id": "afd-pseudonaja-textilis",
+        "title": "Australian Faunal Directory: Pseudonaja textilis",
+        "url": "https://biodiversity.org.au/afd/taxa/Pseudonaja_textilis",
+        "publisher": "Australian Biological Resources Study",
+        "sourceLastModified": "2024-02-07",
+        "checkedAt": "2026-07-17"
+      },
+      "revisionNote": "The checked AFD path includes additional intermediate ranks; only the seven syllabus ranks are assessed here."
+    }
+  ]
+}

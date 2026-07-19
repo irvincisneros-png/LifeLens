@@ -1,0 +1,33 @@
+{
+  "schema": "lifelens.cell-specialisation-provenance",
+  "version": 1,
+  "checkedAt": "2026-07-18",
+  "reviewStatus": "pending",
+  "reviewedAt": null,
+  "scopeNote": "These are selected teaching examples of structure–function relationships. They do not say that every cell of a named type has an identical shape, size or internal detail. This route is not a prepared-slide practical and does not claim a microscope observation.",
+  "sources": [
+    {"id":"openstax-blood","publisher":"OpenStax","title":"Biology 2e, 40.2 Components of the Blood","url":"https://openstax.org/books/biology-2e/pages/40-2-components-of-the-blood","checkedAt":"2026-07-18","locator":"Erythrocyte oxygen transport; mature mammalian red cells"},
+    {"id":"ncbi-rbc","publisher":"NCBI Bookshelf","title":"Histology, Red Blood Cell","url":"https://www.ncbi.nlm.nih.gov/books/NBK539702/","checkedAt":"2026-07-18","locator":"Mature erythrocyte biconcave, anucleated morphology"},
+    {"id":"openstax-neuron","publisher":"OpenStax","title":"Anatomy and Physiology 2e, 12.2 Nervous Tissue","url":"https://openstax.org/books/anatomy-and-physiology-2e/pages/12-2-nervous-tissue","checkedAt":"2026-07-18","locator":"Neuron processes, dendrites and axon; electrical signalling"},
+    {"id":"openstax-muscle","publisher":"OpenStax","title":"Anatomy and Physiology 2e, 10.2 Skeletal Muscle","url":"https://openstax.org/books/anatomy-and-physiology-2e/pages/10-2-skeletal-muscle","checkedAt":"2026-07-18","locator":"Long multinucleated fibres, myofibrils and contraction"},
+    {"id":"openstax-roots","publisher":"OpenStax","title":"Biology 2e, 30.3 Roots","url":"https://openstax.org/books/biology-2e/pages/30-3-roots","checkedAt":"2026-07-18","locator":"Root hairs extend epidermal cells and increase absorption surface area"},
+    {"id":"openstax-leaves","publisher":"OpenStax","title":"Biology 2e, 30.4 Leaves","url":"https://openstax.org/books/biology-2e/pages/30-4-leaves","checkedAt":"2026-07-18","locator":"Palisade mesophyll packing, chloroplasts, xylem vessels"},
+    {"id":"openstax-stems","publisher":"OpenStax","title":"Biology 2e, 30.2 Stems","url":"https://openstax.org/books/biology-2e/pages/30-2-stems","checkedAt":"2026-07-18","locator":"Vessel elements, perforation plates and water conduction"},
+    {"id":"openstax-organisation","publisher":"OpenStax","title":"Biology 2e, 1.2 Themes and Concepts of Biology","url":"https://openstax.org/books/biology-2e/pages/1-2-themes-and-concepts-of-biology","checkedAt":"2026-07-18","locator":"Cells → tissues → organs → organ systems → organisms"}
+  ],
+  "cases": [
+    {"id":"mature-rbc","label":"Mature mammalian red blood cell","featureId":"rbc-shape","feature":"Biconcave shape and no nucleus at maturity","function":"Carries oxygen in the blood","sourceIds":["openstax-blood","ncbi-rbc"],"limit":"This is a mature mammalian example; do not use it as a hierarchy chain in this activity."},
+    {"id":"neuron","label":"Neuron","featureId":"neuron-processes","feature":"Long axon and branching dendrites","function":"Receives and transmits electrical signals","sourceIds":["openstax-neuron"],"limit":"Neurons vary in shape and connections."},
+    {"id":"skeletal-muscle-fibre","label":"Skeletal muscle fibre","featureId":"muscle-myofibrils","feature":"Long fibre containing many myofibrils","function":"Shortens to help produce movement","sourceIds":["openstax-muscle"],"limit":"A fibre is one specialised cell, not the whole biceps muscle."},
+    {"id":"root-hair-cell","label":"Root hair cell","featureId":"root-hair-extension","feature":"Long hair-like extension","function":"Absorbs water and mineral ions from soil","sourceIds":["openstax-roots"],"limit":"The extension increases surface area; it does not pump all water by itself."},
+    {"id":"palisade-mesophyll-cell","label":"Palisade mesophyll cell","featureId":"palisade-chloroplasts","feature":"Tightly packed, column-shaped cell with many chloroplasts","function":"Supports photosynthesis in a leaf","sourceIds":["openstax-leaves"],"limit":"This is a common leaf arrangement, not a claim about every plant cell."},
+    {"id":"xylem-vessel-element","label":"Xylem vessel element","featureId":"xylem-perforations","feature":"Dead at maturity, lignified walls and perforated end walls","function":"Conducts water and helps support the plant","sourceIds":["openstax-stems","openstax-leaves"],"limit":"A vessel is made from connected vessel elements; xylem also contains other cell types."}
+  ],
+  "hierarchies": [
+    {"caseId":"skeletal-muscle-fibre","chain":["skeletal muscle fibre","skeletal muscle tissue","biceps brachii","muscular system","human"]},
+    {"caseId":"neuron","chain":["neuron","nervous tissue","brain","nervous system","human"]},
+    {"caseId":"root-hair-cell","chain":["root hair cell","root epidermal tissue","root","root system","flowering plant"]},
+    {"caseId":"palisade-mesophyll-cell","chain":["palisade mesophyll cell","palisade tissue","leaf","shoot system","flowering plant"]},
+    {"caseId":"xylem-vessel-element","chain":["xylem vessel element","xylem tissue","stem","shoot system","flowering plant"]}
+  ]
+}

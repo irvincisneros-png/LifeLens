@@ -1,0 +1,49 @@
+{
+  "artifact": "LifeLens structural comparison semantic teaching dataset",
+  "version": 1,
+  "accessedAt": "2026-07-17",
+  "review": {
+    "status": "pending",
+    "required": ["science", "accessibility", "classroom-flow"],
+    "note": "No external images, diagrams or generated media are displayed. The route renders sourced textual/semantic teaching records only."
+  },
+  "processing": "Claims are reduced to the stated structural-feature teaching notes. Unknown/not visible and uncertain states are retained; no source is used to infer absence or phylogeny.",
+  "records": [
+    {
+      "specimenId": "common-wombat",
+      "taxon": "Vombatus ursinus",
+      "sourceUrl": "https://australian.museum/learn/animals/mammals/bare-nosed-wombat/",
+      "sourceOrganisation": "Australian Museum",
+      "attribution": "Australian Museum, Bare-nosed Wombat",
+      "licence": "Source page consulted as textual reference only; no media copied or redistributed. Rights remain with the source.",
+      "evidenceUse": "coarse hair/coat and visible body structure teaching note"
+    },
+    {
+      "specimenId": "eastern-grey-kangaroo",
+      "taxon": "Macropus giganteus",
+      "sourceUrl": "https://www.environment.nsw.gov.au/sites/default/files/wildlife-trade-management-plan-commercial-harvest-kangaroos-220031.pdf",
+      "sourceOrganisation": "NSW Department of Climate Change, Energy, the Environment and Water",
+      "attribution": "NSW Wildlife Trade Management Plan for the Commercial Harvest of Kangaroos in New South Wales 2022–26",
+      "licence": "Government source consulted as textual reference only; no media copied or redistributed.",
+      "evidenceUse": "grey/grey-brown fur teaching inference"
+    },
+    {
+      "specimenId": "eastern-brown-snake",
+      "taxon": "Pseudonaja textilis",
+      "sourceUrl": "https://australian.museum/learn/animals/reptiles/eastern-brown-snake/",
+      "sourceOrganisation": "Australian Museum",
+      "attribution": "Australian Museum, Eastern Brown Snake",
+      "licence": "Source page consulted as textual reference only; no media copied or redistributed. Rights remain with the source.",
+      "evidenceUse": "smooth, slightly glossy body scales teaching note"
+    },
+    {
+      "specimenId": "eastern-blue-tongue",
+      "taxon": "Tiliqua scincoides",
+      "sourceUrl": "https://australian.museum/learn/animals/reptiles/eastern-blue-tongue-lizard/",
+      "sourceOrganisation": "Australian Museum",
+      "attribution": "Australian Museum, Eastern Blue-tongue Lizard",
+      "licence": "Source page consulted as textual reference only; no media copied or redistributed. Rights remain with the source.",
+      "evidenceUse": "overlapping scales and adult thick bony scales teaching note"
+    }
+  ]
+}

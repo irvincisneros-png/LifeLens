@@ -1,0 +1,69 @@
+{
+  "sources": [
+    { "id": "nsw-lake", "publisher": "NSW Environment and Heritage", "title": "Lake Illawarra estuary", "url": "https://www.environment.nsw.gov.au/topics/water/estuaries/estuaries-of-nsw/lake-illawarra", "checkedAt": "2026-07-18", "publishedOrUpdated": "Updated 03 March 2026", "locator": "‘Threatened species’ and ‘Water quality report card’ sections", "evidenceBasis": "local-habitat-occurrence" },
+    { "id": "wcc-access", "publisher": "City of Wollongong", "title": "Nature-based activities around Lake Illawarra", "url": "https://www.wollongong.nsw.gov.au/council/news/articles/2025/april-2025/fast-five-free-nature-based-family-fun-around-lake-illawarra", "checkedAt": "2026-07-18", "publishedOrUpdated": "Published April 2025", "locator": "Hooka Point, Hooka Creek Bridge and Mullet Creek Bridge list item", "evidenceBasis": "site-access" },
+    { "id": "wcc-lake", "publisher": "City of Wollongong", "title": "Lake Illawarra", "url": "https://www.wollongong.nsw.gov.au/environment/coast-and-waterways/lake-illawarra", "checkedAt": "2026-07-18", "publishedOrUpdated": "Current council page checked 18 July 2026", "locator": "Protected plant communities paragraph", "evidenceBasis": "local-habitat-occurrence" },
+    { "id": "nsw-estuary-plants", "publisher": "NSW Environment and Heritage", "title": "Plants in estuaries", "url": "https://www.environment.nsw.gov.au/topics/water/estuaries/biodiversity-in-estuaries/plants-in-estuaries", "checkedAt": "2026-07-18", "publishedOrUpdated": "Current NSW guidance checked 18 July 2026", "locator": "Mangrove adaptations: saline, waterlogged mud and aerial roots", "evidenceBasis": "general-adaptation" },
+    { "id": "nsw-entrance", "publisher": "NSW Environment and Heritage", "title": "Estuary entrance management", "url": "https://www.environment.nsw.gov.au/topics/water/estuaries/protecting-and-managing-estuaries/estuary-entrance-management", "checkedAt": "2026-07-18", "publishedOrUpdated": "Current NSW guidance checked 18 July 2026", "locator": "Lake Illawarra case study: training walls, tidal patterns, water flows and saltmarsh communities", "evidenceBasis": "management-context" },
+    { "id": "apc-grey-mangrove", "publisher": "Australian Plant Census, Council of Heads of Australasian Herbaria", "title": "Avicennia marina subsp. australasica", "url": "https://biodiversity.org.au/nsl/services/apc-format/display/82164", "checkedAt": "2026-07-18", "publishedOrUpdated": "Current nomenclatural record checked 18 July 2026", "locator": "Accepted-name record", "evidenceBasis": "taxonomy-reference" },
+    { "id": "apc-swamp-oak", "publisher": "Australian Plant Census, Council of Heads of Australasian Herbaria", "title": "Casuarina glauca", "url": "https://biodiversity.org.au/nsl/services/apc-format/display/55965", "checkedAt": "2026-07-18", "publishedOrUpdated": "Current nomenclatural record checked 18 July 2026", "locator": "Accepted-name record", "evidenceBasis": "taxonomy-reference" },
+    { "id": "nsw-little-tern", "publisher": "NSW Environment and Heritage", "title": "Little tern profile", "url": "https://www.environment.nsw.gov.au/threatenedspeciesapp/profile.aspx?id=10711", "checkedAt": "2026-07-18", "publishedOrUpdated": "Current species profile checked 18 July 2026", "locator": "Scientific name, description, habitat and behaviour sections", "evidenceBasis": "species-reference" }
+  ],
+  "conditions": [
+    { "id": "tide", "label": "Tidal water movement", "evidence": "Lake Illawarra is permanently open to the sea through training walls; altered tide heights and water flows affect the foreshore ecosystem.", "sourceIds": ["nsw-lake", "nsw-entrance"] },
+    { "id": "salinity", "label": "Salty estuarine water", "evidence": "The Lake Illawarra entrance-management case study reports an increase or stabilisation of salinity when an estuary becomes more ocean-like.", "sourceIds": ["nsw-entrance"] },
+    { "id": "soft-sediment", "label": "Soft, oxygen-poor estuarine sediment", "evidence": "NSW estuary guidance explains that mangroves grow in saline, waterlogged mud and have structures associated with low-oxygen sediment.", "sourceIds": ["nsw-estuary-plants"] },
+    { "id": "stormwater", "label": "Changing catchment inputs", "evidence": "The Lake Illawarra Coastal Management Program identifies stormwater, sediments and nutrients among pressures on estuary health.", "sourceIds": ["nsw-entrance"] }
+  ],
+  "observations": [
+    { "id": "mangrove-roots", "title": "Mangrove pneumatophores (aerial roots)", "observation": "The adaptation source describes mangrove aerial roots in saline, waterlogged mud. The Lake Illawarra route uses this as a general adaptation explanation; it does not claim a photographed root is a local measurement.", "note": "General adaptation evidence is intentionally distinguished from local habitat occurrence. It is the only feature-condition explanation assessed in this version.", "sourceIds": ["nsw-estuary-plants"] },
+    { "id": "saltmarsh-stems", "title": "Saltmarsh stems", "observation": "Lake Illawarra has protected saltmarsh plant communities. Describe the stem form supplied in the observation record without treating a still image as a population survey.", "note": "Saltmarsh is habitat for birds and fish; this activity does not infer an individual species from a distant view.", "sourceIds": ["wcc-lake"] },
+    { "id": "swamp-oak", "title": "Swamp-oak floodplain forest", "observation": "Lake Illawarra includes protected swamp-oak floodplain forest, which provides food and habitat for local birds and fish.", "note": "This is a habitat observation, not evidence of the diet or presence of a particular animal at one moment.", "sourceIds": ["wcc-lake"] },
+    { "id": "shorebird-habitat", "title": "Estuary bird habitat", "observation": "Lake Illawarra provides habitat for threatened species including the little tern; the site also has viewing infrastructure and mainly sealed paths at Hooka Point and the creek bridges.", "note": "A habitat record does not establish that a threatened bird is present during a particular visit.", "sourceIds": ["nsw-lake", "wcc-access"] }
+  ],
+  "organismSurveyDataset": [
+    {
+      "id": "grey-mangrove",
+      "temporaryId": "Plant A — mangrove form",
+      "acceptedId": "Avicennia marina subsp. australasica",
+      "commonName": "grey mangrove",
+      "structuralFeatures": "Opposite, simple leaves on a woody stem; many upright pencil-like pneumatophores are shown emerging separately from soft sediment.",
+      "microhabitat": "Intertidal estuary fringe with saline, waterlogged mud.",
+      "conditions": "Tidal water, salinity and soft sediment that may contain little oxygen.",
+      "behaviourOrForm": "Root and leaf form shown; no movement, growth rate or physiological process is observed.",
+      "adaptationEvidence": "NSW guidance links mangrove aerial roots with saline, waterlogged mud. The diagram shows the named structures but does not itself prove gas exchange or local presence.",
+      "uncertainty": "The local source establishes mangrove-community context, not that this species or this individual was observed at Hooka Point today.",
+      "sourceIds": ["apc-grey-mangrove", "wcc-lake", "nsw-estuary-plants"],
+      "diagramKind": "data-native-teaching-schematic"
+    },
+    {
+      "id": "swamp-oak",
+      "temporaryId": "Plant B — jointed branchlet form",
+      "acceptedId": "Casuarina glauca",
+      "commonName": "swamp oak",
+      "structuralFeatures": "Fine green jointed branchlets and small cone-like fruiting structures are shown on a woody branch.",
+      "microhabitat": "Swamp-oak floodplain forest beside the estuary fringe.",
+      "conditions": "Low-lying coastal floodplain influenced by changing water and catchment conditions.",
+      "behaviourOrForm": "Branchlet and fruiting form shown; no animal use, reproduction event or growth is observed.",
+      "adaptationEvidence": "The sources support the accepted name and local plant-community context; they do not provide a feature–condition mechanism assessed by this activity.",
+      "uncertainty": "A schematic branch cannot establish abundance, age, health, exact location or use by birds and fish.",
+      "sourceIds": ["apc-swamp-oak", "wcc-lake"],
+      "diagramKind": "data-native-teaching-schematic"
+    },
+    {
+      "id": "little-tern",
+      "temporaryId": "Bird C — small tern form",
+      "acceptedId": "Sternula albifrons",
+      "commonName": "little tern",
+      "structuralFeatures": "Small streamlined bird form with long pointed wings, a forked tail and short legs; the teaching diagram avoids diagnostic colour claims.",
+      "microhabitat": "Open estuary water and exposed sand or shoreline habitat; no nest or sensitive location is depicted.",
+      "conditions": "Tidal estuary habitat where water level, season and human disturbance can change.",
+      "behaviourOrForm": "Flight form shown only. Feeding, nesting, calling and presence at a particular time are not observed.",
+      "adaptationEvidence": "The NSW profile supplies species description and habitat context; this route does not assess a causal adaptation mechanism for the bird.",
+      "uncertainty": "Lake Illawarra habitat records do not prove a little tern was present in this virtual snapshot, and the schematic is not an identification photograph.",
+      "sourceIds": ["nsw-little-tern", "nsw-lake"],
+      "diagramKind": "data-native-teaching-schematic"
+    }
+  ],
+  "review": { "checkedAt": "2026-07-18", "reviewStatus": "pending", "reviewedAt": null, "scopeNote": "Source-linked text records and original data-native teaching schematics are used. Schematics are explanatory form diagrams—not organism photographs, field observations or identification evidence—and the activity cannot replace fieldwork or establish presence from a single snapshot." }
+}

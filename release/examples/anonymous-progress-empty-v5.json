@@ -1,0 +1,51 @@
+{
+  "schema": "lifelens.progress-evidence-export",
+  "version": 5,
+  "exportedAt": "2026-07-18T00:00:00.000Z",
+  "anonymous": true,
+  "bundles": {
+    "microscope": {
+      "schema": "lifelens.microscope-evidence-export",
+      "version": 1,
+      "exportedAt": "2026-07-18T00:00:00.000Z",
+      "anonymous": true,
+      "records": []
+    },
+    "classification": {
+      "schema": "lifelens.classification-evidence",
+      "version": 2,
+      "applicationVersion": "1.0.0-rc.1",
+      "updatedAt": "2026-07-18T00:00:00.000Z",
+      "records": []
+    },
+    "living": {
+      "schema": "lifelens.living-evidence",
+      "version": 1,
+      "applicationVersion": "1.0.0-rc.1",
+      "updatedAt": "2026-07-18T00:00:00.000Z",
+      "records": []
+    },
+    "cells": {
+      "schema": "lifelens.cells-evidence",
+      "version": 1,
+      "applicationVersion": "1.0.0-rc.1",
+      "updatedAt": "2026-07-18T00:00:00.000Z",
+      "records": []
+    },
+    "preparedSlides": {
+      "schema": "lifelens.prepared-slides-evidence",
+      "version": 1,
+      "applicationVersion": "1.0.0-rc.1",
+      "configSha256": "sha256:5aa88fdcec72b86d15ec106a3443bda49f4e1c32ca2b8f7d17ff06c2c31f68af",
+      "updatedAt": "2026-07-18T00:00:00.000Z",
+      "records": []
+    },
+    "dossier": {
+      "schema": "lifelens.kangaroo-dossier-evidence",
+      "version": 1,
+      "applicationVersion": "1.0.0-rc.1",
+      "updatedAt": "2026-07-18T00:00:00.000Z",
+      "records": []
+    }
+  }
+}

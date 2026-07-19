@@ -1,0 +1,16 @@
+{
+  "schema": "lifelens.cell-organelles-provenance",
+  "version": 1,
+  "checkedAt": "2026-07-18",
+  "reviewStatus": "pending",
+  "reviewedAt": null,
+  "scopeNote": "Functions are introductory summaries. Real cell processes involve many interacting structures and steps; diagram labels do not establish microscope visibility.",
+  "sources": [{"id":"openstax-eukaryotic-cells","title":"Biology 2e, 4.3 Eukaryotic Cells","publisher":"OpenStax","url":"https://openstax.org/books/biology-2e/pages/4-3-eukaryotic-cells","licence":"CC BY 4.0","checkedAt":"2026-07-18"}],
+  "structures": [
+    {"id":"membrane","label":"Cell membrane","function":"A selectively permeable boundary that regulates movement of substances into and out of the cell.","sourceId":"openstax-eukaryotic-cells","locator":"Plasma Membrane"},
+    {"id":"cytoplasm","label":"Cytoplasm","function":"The cell region containing cytosol and organelles, where many chemical reactions occur.","sourceId":"openstax-eukaryotic-cells","locator":"Cytoplasm"},
+    {"id":"nucleus","label":"Nucleus containing DNA","function":"Contains most of the cell’s DNA; gene expression helps regulate cell activities.","sourceId":"openstax-eukaryotic-cells","locator":"The Nucleus & Ribosomes"},
+    {"id":"mitochondria","label":"Mitochondria","function":"Sites of cellular respiration that transfer energy from food molecules for cell activities.","sourceId":"openstax-eukaryotic-cells","locator":"Mitochondria"},
+    {"id":"chloroplasts","label":"Chloroplasts","function":"Sites of photosynthesis in plant and algal cells, using light energy to build energy-rich chemical substances.","sourceId":"openstax-eukaryotic-cells","locator":"Chloroplasts"}
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "schema": "lifelens.kangaroo-dossier-provenance",
+  "version": 1,
+  "checkedAt": "2026-07-18",
+  "reviewStatus": "pending",
+  "reviewedAt": null,
+  "scopeNote": "A bounded, text-only teaching dossier. Claims are paraphrased from the registered sources and are not direct observations by LifeLens.",
+  "organism": {
+    "id": "eastern-grey-kangaroo",
+    "commonName": "Eastern grey kangaroo",
+    "scientificName": "Macropus giganteus",
+    "taxonomySourceId": "afd-macropus-giganteus",
+    "taxonomy": { "kingdom": "Animalia", "phylum": "Chordata", "class": "Mammalia", "order": "Diprotodontia", "family": "Macropodidae", "genus": "Macropus", "species": "Macropus giganteus" }
+  },
+  "sources": [
+    { "id": "australian-museum-eastern-grey", "title": "Eastern Grey Kangaroo", "publisher": "Australian Museum", "url": "https://australian.museum/learn/animals/mammals/eastern-grey-kangaroo/", "publishedOrUpdated": "Updated 10 December 2025", "checkedAt": "2026-07-18", "scope": "organism-specific", "use": "Identity, habitat, diet, behaviour/adaptation and reproduction/development." },
+    { "id": "afd-macropus-giganteus", "title": "Australian Faunal Directory: Macropus giganteus", "publisher": "Australian Biological Resources Study", "url": "https://biodiversity.org.au/afd/taxa/Macropus_giganteus", "publishedOrUpdated": "4 February 2023", "checkedAt": "2026-07-17", "scope": "organism-specific", "use": "Accepted scientific name and seven-rank teaching snapshot." },
+    { "id": "openstax-cell-theory", "title": "Biology 2e, 4.1 Studying Cells", "publisher": "OpenStax", "url": "https://openstax.org/books/biology-2e/pages/4-1-studying-cells", "publishedOrUpdated": "Biology 2e", "checkedAt": "2026-07-18", "scope": "general-biology", "use": "Cell theory connection.", "licence": "CC BY 4.0" },
+    { "id": "openstax-eukaryotic-cell", "title": "Biology 2e, 4.2 Prokaryotic Cells", "publisher": "OpenStax", "url": "https://openstax.org/books/biology-2e/pages/4-2-prokaryotic-cells", "publishedOrUpdated": "Biology 2e", "checkedAt": "2026-07-18", "scope": "general-biology", "use": "Eukaryotic-cell comparison context.", "licence": "CC BY 4.0" },
+    { "id": "openstax-respiration", "title": "Biology 2e, 7.2 Glycolysis", "publisher": "OpenStax", "url": "https://openstax.org/books/biology-2e/pages/7-2-glycolysis", "publishedOrUpdated": "Biology 2e", "checkedAt": "2026-07-18", "scope": "general-biology", "use": "Cellular-respiration connection.", "licence": "CC BY 4.0" },
+    { "id": "openstax-homeostasis", "title": "Biology 2e, 33.3 Homeostasis", "publisher": "OpenStax", "url": "https://openstax.org/books/biology-2e/pages/33-3-homeostasis", "publishedOrUpdated": "Biology 2e", "checkedAt": "2026-07-18", "scope": "mammal-general", "use": "Mammal regulation context; not direct observation of this species.", "licence": "CC BY-NC-SA 4.0" },
+    { "id": "openstax-nitrogenous-wastes", "title": "Biology 2e, 41.4 Nitrogenous Wastes", "publisher": "OpenStax", "url": "https://openstax.org/books/biology-2e/pages/41-4-nitrogenous-wastes", "publishedOrUpdated": "Biology 2e", "checkedAt": "2026-07-18", "scope": "mammal-general", "use": "Mammals convert ammonia to urea and excrete it; not direct observation of this species.", "licence": "CC BY-NC-SA 4.0" }
+  ],
+  "livingCharacteristics": [
+    { "id": "cellular-organisation", "label": "Cellular organisation", "sourceIds": ["openstax-cell-theory", "openstax-eukaryotic-cell"], "scope": "general-biology", "claim": "Animal organisms are made of eukaryotic cells; this general source does not directly examine an eastern grey kangaroo." },
+    { "id": "energy-use", "label": "Energy use", "sourceIds": ["australian-museum-eastern-grey", "openstax-respiration"], "scope": "organism-specific + general-biology", "claim": "The species page describes a herbivorous diet; cellular respiration is a general biology connection, not a direct species measurement." },
+    { "id": "response", "label": "Response", "sourceIds": ["australian-museum-eastern-grey"], "scope": "organism-specific", "claim": "The species page describes behaviour in relation to conditions and activity." },
+    { "id": "growth-development", "label": "Growth and development", "sourceIds": ["australian-museum-eastern-grey"], "scope": "organism-specific", "claim": "The species page describes development of young." },
+    { "id": "reproduction-life-cycle", "label": "Reproduction and life cycle", "sourceIds": ["australian-museum-eastern-grey"], "scope": "organism-specific", "claim": "The species page describes reproduction and pouch development." },
+    { "id": "waste-removal", "label": "Waste removal", "sourceIds": ["openstax-nitrogenous-wastes"], "scope": "mammal-general", "claim": "Mammals convert ammonia to urea and excrete it; this is mammal-general evidence, not a direct observation of this species." },
+    { "id": "regulation", "label": "Regulation", "sourceIds": ["openstax-homeostasis"], "scope": "mammal-general", "claim": "Mammals regulate internal conditions; this is mammal-general context, not direct observation of this species." },
+    { "id": "movement", "label": "Movement", "sourceIds": ["australian-museum-eastern-grey"], "scope": "organism-specific", "claim": "The species page describes movement and behaviour, but movement alone is not proof that something is living." }
+  ],
+  "habitat": { "sourceId": "australian-museum-eastern-grey", "claim": "The Australian Museum describes habitats ranging from semi-arid mallee scrub through woodlands, some farmland with remnant vegetation and forest; it says eastern grey kangaroos tend to favour denser scrubs and forests." },
+  "adaptation": { "sourceId": "australian-museum-eastern-grey", "feature": "Leg tendons", "condition": "fast hopping", "mechanism": "The source describes kangaroo leg tendons acting like sprung ropes that help propel the animal at fast speed with minimum effort. This is a source-backed movement mechanism, not evidence of intention or a measurement for every individual.", "limitation": "The source is descriptive. It does not measure tendon force, energy cost or speed for a particular eastern grey kangaroo in a particular habitat." },
+  "visual": {
+    "mode": "code-native-svg",
+    "status": "valid",
+    "title": "Diagrammatic eastern grey kangaroo evidence map",
+    "note": "An original LifeLens schematic that maps source-scoped dossier claims. It is not a photograph, field observation, identification tool, scale drawing, or organism-evidence asset.",
+    "rights": "Original LifeLens code-native SVG; no third-party organism media is copied or redistributed.",
+    "provenance": "Labels are paraphrased from the registered Australian Museum, Australian Faunal Directory and OpenStax source cards; each label retains its stated scope."
+  }
+}

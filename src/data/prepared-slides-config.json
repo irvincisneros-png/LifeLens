@@ -1,0 +1,20 @@
+{
+  "schema": "lifelens.prepared-slides-config",
+  "version": 1,
+  "activityVersion": "stage-5.1",
+  "outcome": "3.2.11",
+  "categories": [
+    {"id":"animal-epithelial","label":"Animal epithelial prepared slide","kind":"animal","visibleFeatures":["cells in a sheet or layer","cell boundaries","nuclei or darker internal regions","an uneven or folded edge"]},
+    {"id":"plant-conducting-tissue","label":"Plant conducting-tissue prepared section","kind":"plant","visibleFeatures":["tube-like spaces or vessels","thicker cell walls","repeating tissue pattern","a boundary between tissue regions"]}
+  ],
+  "safety": [
+    "Follow the teacher-led school practical instructions for the equipment and prepared slides in use.",
+    "Handle the microscope and glass slides only as your teacher directs; report damage or a spill immediately.",
+    "This record does not provide sampling, culturing, staining or preparation instructions."
+  ],
+  "provenance": {
+    "sourceTitle": "Teacher-supervised prepared-slide practical scaffold",
+    "scope": "Released categories are bounded labels for a real practical, not a simulation, verified observation, or school-specific approval.",
+    "sha256": "sha256:5aa88fdcec72b86d15ec106a3443bda49f4e1c32ca2b8f7d17ff06c2c31f68af"
+  }
+}

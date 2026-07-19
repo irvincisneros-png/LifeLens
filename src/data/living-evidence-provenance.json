@@ -1,0 +1,205 @@
+{
+  "schema": "lifelens.living-evidence-provenance",
+  "version": 1,
+  "checkedAt": "2026-07-17",
+  "reviewStatus": "pending",
+  "reviewedAt": null,
+  "scopeNote": "A bounded Year 7 body-of-evidence teaching set. Every scientific claim is paraphrased from the named source. Human science review is pending.",
+  "rightsNote": "No source image, diagram or extended wording is reproduced. The interface uses paraphrased facts and original semantic/CSS diagrams only.",
+  "sharedSources": [
+    {
+      "id": "openstax-life-characteristics",
+      "title": "Themes and Concepts of Biology",
+      "publisher": "OpenStax",
+      "url": "https://openstax.org/books/concepts-biology/pages/1-1-themes-and-concepts-of-biology",
+      "publishedOrUpdated": "No visible page date",
+      "checkedAt": "2026-07-17"
+    }
+  ],
+  "sources": [
+    { "id": "kew-seed", "title": "What is a seed?", "publisher": "Royal Botanic Gardens, Kew", "url": "https://www.kew.org/read-and-watch/what-is-a-seed", "publishedOrUpdated": "No visible page date", "checkedAt": "2026-07-17" },
+    { "id": "usda-seed-viability", "title": "Oxygen uptake and seed viability research record", "publisher": "United States Department of Agriculture Agricultural Research Service", "url": "https://www.ars.usda.gov/research/publications/publication/?seqNo115=143457", "publishedOrUpdated": "Published 2004-03-01; page modified 2026-07-13", "checkedAt": "2026-07-17" },
+    { "id": "fao-artemia-biology", "title": "Manual on the production and use of live food for aquaculture, section 4.1", "publisher": "Food and Agriculture Organization of the United Nations", "url": "https://www.fao.org/4/W3732E/w3732e0m.htm", "publishedOrUpdated": "1996", "checkedAt": "2026-07-17" },
+    { "id": "fao-artemia-hatching", "title": "Manual on the production and use of live food for aquaculture, section 4.2", "publisher": "Food and Agriculture Organization of the United Nations", "url": "https://www.fao.org/4/w3732e/w3732e0n.htm", "publishedOrUpdated": "1996", "checkedAt": "2026-07-17" },
+    { "id": "smithsonian-minerals", "title": "Gems and minerals: beauties and building blocks", "publisher": "Smithsonian National Museum of Natural History", "url": "https://naturalhistory.si.edu/education/teaching-resources/earth-science/gems-and-minerals-beauties-and-building-blocks", "publishedOrUpdated": "No visible page date", "checkedAt": "2026-07-17" },
+    { "id": "nist-combustion", "title": "Combustion", "publisher": "National Institute of Standards and Technology", "url": "https://www.nist.gov/glossary-term/20551", "publishedOrUpdated": "Added 2023-06-12", "checkedAt": "2026-07-17" },
+    { "id": "nasa-robonaut", "title": "What Is Robonaut? (Grades 5–8)", "publisher": "NASA", "url": "https://www.nasa.gov/learning-resources/for-kids-and-students/what-is-robonaut-grades-5-8/", "publishedOrUpdated": "Published 2012-02-01; updated 2025-03-31", "checkedAt": "2026-07-17" },
+    { "id": "nhgri-virology", "title": "Genomics and Virology", "publisher": "National Human Genome Research Institute", "url": "https://www.genome.gov/about-genomics/fact-sheets/Genomics-and-Virology", "publishedOrUpdated": "Updated 2021-11-12", "checkedAt": "2026-07-17" },
+    { "id": "nhgri-virus", "title": "Virus", "publisher": "National Human Genome Research Institute", "url": "https://www.genome.gov/genetics-glossary/Virus", "publishedOrUpdated": "Checked/updated 2026-07-17", "checkedAt": "2026-07-17" },
+    { "id": "waikato-fungal-life", "title": "Fungal life cycles — spores and more", "publisher": "Science Learning Hub, University of Waikato", "url": "https://www.sciencelearn.org.nz/resources/2664-fungal-life-cycles-spores-and-more", "publishedOrUpdated": "2018-11-21", "checkedAt": "2026-07-17" },
+    { "id": "aims-corals", "title": "Corals", "publisher": "Australian Institute of Marine Science", "url": "https://www.aims.gov.au/research-topics/marine-life/corals", "publishedOrUpdated": "No visible page date", "checkedAt": "2026-07-17" },
+    { "id": "noaa-coral-biology", "title": "Coral biology", "publisher": "National Oceanic and Atmospheric Administration", "url": "https://cdhc.noaa.gov/coral-biology/coral-biology/", "publishedOrUpdated": "No visible page date", "checkedAt": "2026-07-17" },
+    { "id": "nhgri-bacteria", "title": "Bacteria", "publisher": "National Human Genome Research Institute", "url": "https://www.genome.gov/genetics-glossary/Bacteria", "publishedOrUpdated": "Checked/updated 2026-07-17", "checkedAt": "2026-07-17" },
+    { "id": "marro-bacterial-growth", "title": "Bacterial growth: a statistical physicist's guide", "publisher": "FEMS Microbiology Reviews / PubMed Central", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9629498/", "publishedOrUpdated": "2022-06-30; DOI 10.1093/femsre/fuac030", "checkedAt": "2026-07-17" },
+    { "id": "rhs-mint-cuttings", "title": "Asexual reproduction: mint stem and root cuttings", "publisher": "Royal Horticultural Society", "url": "https://www.rhs.org.uk/education-learning/school-gardening/resources/curriculum-linked/asexual-reproduction-mint-stem-and-root-cuttings", "publishedOrUpdated": "No visible page date", "checkedAt": "2026-07-17" },
+    { "id": "guo-leaf-senescence", "title": "Plant organ senescence and death", "publisher": "Plant Communications / PubMed Central", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10509828/", "publishedOrUpdated": "2021-06-16; DOI 10.1186/s43897-021-00006-9", "checkedAt": "2026-07-17" },
+    { "id": "evans-blue-cell-death", "title": "Evans blue staining to determine cell death", "publisher": "Bio-protocol", "url": "https://en.bio-protocol.org/pdf/bio-protocol2519.pdf", "publishedOrUpdated": "2017-08-20; DOI 10.21769/BioProtoc.2519", "checkedAt": "2026-07-17" },
+    { "id": "doe-combustion-engine", "title": "Internal combustion engine basics", "publisher": "United States Department of Energy", "url": "https://www.energy.gov/cmei/vehicles/articles/internal-combustion-engine-basics", "publishedOrUpdated": "2013-11-22", "checkedAt": "2026-07-17" },
+    { "id": "openstax-plant-responses", "title": "Biology 2e, 30.6 Plant Sensory Systems and Responses", "publisher": "OpenStax", "url": "https://openstax.org/books/biology-2e/pages/30-6-plant-sensory-systems-and-responses", "publishedOrUpdated": "Book published 2018-03-28", "checkedAt": "2026-07-17" },
+    { "id": "openstax-plant-respiration", "title": "Biology 2e, Chapter 8 Summary", "publisher": "OpenStax", "url": "https://openstax.org/books/biology-2e/pages/8-chapter-summary", "publishedOrUpdated": "Book published 2018-03-28", "checkedAt": "2026-07-17" }
+  ],
+  "cases": [
+    {
+      "id": "viable-dormant-seed",
+      "title": "Viability-confirmed dormant seed",
+      "shortLabel": "Dormant seed",
+      "classification": "living",
+      "qualifier": "Treat the seed as living only because this case states that a viability test confirms a living embryo; dormancy alone is not proof either way.",
+      "boundary": false,
+      "claims": [
+        { "id": "seed-cells", "category": "cellular-organisation", "state": "present", "text": "A viable seed contains a multicellular plant embryo.", "sourceIds": ["kew-seed"] },
+        { "id": "seed-metabolism", "category": "energy-use", "state": "present", "text": "Measured oxygen uptake can provide positive evidence of metabolic activity and viability even while outward activity is very low.", "sourceIds": ["usda-seed-viability"] },
+        { "id": "seed-reproduction", "category": "reproduction-life-cycle", "state": "present", "text": "The seed is a stage in a flowering plant life cycle, not a requirement that this individual visibly reproduces now.", "sourceIds": ["kew-seed"] }
+      ]
+    },
+    {
+      "id": "viable-brine-shrimp-cyst",
+      "title": "Documented viable brine shrimp cyst",
+      "shortLabel": "Dormant brine shrimp cyst",
+      "classification": "living",
+      "qualifier": "Treat this cyst as living only because documented hatching conditions confirm that it is viable; an unidentified dry capsule would remain unknown.",
+      "boundary": false,
+      "claims": [
+        { "id": "cyst-development", "category": "growth-development", "state": "present", "text": "A viable Artemia cyst can resume development and hatch when suitable conditions return.", "sourceIds": ["fao-artemia-biology", "fao-artemia-hatching"] },
+        { "id": "cyst-metabolism", "category": "energy-use", "state": "present", "text": "Dormancy greatly reduces activity; it does not establish that the organism is dead.", "sourceIds": ["fao-artemia-biology"] },
+        { "id": "cyst-response", "category": "response", "state": "present", "text": "Hatching responds to a suitable combination of hydration, temperature, salinity, oxygen and light conditions.", "sourceIds": ["fao-artemia-hatching"] }
+      ]
+    },
+    {
+      "id": "mineral-crystal",
+      "title": "Growing mineral crystal",
+      "shortLabel": "Mineral crystal",
+      "classification": "never-living",
+      "qualifier": "Crystal enlargement is lattice accretion, not biological growth; movement or increasing size alone does not establish life.",
+      "boundary": false,
+      "claims": [
+        { "id": "crystal-lattice", "category": "growth-development", "state": "absent", "text": "The crystal enlarges when mineral building blocks join an ordered lattice; this is not growth by cells.", "sourceIds": ["smithsonian-minerals"] },
+        { "id": "crystal-cells", "category": "cellular-organisation", "state": "absent", "text": "The described mineral structure is not cellular organisation.", "sourceIds": ["smithsonian-minerals", "openstax-life-characteristics"] },
+        { "id": "crystal-metabolism", "category": "energy-use", "state": "unknown", "text": "No observation in this case demonstrates metabolism; unknown evidence is not treated as proof of absence.", "sourceIds": ["openstax-life-characteristics"] }
+      ]
+    },
+    {
+      "id": "flame",
+      "title": "Spreading flame",
+      "shortLabel": "Flame",
+      "classification": "never-living",
+      "qualifier": "A flame can spread and use fuel, but it is an oxidation reaction rather than a cellular organism.",
+      "boundary": false,
+      "claims": [
+        { "id": "flame-reaction", "category": "energy-use", "state": "absent", "text": "Combustion is a chemical oxidation process; consuming fuel is not by itself biological metabolism.", "sourceIds": ["nist-combustion"] },
+        { "id": "flame-cells", "category": "cellular-organisation", "state": "absent", "text": "The flame has no cellular organisation in the described process.", "sourceIds": ["nist-combustion", "openstax-life-characteristics"] },
+        { "id": "flame-spread", "category": "growth-development", "state": "absent", "text": "Spreading combustion is not growth and development through a biological life cycle.", "sourceIds": ["nist-combustion", "openstax-life-characteristics"] }
+      ]
+    },
+    {
+      "id": "robot",
+      "title": "Programmed moving robot",
+      "shortLabel": "Robot",
+      "classification": "never-living",
+      "qualifier": "Its movement and responses are engineered through inputs, software and motors; movement alone does not establish life.",
+      "boundary": false,
+      "claims": [
+        { "id": "robot-control", "category": "response", "state": "absent", "text": "Sensors, computers and programmed controls produce the robot's actions rather than regulated cellular processes.", "sourceIds": ["nasa-robonaut"] },
+        { "id": "robot-motion", "category": "movement", "state": "present", "text": "The robot moves, showing why movement is not a sufficient test for life.", "sourceIds": ["nasa-robonaut", "openstax-life-characteristics"] },
+        { "id": "robot-cells", "category": "cellular-organisation", "state": "absent", "text": "The engineered machine is not organised as one or more living cells.", "sourceIds": ["nasa-robonaut", "openstax-life-characteristics"] }
+      ]
+    },
+    {
+      "id": "virus",
+      "title": "Virus outside and inside a host cell",
+      "shortLabel": "Virus (extension)",
+      "classification": "boundary",
+      "qualifier": "This is the only boundary/extension case. Viruses are acellular and depend on host cells for replication; do not force them into the core Year 7 three-way sort.",
+      "boundary": true,
+      "claims": [
+        { "id": "virus-acellular", "category": "cellular-organisation", "state": "absent", "text": "A virus is not a cell.", "sourceIds": ["nhgri-virus", "nhgri-virology"] },
+        { "id": "virus-host", "category": "reproduction-life-cycle", "state": "present", "text": "Viral replication depends on infecting a host cell and using host machinery.", "sourceIds": ["nhgri-virus", "nhgri-virology"] },
+        { "id": "virus-metabolism", "category": "energy-use", "state": "unknown", "text": "The Year 7 evidence set does not assign independent cellular metabolism; this boundary is discussed rather than scored as a CER case.", "sourceIds": ["nhgri-virology", "openstax-life-characteristics"] }
+      ]
+    },
+    {
+      "id": "fresh-mushroom",
+      "title": "Fresh living mushroom connected to hyphae",
+      "shortLabel": "Fresh mushroom",
+      "classification": "living",
+      "qualifier": "This case is a fresh living fruiting body connected to living fungal hyphae, not a dried museum specimen or decayed remnant.",
+      "boundary": false,
+      "claims": [
+        { "id": "mushroom-cells", "category": "cellular-organisation", "state": "present", "text": "The mushroom and connected hyphae are multicellular fungal structures.", "sourceIds": ["waikato-fungal-life"] },
+        { "id": "mushroom-spores", "category": "reproduction-life-cycle", "state": "present", "text": "The fruiting body forms and releases spores as part of a fungal life cycle.", "sourceIds": ["waikato-fungal-life"] },
+        { "id": "mushroom-gas", "category": "energy-use", "state": "present", "text": "The living fungus exchanges gases and uses energy even though it does not photosynthesise or relocate like an animal.", "sourceIds": ["waikato-fungal-life", "openstax-life-characteristics"] }
+      ]
+    },
+    {
+      "id": "live-coral-colony",
+      "title": "Live coral colony with polyps",
+      "shortLabel": "Live coral colony",
+      "classification": "living",
+      "qualifier": "Classify the living coral colony with its polyps, not the non-living calcium-carbonate skeleton left after death.",
+      "boundary": false,
+      "claims": [
+        { "id": "coral-polyps", "category": "cellular-organisation", "state": "present", "text": "A living coral colony is made of many animal polyps; the skeleton alone is not the organism.", "sourceIds": ["aims-corals", "noaa-coral-biology"] },
+        { "id": "coral-energy", "category": "energy-use", "state": "present", "text": "Coral polyps obtain and use energy, including through feeding and, for many corals, partnership with photosynthetic algae.", "sourceIds": ["aims-corals", "noaa-coral-biology"] },
+        { "id": "coral-reproduction", "category": "reproduction-life-cycle", "state": "present", "text": "Corals have sexual and asexual reproductive stages across their life cycle.", "sourceIds": ["noaa-coral-biology"] },
+        { "id": "coral-waste", "category": "waste-removal", "state": "present", "text": "Coral polyps expel waste through the mouth and exchange excretory molecules through their epithelia.", "sourceIds": ["noaa-coral-biology"] },
+        { "id": "coral-regulation", "category": "regulation", "state": "present", "text": "Muscle controls the polyp mouth, while linked canals shuttle resources and cellular signals through the colony.", "sourceIds": ["noaa-coral-biology"] }
+      ]
+    },
+    {
+      "id": "bacterium",
+      "title": "Growing bacterium in suitable culture conditions",
+      "shortLabel": "Bacterium",
+      "classification": "living",
+      "qualifier": "This case describes an intact bacterial cell in suitable conditions, not a stain, fragment or inactive image.",
+      "boundary": false,
+      "claims": [
+        { "id": "bacterium-cell", "category": "cellular-organisation", "state": "present", "text": "A bacterium is a single living cell, not a tiny animal cell.", "sourceIds": ["nhgri-bacteria"] },
+        { "id": "bacterium-growth", "category": "growth-development", "state": "present", "text": "In suitable conditions bacterial cells grow before division.", "sourceIds": ["marro-bacterial-growth"] },
+        { "id": "bacterium-division", "category": "reproduction-life-cycle", "state": "present", "text": "Bacterial populations increase through cell division; one observed individual need not divide during the observation window.", "sourceIds": ["nhgri-bacteria", "marro-bacterial-growth"] },
+        { "id": "bacterium-metabolism", "category": "energy-use", "state": "present", "text": "Bacterial growth depends on regulated metabolic processes and available resources.", "sourceIds": ["marro-bacterial-growth"] }
+      ]
+    },
+    {
+      "id": "viable-mint-cutting",
+      "title": "Viable mint stem cutting producing roots",
+      "shortLabel": "Mint cutting",
+      "classification": "living",
+      "qualifier": "Treat the cutting as living because this case states that it is viable and shows new root and shoot growth, not merely because it was once part of a plant.",
+      "boundary": false,
+      "claims": [
+        { "id": "mint-cells", "category": "cellular-organisation", "state": "present", "text": "The viable cutting contains living plant tissues made of cells.", "sourceIds": ["rhs-mint-cuttings"] },
+        { "id": "mint-growth", "category": "growth-development", "state": "present", "text": "New roots and shoots are positive evidence of ongoing growth and development.", "sourceIds": ["rhs-mint-cuttings"] },
+        { "id": "mint-reproduction", "category": "reproduction-life-cycle", "state": "present", "text": "A viable mint cutting can form a new plant through asexual reproduction.", "sourceIds": ["rhs-mint-cuttings"] },
+        { "id": "mint-response", "category": "response", "state": "present", "text": "Its living plant tissues can detect and respond to environmental factors even though the cutting does not relocate like an animal.", "sourceIds": ["openstax-plant-responses"] },
+        { "id": "mint-respiration", "category": "energy-use", "state": "present", "text": "The plant cells rely on cellular respiration in both light and dark; photosynthesis does not replace respiration.", "sourceIds": ["openstax-plant-respiration"] }
+      ]
+    },
+    {
+      "id": "verified-deceased-leaf",
+      "title": "Verified deceased leaf",
+      "shortLabel": "Deceased leaf",
+      "classification": "once-living",
+      "qualifier": "Once-living is justified only because the leaf has documented plant provenance, completed senescence and positive membrane-damage evidence; colour, detachment or appearance alone is not enough.",
+      "boundary": false,
+      "claims": [
+        { "id": "leaf-provenance", "category": "cellular-organisation", "state": "present", "text": "Recorded provenance shows that the specimen developed as a cellular organ of a living plant.", "sourceIds": ["guo-leaf-senescence"] },
+        { "id": "leaf-senescence", "category": "growth-development", "state": "absent", "text": "Documented completed senescence means organised development and active regulation have ended in this leaf.", "sourceIds": ["guo-leaf-senescence"] },
+        { "id": "leaf-membrane-damage", "category": "regulation", "state": "absent", "text": "A validated Evans-blue membrane-integrity method provides positive evidence of cell death in this qualified specimen.", "sourceIds": ["evans-blue-cell-death"] },
+        { "id": "leaf-appearance", "category": "response", "state": "unknown", "text": "Detachment or changed appearance alone would leave life status unknown; it is not used as negative evidence.", "sourceIds": ["guo-leaf-senescence", "evans-blue-cell-death"] }
+      ]
+    },
+    {
+      "id": "moving-vehicle",
+      "title": "Moving internal-combustion vehicle",
+      "shortLabel": "Moving vehicle",
+      "classification": "never-living",
+      "qualifier": "The vehicle moves and consumes fuel because engineered mechanical and combustion systems operate; those clues alone do not establish life.",
+      "boundary": false,
+      "claims": [
+        { "id": "vehicle-motion", "category": "movement", "state": "present", "text": "The vehicle moves through engineered mechanical components, showing that motion is not sufficient evidence of life.", "sourceIds": ["doe-combustion-engine", "openstax-life-characteristics"] },
+        { "id": "vehicle-combustion", "category": "energy-use", "state": "absent", "text": "Fuel is burned in a combustion engine; this chemical/mechanical energy conversion is not cellular metabolism.", "sourceIds": ["doe-combustion-engine"] },
+        { "id": "vehicle-cells", "category": "cellular-organisation", "state": "absent", "text": "The engineered vehicle has no cellular organisation.", "sourceIds": ["doe-combustion-engine", "openstax-life-characteristics"] }
+      ]
+    }
+  ]
+}

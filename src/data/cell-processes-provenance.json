@@ -1,0 +1,24 @@
+{
+  "dataset": "LifeLens cellular-process conceptual model",
+  "version": 1,
+  "checkedAt": "2026-07-18",
+  "reviewStatus": "pending",
+  "reviewedAt": null,
+  "scopeNote": "This is a many-step simplified overview. Matter is conserved and rearranged; energy is transferred and transformed, not created. The model is not physically to scale.",
+  "sources": [
+    {"id":"openstax-photosynthesis","title":"Biology 2e — Overview of Photosynthesis","publisher":"OpenStax","url":"https://openstax.org/books/biology-2e/pages/8-1-overview-of-photosynthesis","licence":"CC BY-NC-SA 4.0","locator":"Overview, Figure 8.5 and the two parts of photosynthesis"},
+    {"id":"openstax-respiration-introduction","title":"Biology 2e — Cellular Respiration: Introduction","publisher":"OpenStax","url":"https://openstax.org/books/biology-2e/pages/7-introduction","licence":"CC BY-NC-SA 4.0","locator":"Opening overview: plants and animals transform energy; cellular respiration extracts energy from glucose for all living things"},
+    {"id":"openstax-respiration-pathway","title":"Biology 2e — Cellular Respiration: Chapter Summary","publisher":"OpenStax","url":"https://openstax.org/books/biology-2e/pages/7-chapter-summary","licence":"CC BY-NC-SA 4.0","locator":"Sections 7.2–7.4 summaries: glucose catabolism, carbon dioxide release, oxygen as final acceptor and water formation"},
+    {"id":"openstax-eukaryotic-cells","title":"Biology 2e — Eukaryotic Cells","publisher":"OpenStax","url":"https://openstax.org/books/biology-2e/pages/4-3-eukaryotic-cells","licence":"CC BY-NC-SA 4.0","locator":"Mitochondria and chloroplasts"}
+  ],
+  "processes": [
+    {"id":"photosynthesis","label":"Photosynthesis","location":"chloroplasts","matterInputs":["carbon dioxide","water"],"matterOutputs":["glucose","oxygen"],"energyModel":"Light energy is transferred into chemical energy stored in energy-rich substances.","occurrence":"Occurs in photosynthetic plant cells; it does not occur in animal cells.","sourceIds":["openstax-photosynthesis","openstax-eukaryotic-cells"]},
+    {"id":"cellular-respiration","label":"Cellular respiration","location":"mitochondria","matterInputs":["glucose","oxygen"],"matterOutputs":["carbon dioxide","water"],"energyModel":"Chemical energy is transferred from food molecules for cell activities; energy is not created.","occurrence":"Occurs in plant and animal cells. Plants respire as well as photosynthesise.","sourceIds":["openstax-respiration-introduction","openstax-respiration-pathway","openstax-eukaryotic-cells"]}
+  ],
+  "claims": [
+    {"id":"matter-not-energy","text":"Inputs and outputs name matter; energy transfer is represented separately.","sourceIds":["openstax-photosynthesis","openstax-respiration-pathway"]},
+    {"id":"plants-do-both","text":"Photosynthetic plant cells photosynthesise, and plant cells also carry out cellular respiration.","sourceIds":["openstax-photosynthesis","openstax-respiration-introduction"]},
+    {"id":"animals-respire","text":"Animal cells carry out cellular respiration but do not photosynthesise.","sourceIds":["openstax-respiration-introduction","openstax-eukaryotic-cells"]},
+    {"id":"many-steps","text":"Both process summaries stand for many linked biochemical steps.","sourceIds":["openstax-photosynthesis","openstax-respiration-pathway"]}
+  ]
+}

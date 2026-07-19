@@ -1,0 +1,11 @@
+{
+  "schema": "lifelens.preferences",
+  "version": 1,
+  "applicationVersion": "1.0.0-rc.1",
+  "updatedAt": "2026-07-18T00:00:00.000Z",
+  "data": {
+    "reduceMotion": false,
+    "lowGraphics": false,
+    "textSize": "default"
+  }
+}
