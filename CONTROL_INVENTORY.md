@@ -2,7 +2,7 @@
 
 ## Contract
 
-This inventory records the released `1.0.0-rc.1` controls and the explicitly deferred cultural controls. `IR` identifies released controls; `D` identifies controls that are not rendered, registered or precached. Controls may be split into multiple semantic elements during implementation, but no listed effect may be omitted silently.
+This inventory records the released `1.0.0-rc.3` controls and the explicitly deferred cultural controls. `IR` identifies released controls; `D` identifies controls that are not rendered, registered or precached. Controls may be split into multiple semantic elements during implementation, but no listed effect may be omitted silently.
 
 Every exposed control must have a stable `controlId`, unique accessible name in context, visible focus, approximately 44×44 CSS-pixel target where applicable, and at least one real-browser test. Native keyboard behaviour is preferred; custom widgets must implement the expected pattern. Pointer/drag actions always have the listed non-drag path. A row that represents repeated data-driven instances is an ID family: the runtime ID appends a stable suffix such as `SHELL-NAV:microscope`, `KEY-CHOICE:node-3:a` or `MIC-TEACHER-TOGGLE:labels`. Tests and accessible names cover every released instance, not only the family once.
 

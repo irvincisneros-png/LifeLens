@@ -2,26 +2,26 @@
 
 import { useMemo, useState } from "react";
 import {
-  CURATOR_CRITERIA,
-  FEATURE_DETECTIVE_ROUNDS,
-  HABITAT_GAME_ROUNDS,
+  CURATOR_HANDOVER_OPTIONS,
+  CURATOR_IDENTIFICATION_TARGET,
+  CURATOR_SORT_CRITERION,
+  HABITAT_ROUTE_MISSIONS,
   LIFE_SIGNAL_CASES,
+  STRUCTURAL_COMPARISON_MISSIONS,
   TAXONOMY_RANKS,
   TAXONOMY_TARGET,
+  curatorHandoverIsClear,
   curatorChoiceIsCorrect,
-  featureDetectiveChoiceIsCorrect,
-  habitatDecisionIsCorrect,
+  habitatRouteChoiceIsCorrect,
   lifeSignalChoiceIsCorrect,
   nextTaxonomyRank,
-  type HabitatDecisionId,
+  structuralComparisonChoiceIsCorrect,
+  type CuratorHandoverId,
+  type HabitatRouteMission,
   type LivingGameCode,
+  type StructuralComparisonChoice,
 } from "@/src/games/living/outcome-games-living";
-import {
-  MATRIX_STATES,
-  COMPARE_FEATURES,
-  COMPARE_SPECIMENS,
-  type MatrixState,
-} from "@/src/science/classification/compare-engine";
+import { COMPARE_GROUPS, COMPARE_SPECIMENS } from "@/src/science/classification/compare-engine";
 import {
   PURPOSE_CRITERIA,
   PURPOSE_SPECIMENS,
@@ -37,21 +37,12 @@ import {
 } from "@/src/science/classification/key-engine";
 import type { LifeClassification } from "@/src/science/living/evidence-engine";
 import type { TaxonomicRank } from "@/src/science/classification/taxonomy-engine";
-import { HABITAT_ORGANISM_DATASET } from "@/src/science/habitat/illawarra-engine";
 
 const classificationLabels: Readonly<Record<LifeClassification, string>> = {
   living: "Living",
   "once-living": "Once-living",
   "never-living": "Never-living",
   boundary: "Boundary case",
-};
-
-const evidenceStateLabels: Readonly<Record<MatrixState, string>> = {
-  observed: "Observed",
-  inferred: "Inferred from the supplied description",
-  "classification decision": "Classification decision",
-  "unknown/not visible": "Unknown / not visible",
-  uncertain: "Uncertain",
 };
 
 export function LivingWorldGame({ code }: Readonly<{ code: LivingGameCode }>) {
@@ -67,11 +58,11 @@ export function LivingWorldGame({ code }: Readonly<{ code: LivingGameCode }>) {
   );
 }
 
-function RoundHeader({ current, total, score }: Readonly<{ current: number; total: number; score: number }>) {
+function RoundHeader({ current, total, completed }: Readonly<{ current: number; total: number; completed: number }>) {
   return (
     <div className="game-round-header">
       <p><strong>Round {Math.min(current + 1, total)} of {total}</strong></p>
-      <p aria-label={`${score} correct decisions`}>{score} correct</p>
+      <p aria-label={`${completed} mission steps complete`}>{completed} complete</p>
       <progress value={Math.min(current, total)} max={total}>Round {current} of {total}</progress>
     </div>
   );
@@ -94,80 +85,166 @@ function Feedback({ message }: Readonly<{ message: string }>) {
 
 function LifeSignalsLab() {
   const [round, setRound] = useState(0);
-  const [score, setScore] = useState(0);
-  const [feedback, setFeedback] = useState("Inspect more than one life signal before deciding.");
+  const [scannedIds, setScannedIds] = useState<readonly string[]>([]);
+  const [docked, setDocked] = useState<readonly string[]>([]);
+  const [feedback, setFeedback] = useState("Activate at least two evidence signals, then dock the complete case.");
   const current = LIFE_SIGNAL_CASES[round];
 
-  const replay = () => { setRound(0); setScore(0); setFeedback("Inspect more than one life signal before deciding."); };
-  if (!current) return <Completion code="3.1.1" message="You used patterns of evidence—not movement alone—to decide." onReplay={replay} />;
+  const replay = () => { setRound(0); setScannedIds([]); setDocked([]); setFeedback("Activate at least two evidence signals, then dock the complete case."); };
+  if (!current) return <Completion code="3.1.1" message="You scanned evidence patterns and docked four very different cases—not by movement alone." onReplay={replay} />;
 
-  const choose = (choice: LifeClassification) => {
-    if (!lifeSignalChoiceIsCorrect(current.id, choice)) {
-      setFeedback(`Not yet. ${current.qualifier}`);
+  const toggleSignal = (id: string) => {
+    setScannedIds((value) => value.includes(id) ? value.filter((candidate) => candidate !== id) : [...value, id]);
+    setFeedback("Signal state changed. Build a pattern from more than one kind of evidence before docking.");
+  };
+
+  const dock = (choice: LifeClassification) => {
+    if (scannedIds.length < Math.min(2, current.claims.length)) {
+      setFeedback("The scanner needs at least two evidence signals before it will release this case.");
       return;
     }
-    setScore((value) => value + 1);
-    setFeedback(`${classificationLabels[choice]} is supported. ${current.qualifier}`);
+    if (!lifeSignalChoiceIsCorrect(current.id, choice)) {
+      setFeedback(`That bay rejects this evidence pattern. ${current.qualifier}`);
+      return;
+    }
+    setDocked((value) => [...value, `${current.shortLabel} → ${classificationLabels[choice]}`]);
+    setScannedIds([]);
+    setFeedback(`${current.shortLabel} docked in ${classificationLabels[choice]}. ${current.qualifier}`);
     setRound((value) => value + 1);
   };
 
   return (
     <div className="living-game life-signals-game">
-      <RoundHeader current={round} total={LIFE_SIGNAL_CASES.length} score={score} />
-      <article className="game-case-card">
-        <p className="eyebrow">Evidence file</p>
+      <RoundHeader current={round} total={LIFE_SIGNAL_CASES.length} completed={docked.length} />
+      <article className="game-case-card life-signal-scanner">
+        <p className="eyebrow">Evidence scanner</p>
         <h2>{current.shortLabel}</h2>
-        <ul className="game-signal-list">
-          {current.claims.map((claim) => <li key={claim.id}><strong>{claim.category.replaceAll("-", " ")}:</strong> {claim.text} <span>({claim.state})</span></li>)}
-        </ul>
+        <p>Activate signals from the complete source record. The scanner lights the pattern; it does not treat one behaviour as proof of life.</p>
+        <div className="life-signal-console" role="group" aria-label={`Evidence signals for ${current.shortLabel}`}>
+          {current.claims.map((claim) => <button type="button" key={claim.id} aria-pressed={scannedIds.includes(claim.id)} onClick={() => toggleSignal(claim.id)} data-control-id={`GAME-ACTION:3.1.1:${current.id}:scan-${claim.id}`}><strong>{claim.category.replaceAll("-", " ")}</strong><span>{claim.text}</span><small>{claim.state}</small></button>)}
+        </div>
       </article>
-      <fieldset className="game-choice-grid">
-        <legend>What does this complete case support?</legend>
+      <fieldset className="life-classification-bays">
+        <legend>Dock the scanned evidence case</legend>
         {(Object.keys(classificationLabels) as LifeClassification[]).map((choice) => (
-          <button key={choice} type="button" onClick={() => choose(choice)} data-control-id={`GAME-ACTION:3.1.1:${current.id}-${choice}`}>{classificationLabels[choice]}</button>
+          <button key={choice} type="button" onClick={() => dock(choice)} data-control-id={`GAME-ACTION:3.1.1:${current.id}-dock-${choice}`}><span>{classificationLabels[choice]}</span><small>evidence bay</small></button>
         ))}
       </fieldset>
+      {docked.length > 0 && <ol className="life-docking-log" aria-label="Docked evidence cases">{docked.map((item) => <li key={item}>{item}</li>)}</ol>}
       <Feedback message={feedback} />
     </div>
   );
 }
 
 function CuratorChaos() {
-  const [criterionIndex, setCriterionIndex] = useState(0);
-  const [specimenIndex, setSpecimenIndex] = useState(0);
-  const [score, setScore] = useState(0);
-  const [feedback, setFeedback] = useState("Use only what each teaching card records.");
-  const criterion = CURATOR_CRITERIA[criterionIndex];
-  const specimen = PURPOSE_SPECIMENS[specimenIndex];
-  const total = CURATOR_CRITERIA.length * PURPOSE_SPECIMENS.length;
-  const completed = criterionIndex >= CURATOR_CRITERIA.length;
+  type Phase = "sort" | "identify" | "handover";
+  type Assignment = "matches" | "does-not-match";
+  const [phase, setPhase] = useState<Phase>("sort");
+  const [selectedId, setSelectedId] = useState<typeof PURPOSE_SPECIMENS[number]["id"] | null>(null);
+  const [assignments, setAssignments] = useState<Partial<Record<typeof PURPOSE_SPECIMENS[number]["id"], Assignment>>>({});
+  const [feedback, setFeedback] = useState("Pick a collection card, then place it using the declared evidence rule.");
+  const criterion = CURATOR_SORT_CRITERION;
+  const placedCount = Object.keys(assignments).length;
 
-  const replay = () => { setCriterionIndex(0); setSpecimenIndex(0); setScore(0); setFeedback("Use only what each teaching card records."); };
-  if (completed || !criterion || !specimen) return <Completion code="3.1.2" message="You reorganised one collection with two transparent criteria." onReplay={replay} />;
+  const replay = () => {
+    setPhase("sort");
+    setSelectedId(null);
+    setAssignments({});
+    setFeedback("Pick a collection card, then place it using the declared evidence rule.");
+  };
+  if (phase === "handover" && feedback.startsWith("Shared record sent")) {
+    return <Completion code="3.1.2" message="You sorted, identified and communicated one collection record clearly." onReplay={replay} />;
+  }
 
-  const choose = (matches: boolean) => {
-    if (!curatorChoiceIsCorrect(specimen.id, criterion, matches)) {
-      setFeedback(`Check the card wording. ${specimen.observation}`);
-      return;
-    }
-    setScore((value) => value + 1);
-    setFeedback(`Correct for “${PURPOSE_CRITERIA[criterion].label}”. A new rule can make a different useful grouping.`);
-    if (specimenIndex === PURPOSE_SPECIMENS.length - 1) {
-      setSpecimenIndex(0);
-      setCriterionIndex((value) => value + 1);
-    } else setSpecimenIndex((value) => value + 1);
+  const select = (id: typeof PURPOSE_SPECIMENS[number]["id"]) => {
+    if (assignments[id]) return;
+    setSelectedId(id);
+    const specimen = PURPOSE_SPECIMENS.find((item) => item.id === id)!;
+    setFeedback(`${specimen.name} selected. Read the recorded observation before choosing a zone.`);
   };
 
-  const completedRounds = criterionIndex * PURPOSE_SPECIMENS.length + specimenIndex;
+  const place = (assignment: Assignment) => {
+    if (!selectedId) { setFeedback("Choose an unplaced collection card before choosing a zone."); return; }
+    const specimen = PURPOSE_SPECIMENS.find((item) => item.id === selectedId)!;
+    const matches = assignment === "matches";
+    if (!curatorChoiceIsCorrect(selectedId, criterion, matches)) {
+      setFeedback(`That zone does not match this card. ${specimen.observation}`);
+      return;
+    }
+    const next = { ...assignments, [selectedId]: assignment };
+    setAssignments(next);
+    setSelectedId(null);
+    if (Object.keys(next).length === PURPOSE_SPECIMENS.length) {
+      setPhase("identify");
+      setFeedback("Collection sorted. Now use the recorded features to identify the mystery card.");
+    } else setFeedback(`${specimen.name} placed using the declared rule. Choose another card.`);
+  };
+
+  const identify = (id: typeof PURPOSE_SPECIMENS[number]["id"]) => {
+    if (id !== CURATOR_IDENTIFICATION_TARGET.specimenId) {
+      setFeedback("Not that record. Use both parts of the mystery clue, not a broad animal group.");
+      return;
+    }
+    setPhase("handover");
+    setFeedback("Correct: the clue identifies the laughing kookaburra card. Send a clear handover record next.");
+  };
+
+  const handover = (choice: CuratorHandoverId) => {
+    const option = CURATOR_HANDOVER_OPTIONS.find((item) => item.id === choice)!;
+    if (!curatorHandoverIsClear(choice)) {
+      setFeedback(`Not reliable enough. ${option.reason}`);
+      return;
+    }
+    setFeedback(`Shared record sent. ${option.reason}`);
+  };
+
   return (
     <div className="living-game curator-chaos-game">
-      <RoundHeader current={completedRounds} total={total} score={score} />
-      <div className="game-rule-banner"><span>Curator rule</span><strong>{PURPOSE_CRITERIA[criterion].label}</strong></div>
-      <article className="game-case-card"><h2>{specimen.name}</h2><p>{specimen.observation}</p></article>
-      <div className="game-choice-grid" role="group" aria-label={`Sort ${specimen.name}`}>
-        <button type="button" onClick={() => choose(true)} data-control-id={`GAME-ACTION:3.1.2:${criterion}-${specimen.id}-yes`}>{PURPOSE_CRITERIA[criterion].matchesLabel}</button>
-        <button type="button" onClick={() => choose(false)} data-control-id={`GAME-ACTION:3.1.2:${criterion}-${specimen.id}-no`}>{PURPOSE_CRITERIA[criterion].otherLabel}</button>
+      <div className="game-status-row" aria-label="Classification mission progress">
+        <span data-complete={phase !== "sort"}>{placedCount} of {PURPOSE_SPECIMENS.length} cards sorted</span>
+        <span data-current={phase === "identify"} data-complete={phase === "handover"}>Identify from evidence</span>
+        <span data-current={phase === "handover"}>Send a shared record</span>
       </div>
+      {phase === "sort" && <>
+        <div className="game-rule-banner"><span>Declared sorting rule</span><strong>{PURPOSE_CRITERIA[criterion].label}</strong></div>
+        <div className="game-board game-board-two">
+          <section className="game-zone" aria-label="Unplaced collection cards">
+            <h3>Collection cards</h3>
+            <div className="game-choice-list">
+              {PURPOSE_SPECIMENS.filter((specimen) => !assignments[specimen.id]).map((specimen) => (
+                <button key={specimen.id} type="button" aria-pressed={selectedId === specimen.id} onClick={() => select(specimen.id)} data-control-id={`GAME-ACTION:3.1.2:select-${specimen.id}`}>
+                  <span><strong>{specimen.name}</strong><br />{specimen.observation}</span>
+                </button>
+              ))}
+            </div>
+          </section>
+          <section className="game-zone" data-active={Boolean(selectedId)} aria-label="Sorting zones">
+            <h3>Place the selected card</h3>
+            <div className="game-choice-list">
+              <button type="button" onClick={() => place("matches")} data-control-id="GAME-ACTION:3.1.2:place-wings">{PURPOSE_CRITERIA[criterion].matchesLabel}</button>
+              <button type="button" onClick={() => place("does-not-match")} data-control-id="GAME-ACTION:3.1.2:place-no-wings">{PURPOSE_CRITERIA[criterion].otherLabel}</button>
+            </div>
+          </section>
+        </div>
+        <div className="game-board game-board-two" aria-label="Current provisional grouping">
+          {(["matches", "does-not-match"] as const).map((assignment) => <section className="game-zone" key={assignment}>
+            <h3>{assignment === "matches" ? PURPOSE_CRITERIA[criterion].matchesLabel : PURPOSE_CRITERIA[criterion].otherLabel}</h3>
+            <ul className="game-stack">{PURPOSE_SPECIMENS.filter((item) => assignments[item.id] === assignment).map((item) => <li key={item.id}>{item.name}</li>)}</ul>
+          </section>)}
+        </div>
+      </>}
+      {phase === "identify" && <>
+        <article className="game-case-card"><p className="eyebrow">Mystery card</p><h2>{CURATOR_IDENTIFICATION_TARGET.clue}</h2><p>Tap the collection record that the evidence identifies.</p></article>
+        <div className="game-choice-grid" role="group" aria-label="Identify the mystery collection card">
+          {PURPOSE_SPECIMENS.map((specimen) => <button type="button" key={specimen.id} onClick={() => identify(specimen.id)} data-control-id={`GAME-ACTION:3.1.2:identify-${specimen.id}`}>{specimen.name}</button>)}
+        </div>
+      </>}
+      {phase === "handover" && <>
+        <article className="game-case-card"><p className="eyebrow">Handover desk</p><h2>Another curator must identify the same record.</h2><p>Choose the label that carries a shared identity and evidence, not only a local nickname.</p></article>
+        <div className="game-choice-list" role="group" aria-label="Send a clear collection handover">
+          {CURATOR_HANDOVER_OPTIONS.map((option) => <button type="button" key={option.id} onClick={() => handover(option.id)} data-control-id={`GAME-ACTION:3.1.2:handover-${option.id}`}>{option.label}</button>)}
+        </div>
+      </>}
       <Feedback message={feedback} />
     </div>
   );
@@ -195,7 +272,7 @@ function TaxonomyTower() {
 
   return (
     <div className="living-game taxonomy-tower-game">
-      <RoundHeader current={built.length} total={TAXONOMY_RANKS.length + 1} score={built.length} />
+      <RoundHeader current={built.length} total={TAXONOMY_RANKS.length + 1} completed={built.length} />
       <article className="game-case-card"><p className="eyebrow">Target animal</p><h2>{TAXONOMY_TARGET.commonName}</h2></article>
       <ol className="taxonomy-tower" aria-label="Built taxonomy ranks">
         {built.map((rank) => <li key={rank}><strong>{rank}</strong><span>{TAXONOMY_TARGET.rankPath[rank]}</span></li>)}
@@ -215,60 +292,119 @@ function TaxonomyTower() {
 }
 
 function FeatureDetective() {
-  const [round, setRound] = useState(0);
-  const [score, setScore] = useState(0);
-  const [feedback, setFeedback] = useState("Choose the evidence state—not what you expect the organism to have.");
-  const current = FEATURE_DETECTIVE_ROUNDS[round];
-  const replay = () => { setRound(0); setScore(0); setFeedback("Choose the evidence state—not what you expect the organism to have."); };
-  if (!current) return <Completion code="3.1.4" message="You kept observation, inference and uncertainty separate." onReplay={replay} />;
-  const specimen = COMPARE_SPECIMENS.find((item) => item.id === current.specimenId)!;
+  const [missionIndex, setMissionIndex] = useState(0);
+  const [findings, setFindings] = useState<readonly string[]>([]);
+  const [feedback, setFeedback] = useState("Build two within-group similarities, then connect the groups with one evidence-limited difference.");
+  const mission = STRUCTURAL_COMPARISON_MISSIONS[missionIndex];
+  const replay = () => { setMissionIndex(0); setFindings([]); setFeedback("Build two within-group similarities, then connect the groups with one evidence-limited difference."); };
+  if (!mission) return <Completion code="3.1.4" message="You compared a shared feature within each group and a careful difference between groups." onReplay={replay} />;
 
-  const choose = (choice: MatrixState) => {
-    if (!featureDetectiveChoiceIsCorrect(current.specimenId, current.featureId, choice)) {
-      setFeedback("That state overreaches the supplied evidence. Not visible never proves absent.");
+  const choices: readonly { id: StructuralComparisonChoice; label: string }[] = mission.kind === "within"
+    ? [
+      { id: "hair-fur", label: "External hair or fur" },
+      { id: "body-scales", label: "Body scales" },
+      { id: "visible-limbs", label: "Limbs visible in this evidence" },
+      { id: "comparison-criterion", label: "A chosen comparison criterion" },
+    ]
+    : [
+      { id: "body-covering-difference", label: "The body-covering evidence differs between the groups" },
+      { id: "same-group-only", label: "Only compare within each group" },
+      { id: "relatedness", label: "The cards prove the groups are closely related" },
+    ];
+
+  const choose = (choice: StructuralComparisonChoice) => {
+    if (!structuralComparisonChoiceIsCorrect(mission, choice)) {
+      const detail = mission.kind === "within"
+        ? "Check both teaching cards in this group. A feature needs support for both, and a chosen criterion is not a structural observation."
+        : choice === "relatedness"
+          ? "These few structural records do not establish evolutionary relatedness."
+          : "This mission needs a between-group comparison as well as the two within-group similarities you already built.";
+      setFeedback(`Not that link. ${detail}`);
       return;
     }
-    setScore((value) => value + 1);
-    setRound((value) => value + 1);
-    setFeedback(`${evidenceStateLabels[choice]} is the careful record for this feature.`);
+    setFindings((value) => [...value, mission.feedback]);
+    setMissionIndex((value) => value + 1);
+    setFeedback(mission.feedback);
   };
 
   return (
     <div className="living-game feature-detective-game">
-      <RoundHeader current={round} total={FEATURE_DETECTIVE_ROUNDS.length} score={score} />
-      <article className="game-case-card"><p className="eyebrow">Structural evidence</p><h2>{specimen.name}</h2><p><strong>Feature:</strong> {COMPARE_FEATURES[current.featureId]}</p><ul>{specimen.evidence.map((line) => <li key={line}>{line}</li>)}</ul></article>
-      <div className="game-choice-grid" role="group" aria-label={`Evidence state for ${specimen.name}`}>
-        {MATRIX_STATES.map((choice) => <button type="button" key={choice} onClick={() => choose(choice)} data-control-id={`GAME-ACTION:3.1.4:${current.specimenId}-${current.featureId}-${choice.replaceAll(" ", "-")}`}>{evidenceStateLabels[choice]}</button>)}
+      <div className="game-status-row" aria-label="Structural comparison progress">
+        {STRUCTURAL_COMPARISON_MISSIONS.map((item, index) => <span key={item.id} data-current={index === missionIndex} data-complete={index < missionIndex}>{item.kind === "within" ? `Within ${item.group}` : "Between groups"}</span>)}
       </div>
+      <div className="game-board game-board-two" aria-label="Teaching specimen groups">
+        {(Object.entries(COMPARE_GROUPS) as readonly [keyof typeof COMPARE_GROUPS, typeof COMPARE_GROUPS[keyof typeof COMPARE_GROUPS]][]).map(([groupId, group]) => (
+          <section className="game-zone" key={groupId} data-active={mission.group === groupId}>
+            <h3>{group.label}</h3>
+            <ul className="game-stack">{group.members.map((id) => {
+              const specimen = COMPARE_SPECIMENS.find((item) => item.id === id)!;
+              return <li key={id}><span><strong>{specimen.name}</strong><br />{specimen.evidence[0]}</span></li>;
+            })}</ul>
+          </section>
+        ))}
+      </div>
+      <article className="game-case-card"><p className="eyebrow">Comparison mission</p><h2>{mission.prompt}</h2><p>Use only the supplied structural evidence. A feature that is not visible is not automatically absent.</p></article>
+      <div className="game-choice-grid" role="group" aria-label="Choose the next structural comparison link">
+        {choices.map((choice) => <button type="button" key={choice.id} onClick={() => choose(choice.id)} data-control-id={`GAME-ACTION:3.1.4:${mission.id}-${choice.id}`}>{choice.label}</button>)}
+      </div>
+      {findings.length > 0 && <ol className="game-stack" aria-label="Completed structural comparison links">{findings.map((finding) => <li key={finding}>{finding}</li>)}</ol>}
       <Feedback message={feedback} />
     </div>
   );
 }
 
 function EstuaryAdaptationRescue() {
-  const [round, setRound] = useState(0);
-  const [score, setScore] = useState(0);
-  const [feedback, setFeedback] = useState("Select the conclusion the source can actually support.");
-  const current = HABITAT_GAME_ROUNDS[round];
-  const replay = () => { setRound(0); setScore(0); setFeedback("Select the conclusion the source can actually support."); };
-  if (!current) return <Completion code="3.1.5" message="You restored the evidence boundary around Lake Illawarra." onReplay={replay} />;
-  const organism = HABITAT_ORGANISM_DATASET.find((item) => item.id === current.organismId)!;
+  const [missionIndex, setMissionIndex] = useState(0);
+  const [stage, setStage] = useState<"condition" | "consequence">("condition");
+  const [completed, setCompleted] = useState<readonly { id: string; label: string }[]>([]);
+  const [feedback, setFeedback] = useState("Build an evidence-limited feature → condition → consequence route. Some records correctly stop at a boundary.");
+  const mission = HABITAT_ROUTE_MISSIONS[missionIndex];
+  const replay = () => { setMissionIndex(0); setStage("condition"); setCompleted([]); setFeedback("Build an evidence-limited feature → condition → consequence route. Some records correctly stop at a boundary."); };
+  if (!mission) return <Completion code="3.1.5" message="You built two supported adaptation routes and kept a habitat-only record at its evidence boundary." onReplay={replay} />;
 
-  const choose = (choice: HabitatDecisionId) => {
-    if (!habitatDecisionIsCorrect(round, choice)) {
-      setFeedback(`Not supported. ${organism.uncertainty}`);
+  const finishMission = (current: HabitatRouteMission, label: string) => {
+    setCompleted((value) => [...value, { id: current.id, label }]);
+    setMissionIndex((value) => value + 1);
+    setStage("condition");
+  };
+
+  const chooseCondition = (choice: string) => {
+    if (!habitatRouteChoiceIsCorrect(mission, choice, "condition")) {
+      setFeedback(`That condition is not supported for this source card. ${mission.boundary}`);
       return;
     }
-    setScore((value) => value + 1);
-    setRound((value) => value + 1);
-    setFeedback(choice === "supported-mechanism" ? organism.adaptationEvidence : `Careful: ${organism.uncertainty}`);
+    if (mission.correctConsequence === null) {
+      finishMission(mission, `${mission.organism}: evidence boundary retained — no causal route added.`);
+      setFeedback(`Correct boundary. ${mission.boundary}`);
+      return;
+    }
+    setStage("consequence");
+    setFeedback(`Condition locked: ${choice}. Now connect the source-supported consequence.`);
+  };
+
+  const chooseConsequence = (choice: string) => {
+    if (!habitatRouteChoiceIsCorrect(mission, choice, "consequence")) {
+      setFeedback(`That consequence goes beyond the source. ${mission.boundary}`);
+      return;
+    }
+    finishMission(mission, `${mission.organism}: ${mission.feature} → ${mission.correctCondition} → ${choice}.`);
+    setFeedback(`Route added. ${mission.boundary}`);
   };
 
   return (
     <div className="living-game estuary-rescue-game">
-      <RoundHeader current={round} total={HABITAT_GAME_ROUNDS.length} score={score} />
-      <article className="game-case-card"><p className="eyebrow">Lake Illawarra source card</p><h2>{organism.commonName}</h2><p><strong>Structures:</strong> {organism.structuralFeatures}</p><p><strong>Conditions:</strong> {organism.conditions}</p></article>
-      <fieldset className="game-choice-list"><legend>{current.prompt}</legend>{current.choices.map((choice) => <button type="button" key={choice.id} onClick={() => choose(choice.id)} data-control-id={`GAME-ACTION:3.1.5:${current.organismId}-${choice.id}`}>{choice.label}</button>)}</fieldset>
+      <div className="game-status-row" aria-label="Feature route progress">
+        <span>{completed.length} of {HABITAT_ROUTE_MISSIONS.length} source cards resolved</span>
+        <span data-current={stage === "condition"}>Condition link</span>
+        <span data-current={stage === "consequence"}>Consequence link</span>
+      </div>
+      <div className="game-board game-board-three">
+        <section className="game-zone" data-active="true"><h3>Feature card</h3><p className="eyebrow">{mission.scope}</p><strong>{mission.organism}</strong><p>{mission.feature}</p></section>
+        <section className="game-zone" data-active={stage === "condition"}><h3>Condition</h3><p>{stage === "condition" ? "Choose the supported condition." : mission.correctCondition}</p></section>
+        <section className="game-zone" data-active={stage === "consequence"}><h3>{mission.correctConsequence === null ? "Evidence boundary" : "Consequence"}</h3><p>{stage === "consequence" ? "Choose the source-supported consequence." : "Locked after the condition link."}</p></section>
+      </div>
+      {stage === "condition" ? <fieldset className="game-choice-list"><legend>Which condition can this source card support?</legend>{mission.conditionChoices.map((choice) => <button type="button" key={choice} onClick={() => chooseCondition(choice)} data-control-id={`GAME-ACTION:3.1.5:${mission.id}:condition-${choice.toLowerCase().replaceAll(/[^a-z0-9]+/g, "-")}`}>{choice}</button>)}</fieldset> : <fieldset className="game-choice-list"><legend>What is the supported consequence?</legend>{mission.consequenceChoices.map((choice) => <button type="button" key={choice} onClick={() => chooseConsequence(choice)} data-control-id={`GAME-ACTION:3.1.5:${mission.id}:consequence-${choice.toLowerCase().replaceAll(/[^a-z0-9]+/g, "-")}`}>{choice}</button>)}</fieldset>}
+      {completed.length > 0 && <ol className="game-stack" aria-label="Resolved feature routes">{completed.map((item) => <li key={item.id}>{item.label}</li>)}</ol>}
       <Feedback message={feedback} />
     </div>
   );
@@ -305,7 +441,7 @@ function BranchingTrail() {
 
   return (
     <div className="living-game branching-trail-game">
-      <RoundHeader current={fixtureIndex} total={KEY_GAME_FIXTURES.length} score={score} />
+      <RoundHeader current={fixtureIndex} total={KEY_GAME_FIXTURES.length} completed={score} />
       <article className="game-case-card"><p className="eyebrow">Mystery evidence</p><h2>Mystery specimen {fixtureIndex + 1}</h2><p>{fixture.observation}</p></article>
       {node ? <fieldset className="game-choice-list"><legend>{KEY_FEATURES[node.feature as keyof typeof KEY_FEATURES].label}</legend>{node.alternatives.map((choice) => <button type="button" key={choice.id} onClick={() => choose(choice.id)} data-control-id={`GAME-ACTION:3.1.6:${choice.id}`}>{choice.statement}</button>)}</fieldset> : null}
       {state.path.at(-1)?.correct === false && <button className="button button-secondary" type="button" onClick={repair} data-control-id="GAME-ACTION:3.1.6:backtrack">Backtrack and repair</button>}

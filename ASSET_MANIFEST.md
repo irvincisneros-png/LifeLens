@@ -1,7 +1,9 @@
 # LifeLens asset manifest
 
-Build identity: `1.0.0-rc.1`  
-Manifest prepared: 18 July 2026 (Australia/Sydney)  
+Build identity: `1.0.0-rc.3`
+
+Manifest prepared: 20 July 2026 (Australia/Sydney)
+
 Disposition: pre-release evidence only. Asset provenance has been checked where stated below; no human science, accessibility, safety, cultural or classroom review is implied by this manifest.
 
 ## Scope and verification method

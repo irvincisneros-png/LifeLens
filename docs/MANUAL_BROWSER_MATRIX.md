@@ -1,7 +1,9 @@
 # Manual browser matrix
 
-Record date: 18 July 2026 (Australia/Sydney)  
-Build under review: `1.0.0-rc.1`  
+Record date: 20 July 2026 (Australia/Sydney)
+
+Build under review: `1.0.0-rc.3`
+
 Host: macOS 26.5.2 (25F84)
 
 This is an execution record, not a compatibility guarantee or human accessibility sign-off. Automated browser evidence is recorded separately in `STAGE_7_AUTOMATED_AUDIT.md`.

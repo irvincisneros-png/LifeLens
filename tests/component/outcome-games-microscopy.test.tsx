@@ -8,16 +8,41 @@ describe("MicroscopyGame", () => {
     const user = userEvent.setup();
     render(<MicroscopyGame code="3.2.5" />);
 
+    await user.click(screen.getByRole("button", { name: "Focus lower" }));
+    expect(screen.getByRole("status")).toHaveTextContent(/further from focus/i);
+    await user.click(screen.getByRole("button", { name: "Focus higher" }));
+
     for (const feature of ["Cell boundaries", "Cell outlines", "Branching hyphae", "Rod-shaped cells"]) {
       await user.click(screen.getByRole("button", { name: "Centre specimen" }));
-      await user.click(screen.getByRole("button", { name: "Focus nearer" }));
-      await user.click(screen.getByRole("button", { name: "Focus nearer" }));
+      await user.click(screen.getByRole("button", { name: "Focus higher" }));
+      await user.click(screen.getByRole("button", { name: "Focus higher" }));
       await user.click(screen.getByRole("button", { name: "Use 10× objective" }));
       await user.click(screen.getByRole("button", { name: feature }));
       await user.click(screen.getByRole("button", { name: "Record specimen passport" }));
     }
 
-    expect(screen.getByRole("heading", { name: "Four evidence passports collected" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Build the visible-pattern board" })).toBeInTheDocument();
+    for (const [pattern, group] of [
+      ["adjoining-boundaries", "plant"],
+      ["separate-outlines", "animal"],
+      ["branching-threads", "fungal"],
+      ["rod-bodies", "bacterial"],
+    ] as const) {
+      const button = document.querySelector<HTMLButtonElement>(
+        `[data-control-id="GAME-ACTION:3.2.5:match-${pattern}-${group}"]`,
+      );
+      expect(button).not.toBeNull();
+      await user.click(button!);
+    }
+    for (const group of ["plant", "animal"] as const) {
+      const button = document.querySelector<HTMLButtonElement>(
+        `[data-control-id="GAME-ACTION:3.2.5:bridge-${group}"]`,
+      );
+      expect(button).not.toBeNull();
+      await user.click(button!);
+    }
+
+    expect(screen.getByRole("heading", { name: "Microscope comparison complete" })).toBeInTheDocument();
     expect(screen.getByText(/without inventing invisible detail/i)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Replay mission" }));
     expect(screen.getByRole("heading", { name: "Collect the plant passport" })).toBeInTheDocument();

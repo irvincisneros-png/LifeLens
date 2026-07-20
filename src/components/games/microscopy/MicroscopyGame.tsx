@@ -23,8 +23,11 @@ import {
 } from "@/src/science/dossier/kangaroo-dossier-engine";
 import {
   DOSSIER_GAME_NODES,
+  MICROSCOPE_COMPARISON_PATTERNS,
   SKETCH_OUTLINE_ANCHORS,
   checkPassport,
+  comparisonBridgeReady,
+  comparisonPlacementAllowed,
   dossierLinkAllowed,
   dossierWebComplete,
   microscopeMissionSlides,
@@ -49,10 +52,16 @@ function MicroscopeMission() {
   );
   const [featureId, setFeatureId] = useState("");
   const [passports, setPassports] = useState<readonly string[]>([]);
+  const [comparisonPlacements, setComparisonPlacements] = useState<Readonly<Record<string, string>>>({});
+  const [bridgeGroups, setBridgeGroups] = useState<readonly string[]>([]);
   const [feedback, setFeedback] = useState(
     "Centre, focus and inspect one feature supported by the source.",
   );
-  const complete = passports.length === microscopeMissionSlides.length;
+  const passportsComplete = passports.length === microscopeMissionSlides.length;
+  const patternsComplete = MICROSCOPE_COMPARISON_PATTERNS.every(
+    (pattern) => comparisonPlacements[pattern.id] === pattern.specimenGroup,
+  );
+  const complete = passportsComplete && patternsComplete && comparisonBridgeReady(bridgeGroups);
   const focus = evaluateFocus(slide, state);
 
   const moveToMission = (index: number) => {
@@ -62,12 +71,16 @@ function MicroscopeMission() {
     setFeatureId("");
   };
 
-  const focusNearer = () => {
-    const current = evaluateFocus(slide, state);
-    const direction = current.signedError < 0 ? 1 : -1;
+  const adjustMissionFocus = (direction: -1 | 1) => {
+    const before = evaluateFocus(slide, state);
     const transition = adjustFocus(state, slide, "coarse", direction);
     setState(transition.nextState);
-    setFeedback(transition.notices[0]?.message ?? "Focus adjusted.");
+    const after = evaluateFocus(slide, transition.nextState);
+    if (after.absoluteError > before.absoluteError) {
+      setFeedback(`That moved the image further from focus (${after.semantic}). Try the opposite direction.`);
+      return;
+    }
+    setFeedback(after.semantic === "in focus" ? "Sharp focus found." : `Sharper, but still ${after.semantic}.`);
   };
 
   const capture = () => {
@@ -84,6 +97,8 @@ function MicroscopeMission() {
 
   const replay = () => {
     setPassports([]);
+    setComparisonPlacements({});
+    setBridgeGroups([]);
     moveToMission(0);
     setFeedback("New mission started. Centre, focus and inspect visible evidence.");
   };
@@ -92,13 +107,13 @@ function MicroscopeMission() {
     <div className="game-mechanic microscope-mission">
       <div className="game-status-row" aria-label="Specimen passport progress">
         {microscopeMissionSlides.map((item, index) => (
-          <span key={item.id} data-complete={passports.includes(item.specimenGroup)} data-current={!complete && index === missionIndex}>
+          <span key={item.id} data-complete={passports.includes(item.specimenGroup)} data-current={!passportsComplete && index === missionIndex}>
             {item.specimenGroup}
           </span>
         ))}
       </div>
 
-      {!complete ? (
+      {!passportsComplete ? (
         <div className="game-play-grid">
           <figure className="game-evidence-view">
             {/* The reviewed offline asset must remain a direct, untransformed evidence file. */}
@@ -140,10 +155,18 @@ function MicroscopeMission() {
               <button
                 type="button"
                 className="button button-secondary"
-                onClick={focusNearer}
-                data-control-id="GAME-ACTION:3.2.5:focus"
+                onClick={() => adjustMissionFocus(-1)}
+                data-control-id="GAME-ACTION:3.2.5:focus-lower"
               >
-                Focus nearer
+                Focus lower
+              </button>
+              <button
+                type="button"
+                className="button button-secondary"
+                onClick={() => adjustMissionFocus(1)}
+                data-control-id="GAME-ACTION:3.2.5:focus-higher"
+              >
+                Focus higher
               </button>
               <button
                 type="button"
@@ -194,10 +217,80 @@ function MicroscopeMission() {
             )}
           </div>
         </div>
+      ) : !complete ? (
+        <div className="game-comparison-lab">
+          <div className="game-mechanic-heading">
+            <p className="eyebrow">Comparison lab · four authentic sources</p>
+            <h2>Build the visible-pattern board</h2>
+            <p>Match each recorded pattern to its specimen passport. A mismatch stays on the bench so you can compare the source evidence again.</p>
+          </div>
+
+          <div className="game-board game-board-two" aria-label="Microscope comparison board">
+            {MICROSCOPE_COMPARISON_PATTERNS.map((pattern) => (
+              <section className="game-zone" data-active={Boolean(comparisonPlacements[pattern.id])} key={pattern.id}>
+                <h3>{pattern.label}</h3>
+                <p>{comparisonPlacements[pattern.id] ? `${comparisonPlacements[pattern.id]} passport matched` : "Choose the source that showed this pattern."}</p>
+                <div className="game-controls">
+                  {microscopeMissionSlides.map((candidate) => (
+                    <button
+                      type="button"
+                      key={candidate.specimenGroup}
+                      disabled={Boolean(comparisonPlacements[pattern.id])}
+                      onClick={() => {
+                        const result = comparisonPlacementAllowed(pattern.id, candidate.specimenGroup);
+                        setFeedback(result.message);
+                        if (!result.allowed) return;
+                        setComparisonPlacements((current) => ({ ...current, [pattern.id]: candidate.specimenGroup }));
+                      }}
+                      data-control-id={`GAME-ACTION:3.2.5:match-${pattern.id}-${candidate.specimenGroup}`}
+                    >
+                      {candidate.specimenGroup}
+                    </button>
+                  ))}
+                </div>
+              </section>
+            ))}
+          </div>
+
+          {patternsComplete && (
+            <section className="game-challenge-card game-comparison-bridge">
+              <p className="eyebrow">Final evidence bridge</p>
+              <h3>Which two sources both showed visible cell edges, but in different arrangements?</h3>
+              <p>Select two passports. The bridge activates only for the source-supported comparison.</p>
+              <div className="game-controls">
+                {microscopeMissionSlides.map((candidate) => (
+                  <button
+                    type="button"
+                    key={candidate.specimenGroup}
+                    aria-pressed={bridgeGroups.includes(candidate.specimenGroup)}
+                    onClick={() => {
+                      const next = bridgeGroups.includes(candidate.specimenGroup)
+                        ? bridgeGroups.filter((group) => group !== candidate.specimenGroup)
+                        : bridgeGroups.length < 2
+                          ? [...bridgeGroups, candidate.specimenGroup]
+                          : [bridgeGroups[1]!, candidate.specimenGroup];
+                      setBridgeGroups(next);
+                      if (next.length < 2) {
+                        setFeedback(`${candidate.specimenGroup} passport placed on the bridge. Choose one more source.`);
+                      } else if (comparisonBridgeReady(next)) {
+                        setFeedback("Comparison bridge complete: both plant and animal sources showed cell edges, arranged differently.");
+                      } else {
+                        setFeedback("Those two sources do not support this particular comparison. Replace one passport using the recorded patterns.");
+                      }
+                    }}
+                    data-control-id={`GAME-ACTION:3.2.5:bridge-${candidate.specimenGroup}`}
+                  >
+                    {candidate.specimenGroup}
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
       ) : (
         <CompletionPanel
-          title="Four evidence passports collected"
-          message="You used useful views to compare plant, animal, fungal and bacterial cell evidence without inventing invisible detail."
+          title="Microscope comparison complete"
+          message="You focused four authentic sources, matched their visible patterns, and compared a supported similarity and difference without inventing invisible detail."
           code="3.2.5"
           onReplay={replay}
         />

@@ -1,6 +1,6 @@
 # Human release review protocol
 
-Candidate: `1.0.0-rc.1`
+Candidate: `1.0.0-rc.3`
 
 Use a local HTTP/HTTPS deployment of the verified candidate archive. Do not review through `file://`. Record browser/OS/device versions, route, action, expected result, actual result, pass/fail and a screenshot or issue reference for every failure. Reviewers must not enter student names or identifying data.
 

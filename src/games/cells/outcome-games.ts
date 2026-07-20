@@ -41,6 +41,22 @@ export const COMMON_CELL_STRUCTURES = CELL_STRUCTURES.filter(
 
 export const CELL_COMPARISON_STRUCTURES = CELL_STRUCTURES;
 
+/** Tokens deliberately limited to the selected teaching comparison. */
+export const CELL_COMPARISON_SORT_TOKENS = [
+  ...CELL_COMPARISON_STRUCTURES.map((structure) => ({
+    id: structure.id,
+    label: structure.label,
+    zone: structure.occurrence === "both" ? "shared" : "plant-model",
+  })),
+  {
+    id: "ribosome-outside-register",
+    label: "Ribosome",
+    zone: "unsupported",
+  },
+] as const;
+
+export type ComparisonZone = (typeof CELL_COMPARISON_SORT_TOKENS)[number]["zone"];
+
 export const CELL_PROCESS_MODELS = CELL_PROCESSES.map((process) => ({
   id: process.id,
   label: process.label,
@@ -53,6 +69,42 @@ export const CELL_PROCESS_MODELS = CELL_PROCESSES.map((process) => ({
       : "Energy from food molecules is transferred for cell activities.",
   appliesTo: process.id === "photosynthesis" ? "Selected plant model" : "Selected plant and animal models",
 }));
+
+export const CELL_PROCESS_DECISIONS = CELL_PROCESS_MODELS.map((process, index, models) => {
+  const other = models[(index + 1) % models.length]!;
+  const inputs = process.inputs.join(" + ");
+  const outputs = process.outputs.join(" + ");
+  const energy = process.id === "photosynthesis"
+    ? "light to chemical stores"
+    : "food molecules to cell activities";
+  return {
+    ...process,
+    inputs,
+    outputs,
+    energy,
+    inputOptions: [inputs, other.inputs.join(" + "), "light energy + soil"] as const,
+    outputOptions: [outputs, other.outputs.join(" + "), "energy + food"] as const,
+    energyOptions: [energy, "energy is created", process.id === "photosynthesis" ? "food molecules to cell activities" : "light to chemical stores"] as const,
+  };
+});
+
+export const SPECIALIST_JOB_OPTIONS = SPECIALISED_CELLS.map((cell) => ({
+  id: cell.id,
+  label: cell.function,
+}));
+
+export const SPECIALIST_FEATURE_OPTIONS = SPECIALISED_CELLS.map((cell, index, cells) => ({
+  cellId: cell.id,
+  options: [
+    cell.featureId,
+    cells[(index + 1) % cells.length]!.featureId,
+    cells[(index + 2) % cells.length]!.featureId,
+  ] as const,
+}));
+
+export function featureLabel(featureId: string): string {
+  return SPECIALISED_CELLS.find((cell) => cell.featureId === featureId)?.feature ?? featureId;
+}
 
 export function isCellsGameCode(value: string): value is CellsGameCode {
   return (CELLS_GAME_CODES as readonly string[]).includes(value);

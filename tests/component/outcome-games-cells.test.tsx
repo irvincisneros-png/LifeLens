@@ -4,7 +4,13 @@ import { describe, expect, it, vi } from "vitest";
 import { ORGANELLES } from "@/src/science/cells/organelles-engine";
 import { CELL_STRUCTURES } from "@/src/science/cells/compare-engine";
 import { SPECIALISED_CELLS } from "@/src/science/cells/specialisation-engine";
-import { CELL_PROCESS_MODELS, COMMON_CELL_STRUCTURES } from "@/src/games/cells/outcome-games";
+import {
+  CELL_COMPARISON_SORT_TOKENS,
+  CELL_PROCESS_DECISIONS,
+  SPECIALIST_FEATURE_OPTIONS,
+  SPECIALIST_JOB_OPTIONS,
+  featureLabel,
+} from "@/src/games/cells/outcome-games";
 import { CELLS_GAME_CODES, CellsGame, type CellsGameCode } from "@/src/components/games/cells";
 
 function actionButtons(container: HTMLElement, code: CellsGameCode): HTMLButtonElement[] {
@@ -40,60 +46,87 @@ describe("cells outcome mini-games", () => {
     expect(screen.getByRole("status")).toHaveTextContent(/Cell theory voyage complete/i);
   });
 
-  it("visibly docks shared structures into both selected models", async () => {
+  it("rejects a wrong cell-model destination and only docks correctly placed structures", async () => {
     const user = userEvent.setup();
-    const { container } = render(<CellsGame code="3.2.2" />);
-    for (let index = 0; index < COMMON_CELL_STRUCTURES.length; index += 1) {
-      await user.click(actionButtons(container, "3.2.2")[0]!);
+    render(<CellsGame code="3.2.2" />);
+    await user.click(screen.getByRole("button", { name: "Place in plant model only" }));
+    expect(screen.getByRole("status")).toHaveTextContent(/does not go only in the plant model/i);
+    expect(screen.getByRole("button", { name: "Place in both selected models" })).toBeEnabled();
+    for (const structure of CELL_STRUCTURES) {
+      await user.click(screen.getByRole("button", { name: structure.occurrence === "both" ? "Place in both selected models" : "Place in plant model only" }));
     }
-    expect(screen.getAllByText("Cell membrane")).toHaveLength(2);
-    expect(screen.getByRole("status")).toHaveTextContent(/Both models now show/i);
+    expect(screen.getByText("Cell wall")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent(/Comparison complete/i);
   });
 
-  it("activates organelle stations and visibly routes the two processes", async () => {
+  it("requires organelle event decisions rather than station activation", async () => {
     const user = userEvent.setup();
-    const organelle = render(<CellsGame code="3.2.3" />);
-    expect(actionButtons(organelle.container, "3.2.3")).toHaveLength(ORGANELLES.length);
-    for (const button of actionButtons(organelle.container, "3.2.3")) await user.click(button);
+    render(<CellsGame code="3.2.3" />);
+    await user.click(screen.getByRole("button", { name: "Cytoplasm" }));
+    expect(screen.getByRole("status")).toHaveTextContent(/not the best response/i);
+    expect(screen.getByText("standby")).toBeInTheDocument();
+    for (const organelle of ORGANELLES) await user.click(screen.getByRole("button", { name: organelle.label }));
     expect(screen.getByText("coordinated")).toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent(/All five declared organelle functions/i);
-    organelle.unmount();
-
-    const processes = render(<CellsGame code="3.2.6" />);
-    for (const button of actionButtons(processes.container, "3.2.6")) await user.click(button);
-    expect(screen.getAllByText(/carbon dioxide \+ water/i)).toHaveLength(2);
-    expect(screen.getByRole("status")).toHaveTextContent(/Both routes are active/i);
-    expect(CELL_PROCESS_MODELS).toHaveLength(2);
   });
 
-  it("scans structures, deploys specialist cells and tunes their feature links", async () => {
+  it("requires correct matter routes and a separate energy decision", async () => {
     const user = userEvent.setup();
-    const scanner = render(<CellsGame code="3.2.4" />);
-    for (let index = 0; index < CELL_STRUCTURES.length; index += 1) {
-      await user.click(actionButtons(scanner.container, "3.2.4")[0]!);
+    render(<CellsGame code="3.2.6" />);
+    await user.click(screen.getByRole("button", { name: "glucose + oxygen" }));
+    expect(screen.getByRole("status")).toHaveTextContent(/Matter route unchanged/i);
+    expect(screen.getAllByText("Route not yet built")).toHaveLength(2);
+    for (const process of CELL_PROCESS_DECISIONS) {
+      await user.click(screen.getByRole("button", { name: process.inputs }));
+      await user.click(screen.getByRole("button", { name: process.outputs }));
+      await user.click(screen.getByRole("button", { name: process.energy }));
     }
+    expect(screen.getByRole("status")).toHaveTextContent(/Both routes are active/i);
+  });
+
+  it("sorts the bounded comparison before applying a changed chloroplast scenario", async () => {
+    const user = userEvent.setup();
+    render(<CellsGame code="3.2.4" />);
+    await user.click(screen.getByRole("button", { name: "Sort: plant model" }));
+    expect(screen.getByRole("status")).toHaveTextContent(/token has not moved/i);
+    for (const token of CELL_COMPARISON_SORT_TOKENS) {
+      await user.click(screen.getByRole("button", { name: `Sort: ${token.zone === "plant-model" ? "plant model" : token.zone}` }));
+    }
+    await user.click(screen.getByRole("button", { name: "Place chloroplast in root-cell model" }));
+    expect(screen.getByRole("status")).toHaveTextContent(/board is unchanged/i);
+    await user.click(screen.getByRole("button", { name: "Place chloroplast in green leaf-cell model" }));
     expect(screen.getByRole("status")).toHaveTextContent(/Comparison scan complete/i);
-    scanner.unmount();
+  });
 
-    const team = render(<CellsGame code="3.2.8" />);
-    for (const button of actionButtons(team.container, "3.2.8")) await user.click(button);
+  it("deploys specialists only when their feature evidence matches the job", async () => {
+    const user = userEvent.setup();
+    render(<CellsGame code="3.2.8" />);
+    await user.click(screen.getByRole("button", { name: SPECIALIST_JOB_OPTIONS[1]!.label }));
+    expect(screen.getByRole("status")).toHaveTextContent(/does not fit the evidence/i);
+    for (const cell of SPECIALISED_CELLS) await user.click(screen.getByRole("button", { name: cell.function }));
     expect(screen.getByRole("status")).toHaveTextContent(/sharing their specialised jobs/i);
-    team.unmount();
+  });
 
-    const lab = render(<CellsGame code="3.2.10" />);
-    for (const button of actionButtons(lab.container, "3.2.10")) await user.click(button);
+  it("keeps function offline until the correct structural feature is selected", async () => {
+    const user = userEvent.setup();
+    render(<CellsGame code="3.2.10" />);
+    const firstSet = SPECIALIST_FEATURE_OPTIONS[0]!;
+    await user.click(screen.getByRole("button", { name: featureLabel(firstSet.options[1]) }));
+    expect(screen.getByRole("status")).toHaveTextContent(/Function remains offline/i);
+    for (const cell of SPECIALISED_CELLS) {
+      await user.click(screen.getByRole("button", { name: cell.feature }));
+    }
     expect(screen.getByRole("status")).toHaveTextContent(/structure–function links are tuned/i);
-    expect(SPECIALISED_CELLS).toHaveLength(6);
   });
 
   it("resets visual state without writing browser storage", async () => {
     const user = userEvent.setup();
     const setItem = vi.spyOn(Storage.prototype, "setItem");
-    const { container } = render(<CellsGame code="3.2.8" />);
-    await user.click(actionButtons(container, "3.2.8")[0]!);
-    expect(screen.getByRole("status")).toHaveTextContent("1 of 6");
+    render(<CellsGame code="3.2.8" />);
+    await user.click(screen.getByRole("button", { name: SPECIALISED_CELLS[0]!.function }));
+    expect(screen.getByRole("status")).toHaveTextContent(/deployed/i);
     await user.click(screen.getByRole("button", { name: "Replay" }));
-    expect(screen.getByRole("status")).toHaveTextContent("0 of 6");
+    expect(screen.getByRole("status")).toHaveTextContent(/Team reset/i);
     expect(setItem).not.toHaveBeenCalled();
     setItem.mockRestore();
   });

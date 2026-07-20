@@ -1,14 +1,20 @@
 import { describe, expect, it } from "vitest";
 import {
+  CURATOR_HANDOVER_OPTIONS,
   FEATURE_DETECTIVE_ROUNDS,
   HABITAT_GAME_ROUNDS,
+  HABITAT_ROUTE_MISSIONS,
   LIFE_SIGNAL_CASES,
+  STRUCTURAL_COMPARISON_MISSIONS,
   TAXONOMY_RANKS,
+  curatorHandoverIsClear,
   curatorChoiceIsCorrect,
   featureDetectiveChoiceIsCorrect,
   habitatDecisionIsCorrect,
+  habitatRouteChoiceIsCorrect,
   lifeSignalChoiceIsCorrect,
   nextTaxonomyRank,
+  structuralComparisonChoiceIsCorrect,
 } from "@/src/games/living/outcome-games-living";
 import { CURATED_MATRIX } from "@/src/science/classification/compare-engine";
 import { PURPOSE_SPECIMENS } from "@/src/science/classification/purpose-engine";
@@ -27,6 +33,8 @@ describe("Living World outcome game logic", () => {
       expect(curatorChoiceIsCorrect(specimen.id, "card-records-wings", specimen.matches["card-records-wings"])).toBe(true);
       expect(curatorChoiceIsCorrect(specimen.id, "card-records-hair", specimen.matches["card-records-hair"])).toBe(true);
     }
+    expect(curatorHandoverIsClear("shared-record")).toBe(true);
+    expect(CURATOR_HANDOVER_OPTIONS.filter((choice) => curatorHandoverIsClear(choice.id))).toHaveLength(1);
   });
 
   it("builds the exact seven-rank order", () => {
@@ -45,11 +53,32 @@ describe("Living World outcome game logic", () => {
     expect(CURATED_MATRIX["eastern-brown-snake"]["visible-limbs"]).toBe("unknown/not visible");
   });
 
+  it("requires two within-group links before a cautious between-group contrast", () => {
+    expect(STRUCTURAL_COMPARISON_MISSIONS.map((mission) => mission.kind)).toEqual(["within", "within", "between"]);
+    for (const mission of STRUCTURAL_COMPARISON_MISSIONS) {
+      expect(structuralComparisonChoiceIsCorrect(mission, mission.correctFeature)).toBe(true);
+    }
+    expect(structuralComparisonChoiceIsCorrect(STRUCTURAL_COMPARISON_MISSIONS[2]!, "relatedness")).toBe(false);
+  });
+
   it("allows only the released habitat evidence boundary", () => {
     expect(HABITAT_GAME_ROUNDS).toHaveLength(3);
     expect(habitatDecisionIsCorrect(0, "supported-mechanism")).toBe(true);
     expect(habitatDecisionIsCorrect(1, "context-only")).toBe(true);
     expect(habitatDecisionIsCorrect(2, "context-only")).toBe(true);
     expect(HABITAT_GAME_ROUNDS.every((round) => round.choices.some((choice) => choice.id === "teleology"))).toBe(true);
+  });
+
+  it("builds only source-supported feature routes and retains the habitat-only boundary", () => {
+    expect(HABITAT_ROUTE_MISSIONS).toHaveLength(3);
+    for (const mission of HABITAT_ROUTE_MISSIONS) {
+      expect(habitatRouteChoiceIsCorrect(mission, mission.correctCondition, "condition")).toBe(true);
+    }
+    const routeMissions = HABITAT_ROUTE_MISSIONS.filter((mission) => mission.correctConsequence !== null);
+    expect(routeMissions).toHaveLength(2);
+    for (const mission of routeMissions) {
+      expect(habitatRouteChoiceIsCorrect(mission, mission.correctConsequence!, "consequence")).toBe(true);
+    }
+    expect(HABITAT_ROUTE_MISSIONS[2]!.correctConsequence).toBeNull();
   });
 });

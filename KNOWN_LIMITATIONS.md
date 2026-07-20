@@ -1,6 +1,6 @@
 # Known limitations and release gates
 
-Status: `1.0.0-rc.1` release candidate. This is a transparent limits register, not an acceptance record.
+Status: `1.0.0-rc.3` release candidate. This is a transparent limits register, not an acceptance record.
 
 ## Scope boundaries
 

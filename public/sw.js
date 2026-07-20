@@ -1,5 +1,5 @@
 /* LifeLens review-only release-candidate shell. */
-const APP_VERSION = "1.0.0-rc.2";
+const APP_VERSION = "1.0.0-rc.3";
 const CACHE_VERSION = `lifelens-shell-${APP_VERSION}-v24`;
 const REQUIRED_PATHS = [
   "/",

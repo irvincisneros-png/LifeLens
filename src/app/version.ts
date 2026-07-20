@@ -1,2 +1,2 @@
 /** One application build identity; evidence schema versions remain independent. */
-export const APP_VERSION = "1.0.0-rc.2" as const;
+export const APP_VERSION = "1.0.0-rc.3" as const;

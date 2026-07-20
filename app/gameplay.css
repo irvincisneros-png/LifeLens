@@ -295,6 +295,19 @@
 .game-rule-banner span { color: var(--lime); font-size: .75rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
 .game-boundary-note { margin-top: .8rem; color: var(--ink-650); font-size: .85rem; }
 
+.life-signal-console,
+.life-classification-bays { display: grid; gap: .65rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); margin-top: 1rem; border: 0; padding: 0; }
+.life-signal-console button { display: grid; min-height: 8rem !important; align-content: start; gap: .35rem; }
+.life-signal-console button span { color: var(--ink-650); font-size: .82rem; font-weight: 500; }
+.life-signal-console button small { width: max-content; border-radius: 999px; background: var(--surface-soft); padding: .2rem .45rem; color: var(--ink-650); font-weight: 750; }
+.life-signal-console button[aria-pressed="true"] { border-color: var(--green-700) !important; background: var(--green-100) !important; box-shadow: inset 0 0 0 2px rgb(20 115 100 / .14); }
+.life-classification-bays legend { grid-column: 1 / -1; font-weight: 800; }
+.life-classification-bays button { display: grid; min-height: 5.2rem !important; place-content: center; gap: .15rem; border-style: dashed !important; text-align: center !important; }
+.life-classification-bays button span { font-size: 1.05rem; }
+.life-classification-bays button small { color: var(--ink-650); font-weight: 500; }
+.life-docking-log { display: flex; flex-wrap: wrap; gap: .4rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+.life-docking-log li { border-radius: 999px; background: var(--green-800); color: white; padding: .4rem .65rem; font-size: .8rem; font-weight: 750; }
+
 .game-signal-list { display: grid; gap: .45rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); padding: 0; list-style: none; }
 .game-signal-list li { border-left: 3px solid var(--green-300); background: var(--surface-soft); padding: .55rem .7rem; }
 .game-signal-list span { color: var(--ink-650); font-size: .82rem; }
@@ -309,7 +322,7 @@
 .game-token-note { color: var(--ink-650); }
 
 .game-token-actions { display: flex; flex: 0 0 auto; gap: .35rem; }
-.game-token-actions button { min-height: 2.3rem !important; padding: .35rem .55rem !important; font-size: .78rem !important; }
+.game-token-actions button { min-height: 2.75rem !important; padding: .45rem .6rem !important; font-size: .78rem !important; }
 .game-level-number { display: grid; width: 2rem; height: 2rem; flex: 0 0 auto; place-items: center; border-radius: 50%; background: var(--green-100); color: var(--green-800); font-weight: 800; }
 .organisation-level > strong { margin-right: auto; }
 
@@ -360,7 +373,7 @@
 .game-sketch-callout { fill: none; stroke: var(--green-700); stroke-width: 1.5; }
 .game-sketch-scale { fill: none; stroke: var(--ink-900); stroke-width: 3; }
 .game-sketch-pad text { fill: var(--ink-650); font-family: inherit; font-size: 8px; font-weight: 700; }
-.game-sketch-anchor { position: absolute; display: grid; width: 2.35rem; min-height: 2.35rem !important; padding: 0 !important; place-items: center; translate: -50% -50%; border-radius: 999px !important; background: rgb(255 255 255 / .92) !important; box-shadow: 0 3px 10px rgb(16 35 31 / .18); font-size: .75rem; }
+.game-sketch-anchor { position: absolute; display: grid; width: 2.75rem; min-height: 2.75rem !important; padding: 0 !important; place-items: center; translate: -50% -50%; border-radius: 999px !important; background: rgb(255 255 255 / .92) !important; box-shadow: 0 3px 10px rgb(16 35 31 / .18); font-size: .75rem; }
 .game-sketch-anchor[aria-pressed="true"] { opacity: 0; pointer-events: none; }
 .game-sketch-tools { display: flex; align-items: center; justify-content: space-between; gap: .7rem; margin-bottom: .7rem; }
 .game-sketch-tools p { margin: 0; color: var(--ink-650); font-size: .78rem; }
@@ -465,6 +478,36 @@ html[data-motion="reduced"] .game-launch-card { transition: none; }
 .game-dock-control span,
 .game-dock-control small { color: rgb(255 255 255 / .76); }
 .game-dock-control strong { color: var(--lime); font-size: 1.18rem; }
+.cell-destination-controls,
+.process-choice-board > div,
+.specialist-deployment > div,
+.shape-lab-choice > div,
+.comparison-sort-control > div { display: grid; gap: .6rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); margin-top: .75rem; }
+.cell-destination-controls { width: min(100%, 42rem); margin: .75rem auto 1rem; }
+.organelle-event-board { display: flex; flex-wrap: wrap; justify-content: center; gap: .45rem; margin: 0 0 1rem; padding: 0; list-style: none; }
+.organelle-event-board li { border: 1px solid var(--line); border-radius: 999px; background: var(--surface); padding: .4rem .65rem; color: var(--ink-650); font-size: .82rem; font-weight: 750; }
+.organelle-event { width: min(100%, 46rem); margin: 0 auto 1rem; border-left: 4px solid var(--lime); border-radius: 0 var(--radius-md) var(--radius-md) 0; background: var(--green-900); color: white; padding: 1rem 1.15rem; }
+.organelle-event h3 { color: var(--lime); }
+.comparison-zone-board { display: grid; gap: .75rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.comparison-zone-board section { min-height: 10rem; border: 2px dashed var(--line-strong); border-radius: var(--radius-lg); background: rgb(255 255 255 / .88); padding: 1rem; }
+.comparison-zone-board h3 { margin-bottom: .6rem; font-size: 1rem; }
+.comparison-zone-board ul { display: grid; gap: .35rem; margin: 0; padding: 0; list-style: none; }
+.comparison-zone-board li { border-radius: .5rem; background: var(--green-100); padding: .45rem .6rem; color: var(--green-850); font-weight: 750; }
+.comparison-sort-control,
+.chloroplast-scenario,
+.process-choice-board,
+.specialist-deployment,
+.shape-lab-choice { margin-top: 1rem; border: 1px solid var(--line-strong); border-radius: var(--radius-lg); background: rgb(255 255 255 / .94); padding: clamp(1rem, 3vw, 1.4rem); }
+.comparison-sort-control > strong { display: block; font-size: 1.25rem; }
+.chloroplast-scenario-result { margin-top: 1rem; border-left: 4px solid var(--lime); border-radius: 0 var(--radius-md) var(--radius-md) 0; background: var(--green-900); color: white; padding: 1rem; font-weight: 750; }
+.process-route[data-complete="true"],
+.cell-team-card[data-deployed="true"],
+.shape-lab-card[data-function-state="online"] { border-color: var(--green-700); background: var(--green-100); }
+.process-choice-board h3,
+.specialist-deployment h3,
+.shape-lab-choice h3 { margin-bottom: .35rem; font-size: 1.2rem; }
+.game-comparison-lab { max-width: 72rem; margin-inline: auto; }
+.game-comparison-bridge { margin-top: 1rem; }
 .organelle-core { display: grid; width: min(14rem, 100%); aspect-ratio: 1; place-content: center; margin: 0 auto 1rem; border: 9px solid var(--green-100); border-radius: 50%; background: var(--green-900); color: white; text-align: center; }
 .organelle-core span { color: var(--lime); font-size: .8rem; font-weight: 800; text-transform: uppercase; }
 .organelle-core strong { font-size: 1.35rem; }
@@ -496,4 +539,5 @@ html[data-motion="reduced"] .game-launch-card { transition: none; }
   .organelle-station-grid,
   .cell-team-board,
   .shape-lab-grid { grid-template-columns: 1fr; }
+  .comparison-zone-board { grid-template-columns: 1fr; }
 }

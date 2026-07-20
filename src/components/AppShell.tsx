@@ -256,7 +256,7 @@ function ShellContent({ children }: { children: ReactNode }) {
           <PreferencesPanel />
           <PwaControls />
         </div>
-        <p className="stage-note">Release candidate 1 · learning modules, teacher-review-only practical/dossier records and separate local practice guidance are available for review; practice attempts never become Progress evidence. Human sign-off is pending.</p>
+        <p className="stage-note">LifeLens is an anonymous lesson companion. Mini-game attempts stay on this device and never become Progress evidence.</p>
       </footer>
       <RouteFocus />
     </>

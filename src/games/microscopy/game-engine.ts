@@ -25,6 +25,56 @@ export const microscopeMissionSlides = MICROSCOPE_MISSION_GROUPS.map(
   },
 );
 
+export const MICROSCOPE_COMPARISON_PATTERNS = [
+  {
+    id: "adjoining-boundaries",
+    label: "Repeated adjoining boundaries",
+    specimenGroup: "plant",
+  },
+  {
+    id: "separate-outlines",
+    label: "Irregular, separate outlines",
+    specimenGroup: "animal",
+  },
+  {
+    id: "branching-threads",
+    label: "Branching thread-like forms",
+    specimenGroup: "fungal",
+  },
+  {
+    id: "rod-bodies",
+    label: "Rod-shaped cell bodies",
+    specimenGroup: "bacterial",
+  },
+] as const;
+
+export function comparisonPlacementAllowed(
+  patternId: string,
+  specimenGroup: string,
+): Readonly<{ allowed: boolean; message: string }> {
+  const pattern = MICROSCOPE_COMPARISON_PATTERNS.find(
+    (candidate) => candidate.id === patternId,
+  );
+  if (!pattern) {
+    return { allowed: false, message: "Choose one of the visible patterns on the comparison board." };
+  }
+  if (pattern.specimenGroup !== specimenGroup) {
+    return {
+      allowed: false,
+      message: `${pattern.label} does not match the ${specimenGroup} passport. Compare the recorded source features again.`,
+    };
+  }
+  return {
+    allowed: true,
+    message: `${pattern.label} matched to the ${specimenGroup} source.`,
+  };
+}
+
+export function comparisonBridgeReady(groups: readonly string[]): boolean {
+  const selected = new Set(groups);
+  return selected.size === 2 && selected.has("plant") && selected.has("animal");
+}
+
 export type PassportCheck = Readonly<{
   ready: boolean;
   message: string;

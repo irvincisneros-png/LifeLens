@@ -7,7 +7,10 @@ import {
 } from "@/src/science/microscope/engine";
 import {
   DOSSIER_GAME_NODES,
+  MICROSCOPE_COMPARISON_PATTERNS,
   checkPassport,
+  comparisonBridgeReady,
+  comparisonPlacementAllowed,
   dossierLinkAllowed,
   dossierWebComplete,
   microscopeMissionSlides,
@@ -36,6 +39,14 @@ describe("microscopy outcome game rules", () => {
     state = changeObjective(state, slide, 10).nextState;
     expect(checkPassport(slide, state, "unsupported").ready).toBe(false);
     expect(checkPassport(slide, state, slide.visibleFeatures[0]!.id)).toMatchObject({ ready: true });
+  });
+
+  it("requires source-supported pattern matches and a plant-animal comparison bridge", () => {
+    expect(MICROSCOPE_COMPARISON_PATTERNS).toHaveLength(4);
+    expect(comparisonPlacementAllowed("adjoining-boundaries", "animal").allowed).toBe(false);
+    expect(comparisonPlacementAllowed("adjoining-boundaries", "plant").allowed).toBe(true);
+    expect(comparisonBridgeReady(["plant", "fungal"])).toBe(false);
+    expect(comparisonBridgeReady(["animal", "plant"])).toBe(true);
   });
 
   it("requires observation points, a clear line and both calibrated source features for 3.2.7", () => {

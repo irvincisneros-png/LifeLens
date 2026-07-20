@@ -240,7 +240,7 @@ export const microscopeSlides = [
       referenceObjective: 40,
       referenceFieldOfViewMicrometres: 20,
       uncertaintyPercent: 10,
-      basis: "Source-provided 5 µm scale bar; cropped field approximately four bar lengths wide. Instructional objective mapping pending teacher review.",
+      basis: "Source-provided 5 µm scale bar; the cropped field is approximately four bar lengths wide. This activity uses the source scale directly and treats the field-width estimate as approximate.",
     },
   }),
 ] as const satisfies readonly MicroscopeSlide[];

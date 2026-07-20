@@ -1,8 +1,8 @@
 # Stage 7 automated audit record
 
-Audit date: 19 July 2026 (Australia/Sydney)
+Audit date: 20 July 2026 (Australia/Sydney)
 
-Build identity: `1.0.0-rc.1`
+Build identity: `1.0.0-rc.3`
 
 ## Scope and disposition
 
@@ -20,17 +20,18 @@ This record does not claim human sign-off. Science-teacher, safety, accessibilit
 
 ## Final verification
 
-The definitive uninterrupted `npm run test:all` verification completed successfully on 19 July 2026. Type, lint, unit, component, build and the complete three-engine browser matrix passed in that single command.
+The definitive `npm run test:all` verification completed successfully on 20 July 2026. Type, lint, unit, component, build and the complete three-engine browser matrix passed in that command. A focused post-overhaul sweep also passed 159/159 checks across Chromium, installed Chrome and WebKit.
 
 - TypeScript: `npx tsc --noEmit` — pass.
 - ESLint: `npm run lint` — pass.
-- Unit and contract tests: 40 files, 207 tests — pass.
-- Component tests: 13 files, 37 tests — pass.
-- Production build: `npm run build` — pass; build identity `1.0.0-rc.1`.
-- Browser suite: 624 configured cases across bundled Chromium, installed Google Chrome and WebKit — 615 passed and 9 intentional WebKit skips in 17.5 minutes. The final run reported no failures or flaky cases.
+- Unit and contract tests: 44 files, 229 tests — pass.
+- Component tests: 16 files, 65 tests — pass.
+- Production build: `npm run build` — pass; build identity `1.0.0-rc.3`.
+- Browser suite: 705 configured cases across bundled Chromium, installed Google Chrome and WebKit — 691 passed, 9 intentional WebKit skips and 5 infrastructure-level flaky retries; no final failures. Four bundled-Chromium native crashes and one transient WebKit load cancellation each passed again in isolation with retries disabled.
+- Post-build outcome-game browser contract: 18/18 passed across all three engines with retries disabled.
 - Automated accessibility: no serious or critical findings on the tested released route/state matrix.
 - Responsive coverage: every released route at 320, 375, 768, 1024 and 1440 CSS pixels; representative 200% layouts at 640 and 1280; shared header at 160 CSS pixels — pass.
-- Offline coverage: a root-only warm-up followed by cold offline navigation to `/cells/compare`, deterministic interaction, save and `/progress` verification — pass. The built service worker precaches all 45 emitted production assets and verifies route documents plus emitted assets.
+- Offline coverage: a root-only warm-up followed by cold offline navigation to `/cells/compare`, deterministic interaction, save and `/progress` verification — pass. The built service worker precaches all 55 emitted production assets and verifies route documents plus emitted assets.
 - Control coverage: released-route runtime controls reconcile with unique manifest IDs, route/shell ownership, manifest mappings and accessible names; the inverse sweep rejects untagged interactive controls except the documented narrow link exemptions, while the conditional update dialog is covered with service workers enabled — pass.
 - Privacy/network, service-worker fallback/update, print/export failure, storage failure, keyboard-only complete flow, five-run interaction baseline and 50-route-cycle memory checks — pass.
 

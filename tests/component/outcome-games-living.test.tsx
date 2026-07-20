@@ -17,31 +17,50 @@ describe("LivingWorldGame keyboard play paths", () => {
     window.sessionStorage.clear();
     render(<LivingWorldGame code="3.1.1" />);
 
-    await press(user, "Living");
-    await press(user, "Never-living");
-    await press(user, "Once-living");
-    await press(user, "Boundary case");
+    for (const bay of [/^Living.*evidence bay$/i, /^Never-living.*evidence bay$/i, /^Once-living.*evidence bay$/i, /^Boundary case.*evidence bay$/i]) {
+      const signals = [...document.querySelectorAll<HTMLButtonElement>('[data-control-id*=":scan-"]')].slice(0, 2);
+      expect(signals).toHaveLength(2);
+      for (const signal of signals) {
+        signal.focus();
+        expect(signal).toHaveFocus();
+        await user.keyboard("{Enter}");
+      }
+      await press(user, bay);
+    }
 
-    expect(screen.getByRole("heading", { name: /used patterns of evidence/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /scanned evidence patterns/i })).toBeInTheDocument();
     expect(window.localStorage.length).toBe(0);
     expect(window.sessionStorage.length).toBe(0);
     expect(document.querySelector("textarea")).not.toBeInTheDocument();
   });
 
-  it("re-sorts Curator Chaos through both declared criteria", async () => {
+  it("sorts, identifies and communicates a collection record", async () => {
     const user = userEvent.setup();
     render(<LivingWorldGame code="3.1.2" />);
 
+    await press(user, /Laughing kookaburra/);
     await press(user, "Card records wings");
+    await press(user, /Eastern brown snake/);
     await press(user, "Card does not record wings");
+    await press(user, /Eastern blue-tongue lizard/);
     await press(user, "Card does not record wings");
+    await press(user, /Common wombat/);
     await press(user, "Card does not record wings");
-    await press(user, "Card does not record hair/fur");
-    await press(user, "Card does not record hair/fur");
-    await press(user, "Card does not record hair/fur");
-    await press(user, "Card records hair/fur");
+    await press(user, /Laughing kookaburra/);
+    await press(user, /Eastern blue-tongue lizard — shared collection card/);
 
-    expect(screen.getByRole("heading", { name: /reorganised one collection/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /sorted, identified and communicated/i })).toBeInTheDocument();
+  });
+
+  it("keeps Living World progress in place after an unsupported action", async () => {
+    const user = userEvent.setup();
+    render(<LivingWorldGame code="3.1.5" />);
+
+    await press(user, "Dry alpine snow");
+
+    expect(screen.getByText(/That condition is not supported/i)).toBeInTheDocument();
+    expect(screen.getByText("0 of 3 source cards resolved")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Soft, waterlogged sediment with little oxygen" })).toBeInTheDocument();
   });
 
   it("builds the Taxonomy Tower and unlocks a full binomial", async () => {
@@ -56,27 +75,28 @@ describe("LivingWorldGame keyboard play paths", () => {
     expect(screen.getByRole("heading", { name: /tower complete/i })).toHaveTextContent("Macropus giganteus");
   });
 
-  it("completes Feature Detective while keeping unknown distinct from absence", async () => {
+  it("compares structural features within and between teaching groups", async () => {
     const user = userEvent.setup();
     render(<LivingWorldGame code="3.1.4" />);
 
-    await press(user, "Observed");
-    await press(user, "Inferred from the supplied description");
-    await press(user, "Unknown / not visible");
-    await press(user, "Uncertain");
+    await press(user, "External hair or fur");
+    await press(user, "Body scales");
+    await press(user, /body-covering evidence differs/i);
 
-    expect(screen.getByRole("heading", { name: /kept observation, inference and uncertainty separate/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /compared a shared feature within/i })).toBeInTheDocument();
   });
 
-  it("completes Estuary Adaptation Rescue without treating context as field presence", async () => {
+  it("builds supported adaptation routes while preserving a habitat-only boundary", async () => {
     const user = userEvent.setup();
     render(<LivingWorldGame code="3.1.5" />);
 
-    await press(user, /Aerial roots are associated with saline/i);
-    await press(user, /support local plant-community context/i);
-    await press(user, /supports habitat context/i);
+    await press(user, "Soft, waterlogged sediment with little oxygen");
+    await press(user, /May help roots access gases/i);
+    await press(user, "Fast hopping");
+    await press(user, /act like sprung ropes/i);
+    await press(user, /No causal feature–condition route is established/i);
 
-    expect(screen.getByRole("heading", { name: /restored the evidence boundary/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /built two supported adaptation routes/i })).toBeInTheDocument();
   });
 
   it("follows a complete dichotomous-key path and can repair a wrong turn", async () => {

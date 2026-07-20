@@ -1,6 +1,6 @@
 # Accessibility statement and equivalence boundaries
 
-Status: release candidate (`1.0.0-rc.1`), updated 18 July 2026.
+Status: release candidate (`1.0.0-rc.3`), updated 20 July 2026.
 
 LifeLens is designed as an anonymous, local-first Year 7 science learning site. This statement describes implemented supports and the review still required. It is not a claim of conformance certification or completed human accessibility review.
 

@@ -16,11 +16,11 @@ This layer is deliberately not essay writing, quiz-first revision, formal assess
 
 | Outcome | Public game | Core mechanic |
 | --- | --- | --- |
-| 3.1.1 | **Life Signals Lab** | Inspect four unusual evidence files and classify each as living, once-living, never-living or a boundary case from multiple life signals. |
-| 3.1.2 | **Curator Chaos** | Re-sort the same organism-card collection using two transparent recorded-feature rules, showing how a changed criterion changes the useful grouping. |
+| 3.1.1 | **Life Signals Lab** | Activate multiple evidence signals for four unusual cases, then dock each complete pattern as living, once-living, never-living or a boundary case. |
+| 3.1.2 | **Curator Chaos** | Select and place organism cards using a declared feature rule, identify a mystery record from its evidence, then send a stable shared handover label. |
 | 3.1.3 | **Taxonomy Tower** | Stack kingdom through species in order for an eastern grey kangaroo, then unlock the correctly formed binomial *Macropus giganteus*. |
-| 3.1.4 | **Feature Detective** | Compare supplied structural evidence and choose its careful state: observed, inferred, a classification decision, unknown/not visible or uncertain. |
-| 3.1.5 | **Estuary Adaptation Rescue** | Evaluate Lake Illawarra cards for grey mangrove, swamp oak and little tern, separating a supported feature–condition mechanism from context-only and teleological claims. |
+| 3.1.4 | **Feature Detective** | Build one supported structural similarity within each teaching group, then connect the groups with an evidence-limited difference. |
+| 3.1.5 | **Estuary Adaptation Rescue** | Build two supported feature → condition → consequence routes, then stop a Lake Illawarra little-tern card at its habitat-only evidence boundary. |
 | 3.1.6 | **Branching Trail** | Identify two mystery animals through observable dichotomous choices; a deliberate wrong turn can be backtracked and repaired. |
 | 3.3.1 | **Kangaroo Evidence Web** | Connect a fixed audited source deck to the seven-rank classification and living-characteristic nodes it actually supports, then add the source-scope boundary. |
 
@@ -29,19 +29,19 @@ This layer is deliberately not essay writing, quiz-first revision, formal assess
 | Outcome | Public game | Core mechanic |
 | --- | --- | --- |
 | 3.2.1 | **Cell Theory Voyage** | Reorder organism → tissue → cell → mitochondrion, then divide an existing cell to repair a tissue while all three cell-theory ideas illuminate. |
-| 3.2.2 | **Cell Docking Bay** | Dock each shared structure module into both live plant and animal cell models. |
-| 3.2.3 | **Organelle Operations** | Activate the membrane, cytoplasm, nucleus, mitochondria and chloroplast stations and watch each bounded function come online. |
-| 3.2.4 | **Same, Different, Maybe** | Run a structure scanner that projects shared structures to both selected models and plant-model structures only where supported. |
-| 3.2.6 | **Organelle Energy Exchange** | Activate linked photosynthesis and cellular-respiration routes that keep matter inputs/outputs separate from energy transfer. |
-| 3.2.8 | **Cell Team Rescue** | Deploy six specialised plant and animal cells to a multicellular team and reveal each feature-supported job. |
+| 3.2.2 | **Cell Docking Bay** | Place structure tokens into both selected models or the plant model only; misplaced tokens remain on the dock. |
+| 3.2.3 | **Organelle Operations** | Match cell events to the structure whose bounded introductory function responds; wrong stations remain offline. |
+| 3.2.4 | **Same, Different, Maybe** | Sort tokens into shared, plant-model or unsupported zones, then test chloroplast support in declared green-leaf and root-cell models. |
+| 3.2.6 | **Organelle Energy Exchange** | Build matter-input and matter-output routes for photosynthesis and respiration, then make a separate energy-transfer decision. |
+| 3.2.8 | **Cell Team Rescue** | Use structural evidence to deploy six specialised plant and animal cells to the organism jobs they support. |
 | 3.2.9 | **Organisation Builder** | Order one declared example as specialised cell → tissue → organ → organ system → organism. |
-| 3.2.10 | **Shape Lab** | Tune each declared specialised-cell feature and watch its case-specific function come online, avoiding need-driven explanations. |
+| 3.2.10 | **Shape Lab** | Select from competing structural features to restore each case-specific cell function; distractors leave the function offline. |
 
 ### Microscopy
 
 | Outcome | Public game | Core mechanic |
 | --- | --- | --- |
-| 3.2.5 | **Microscope Mission** | Centre, focus and use a useful objective on authentic plant, animal, fungal and bacterial source images, select a visible feature and collect four evidence passports. |
+| 3.2.5 | **Microscope Mission** | Control focus direction on four authentic sources, collect evidence passports, match their visible patterns and activate a supported similarity/difference bridge. |
 | 3.2.7 | **Scientific Sketch Sprint** | Draw a connected outline on an editable pad from the calibrated nanoflagellate source, add the visible 5 µm scale bar, and reject unsupported nucleus or chloroplast labels. |
 | 3.2.11 | **Real Slide Relay** | Rehearse safety, choose observation targets for two real prepared-slide categories, plan a controlled comparison and preserve the not-visible/absent distinction. |
 
@@ -61,7 +61,7 @@ Outcome 3.1.7 is deliberately absent from the public lobby, direct routes and Te
 
 The shared game shell states that every round is a lesson companion, not a grade or a claim that the whole outcome is complete. In particular:
 
-- 3.1.4 practises evidence-state decisions but does not itself constitute or record the required investigation.
+- 3.1.4 builds bounded within- and between-group structural comparisons but does not itself constitute or record the required investigation.
 - 3.1.5 practises defensible feature-to-condition links; it neither proves field presence nor replaces fieldwork or the required written scientific report.
 - 3.2.5 uses authentic reviewed images and a bounded instrument model, but it does not attest that the full investigation was completed.
 - 3.2.7 builds an evidence-based game sketch from one reviewed source; it does not attest to a student’s independent microscope observation or completion of all drawing requirements.
@@ -124,11 +124,11 @@ The browser game contract verifies all 18 direct links, 320 px layout, a playabl
 Final automated evidence recorded on 20 July 2026:
 
 - TypeScript typecheck and ESLint: pass.
-- Unit and contract tests: 44 files, 226 tests passed.
-- Component tests: 16 files, 61 tests passed.
-- Focused outcome-game and manifest suite: 52 tests passed.
+- Unit and contract tests: 44 files, 229 tests passed.
+- Component tests: 16 files, 65 tests passed.
+- Focused outcome-game and manifest suite: 53 tests passed.
 - Outcome-game browser contract: 18 tests passed across Chromium, installed Chrome and WebKit.
-- Full browser matrix: 694 passed, 9 intentional skips, no final failures across Chromium, installed Chrome and WebKit. Two browser-runner interruptions recovered on retry: one native macOS Chromium process crash and one transient WebKit load cancellation. Each affected assertion then passed again in isolation with retries disabled.
+- Full browser matrix: 691 passed, 9 intentional skips and 5 infrastructure-level flaky retries, with no final failures across Chromium, installed Chrome and WebKit. Four bundled-Chromium native crashes and one transient WebKit load cancellation recovered on retry; every affected assertion then passed again in isolation with retries disabled.
 - Production build: pass, with 55 emitted assets injected into the offline precache.
 - Offline warm-load gate: pass.
 

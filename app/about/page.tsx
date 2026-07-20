@@ -25,8 +25,8 @@ export default function AboutPage() {
       <div className="about-layout">
         <aside className="about-summary" aria-label="Current release summary">
           <p className="eyebrow">Current release</p>
-          <strong>Release candidate 1</strong>
-          <p>Shared shell, microscope, living/classification/habitat learning, completed cell modules, a non-attesting prepared-slide practical record and local-only practice guidance.</p>
+          <strong>Student companion preview</strong>
+          <p>Outcome mini-games, microscope, living/classification/habitat learning, cell simulations, a non-attesting prepared-slide practical record and local-only practice guidance.</p>
           <dl>
             <div>
               <dt>Learning modules</dt>
