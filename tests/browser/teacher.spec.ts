@@ -115,7 +115,7 @@ for (const preset of [
     await page.goto(`/teacher?preset=${preset[0]}`);
 
     await expect(page.getByRole("heading", { level: 1 })).toContainText(
-      "Present evidence before labels",
+      "Send students straight to today's science game",
     );
     await expect(page.getByRole("heading", { name: preset[1] })).toBeVisible();
     await expect(

@@ -35,7 +35,15 @@ test("living route has the complete rhythm, 12 qualified cases, boundary and rou
   const pageErrors = failOnUnexpectedPageErrors(page);
   await page.goto("/");
   await expect(page.getByRole("link", { name: "Open evidence for living things" })).toBeVisible();
-  await page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "Evidence for life" }).click();
+  const primaryNavigation = page.getByRole("navigation", {
+    name: "Primary navigation",
+  });
+  await primaryNavigation
+    .getByRole("button", { name: "Investigations" })
+    .click();
+  await primaryNavigation
+    .getByRole("link", { name: "Living things" })
+    .click();
   await expect(page).toHaveURL(/\/living\/evidence$/);
   await expect(page).toHaveTitle("Evidence for living things | LifeLens");
   await expect(page.getByRole("heading", { level: 1 })).toBeFocused();

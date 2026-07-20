@@ -3,6 +3,7 @@
 /* eslint-disable @next/next/no-img-element -- A native load error drives the configured-asset fallback contract. */
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import {
   microscopeAssetRecords,
   microscopeSlideById,
@@ -253,17 +254,22 @@ export function TeacherPresentationWorkspace({
       <header className="teacher-intro">
         <div>
           <p className="eyebrow">
-            Teacher tools · released route board and Stage 2 microscope
+            Teacher tools · outcome launcher and presentation companion
           </p>
           <h1 tabIndex={-1} data-route-heading>
-            Present evidence before labels.
+            Send students straight to today&apos;s science game.
           </h1>
           <p>
-            Use the route board to open released student activities with their
-            stated boundaries, then use the microscope presentation surface for
-            its declared display presets. This page reads, stores and links no
-            student answer, observation, Progress or identifying data.
+            Every released outcome now has a short public mini-game link for
+            student devices. Use the outcome table to launch the exact game for
+            your lesson; the longer evidence activities and microscope
+            presentation tools remain available below. This page reads, stores
+            and links no student answer, observation, Progress or identifying data.
           </p>
+          <div className="button-row">
+            <Link className="button button-primary" href="/play" data-control-id="TEACHER-GAME-OPEN:lobby">Open all student mini-games</Link>
+            <a className="button button-secondary" href="#teacher-coverage-title" data-control-id="CONTEXT-LINK:teacher-game-links">Jump to outcome links</a>
+          </div>
         </div>
         <aside
           className="teacher-readiness"
@@ -424,22 +430,24 @@ export function TeacherPresentationWorkspace({
       <section className="teacher-coverage" aria-labelledby="teacher-coverage-title">
         <div className="teacher-toolkit-heading">
           <div>
-            <p className="eyebrow">Released route map</p>
-            <h2 id="teacher-coverage-title">Outcome coverage</h2>
+            <p className="eyebrow">Student lesson launcher</p>
+            <h2 id="teacher-coverage-title">One shareable mini-game for every released outcome</h2>
           </div>
           <p>
-            This is product coverage, not a learner progress dashboard. The
-            culturally specific outcome 3.1.7 remains deliberately absent.
+            Open a game and share its stable address with students. These links
+            contain no student data and do not create a learner progress dashboard.
+            The culturally specific outcome 3.1.7 remains deliberately absent.
           </p>
         </div>
         <div className="teacher-coverage-table-wrap">
           <table>
-            <caption>Released LifeLens outcome routes and review boundaries</caption>
+            <caption>Released LifeLens outcome mini-games and deeper activities</caption>
             <thead>
               <tr>
                 <th>Outcome</th>
                 <th>Focus</th>
-                <th>Route</th>
+                <th>Student mini-game</th>
+                <th>Explore deeper</th>
                 <th>Availability</th>
               </tr>
             </thead>
@@ -448,6 +456,7 @@ export function TeacherPresentationWorkspace({
                 <tr key={item.code}>
                   <th>{item.code}</th>
                   <td>{item.focus}</td>
+                  <td><Link className="teacher-game-link" href={item.playPath} data-control-id={`TEACHER-GAME-OPEN:${item.code}`}>Play {item.gameTitle}</Link></td>
                   <td><a href={item.route} data-control-id={`CONTEXT-LINK:teacher-outcome-${item.code.replaceAll(".", "-")}`}>{item.routeLabel}</a></td>
                   <td>{item.availability}</td>
                 </tr>

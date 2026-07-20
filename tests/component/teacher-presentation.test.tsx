@@ -99,7 +99,9 @@ describe("TeacherPresentationWorkspace", () => {
     render(<TeacherPresentationWorkspace />);
 
     expect(
-      screen.getByRole("heading", { name: "Outcome coverage" }),
+      screen.getByRole("heading", {
+        name: "One shareable mini-game for every released outcome",
+      }),
     ).toBeInTheDocument();
     expect(screen.getByText("3.2.11")).toBeInTheDocument();
     expect(

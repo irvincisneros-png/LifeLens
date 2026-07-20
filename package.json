@@ -1,6 +1,6 @@
 {
   "name": "lifelens-year-7-cells-classification",
-  "version": "1.0.0-rc.1",
+  "version": "1.0.0-rc.2",
   "private": true,
   "engines": {
     "node": ">=22.13.0"
@@ -22,6 +22,7 @@
     "test:all": "npm run typecheck && npm run lint && npm run test:unit && npm run test:component && npm run build && npm run test:browser"
   },
   "dependencies": {
+    "@fontsource-variable/lexend": "^5.3.0",
     "next": "16.2.6",
     "react": "19.2.6",
     "react-dom": "19.2.6",

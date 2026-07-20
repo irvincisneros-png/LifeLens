@@ -9,7 +9,7 @@ describe("release-candidate offline contract", () => {
     const worker = readFileSync(join(process.cwd(), "public/sw.js"), "utf8");
     expect(worker).toContain(`APP_VERSION = "${APP_VERSION}"`);
     expect(worker).toContain(
-      "CACHE_VERSION = `lifelens-shell-${APP_VERSION}-v23`",
+      "CACHE_VERSION = `lifelens-shell-${APP_VERSION}-v24`",
     );
     expect(worker).toContain('"/living/evidence"');
     expect(worker).toContain('"/cells/theory-scale"');

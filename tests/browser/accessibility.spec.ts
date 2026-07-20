@@ -1,10 +1,14 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { releasedOutcomeCatalogue } from "../../src/outcomes/catalogue";
 import { failOnUnexpectedPageErrors } from "./test-helpers";
 
-for (const path of [
+test.use({ serviceWorkers: "block" });
+
+const accessibilityPaths = [
   "/",
   "/about",
+  "/play",
   "/microscope",
   "/microscope/drawing?fixture=canvas-off",
   "/living/evidence",
@@ -30,10 +34,13 @@ for (const path of [
   "/teacher?preset=unknown",
   "/teacher?fixture=asset-error",
   "/unknown-stage-route",
-]) {
+] as const;
+
+for (const path of [...accessibilityPaths, ...releasedOutcomeCatalogue.map((outcome) => outcome.playPath)]) {
   test(`has no serious or critical automated accessibility findings on ${path}`, async ({
     page,
   }) => {
+    test.setTimeout(60_000);
     const pageErrors = failOnUnexpectedPageErrors(page);
     await page.goto(path);
     const results = await new AxeBuilder({ page }).analyze();

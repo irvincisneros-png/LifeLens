@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { exposedControls } from "../../src/app/control-manifest";
 import { exposedRoutes } from "../../src/app/route-manifest";
+import { releasedOutcomeCatalogue } from "../../src/outcomes/catalogue";
 
 test.setTimeout(90_000);
 
@@ -16,6 +17,11 @@ type UntaggedInteractive = Readonly<{
   exemption: string | null;
 }>;
 
+const releasedControlRoutes = [
+  ...exposedRoutes.map((route) => route.path),
+  ...releasedOutcomeCatalogue.map((outcome) => outcome.playPath),
+];
+
 const inverseControlExemptionPolicy = [
   "learning-rhythm anchor: nav.rhythm-nav or nav.living-rhythm with an in-page href",
   "external source citation: absolute http(s) href with target=_blank and rel~=noreferrer",
@@ -29,8 +35,8 @@ test("every rendered released-route control has one manifest entry and a usable 
   const reconciliationProblems: string[] = [];
 
   try {
-    for (const route of exposedRoutes) {
-      await page.goto(route.path);
+    for (const path of releasedControlRoutes) {
+      await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await page.waitForLoadState("networkidle");
       const rendered = await page
@@ -67,33 +73,34 @@ test("every rendered released-route control has one manifest entry and a usable 
         }));
         });
       const ids = rendered.map((control) => control.controlId);
+      const manifestRoute = path.startsWith("/play/") ? "/play" : path;
 
       const duplicateIds = [
         ...new Set(ids.filter((id, index) => ids.indexOf(id) !== index)),
       ];
       if (duplicateIds.length > 0)
         reconciliationProblems.push(
-          `${route.path} repeats data-control-id values: ${duplicateIds.join(", ")}`,
+          `${path} repeats data-control-id values: ${duplicateIds.join(", ")}`,
         );
       for (const control of rendered) {
         const manifest = exposedControls.find(
           (entry) =>
-            (entry.route === route.path || entry.route === "shell") &&
+            (entry.route === manifestRoute || entry.route === "shell") &&
             (entry.controlId === control.controlId ||
               entry.familyId === control.controlId ||
               control.controlId.startsWith(`${entry.familyId}:`)),
         );
         if (!manifest)
           reconciliationProblems.push(
-            `${route.path} has an unmanifested control ${control.controlId}`,
+            `${path} has an unmanifested control ${control.controlId}`,
           );
-        else if (manifest.route !== route.path && manifest.route !== "shell")
+        else if (manifest.route !== manifestRoute && manifest.route !== "shell")
           reconciliationProblems.push(
-            `${control.controlId} is declared for ${manifest.route}, rendered on ${route.path}`,
+            `${control.controlId} is declared for ${manifest.route}, rendered on ${path}`,
           );
         if (!control.accessibleName)
           reconciliationProblems.push(
-            `${route.path} control ${control.controlId} has no accessible name`,
+            `${path} control ${control.controlId} has no accessible name`,
           );
       }
     }
@@ -114,8 +121,8 @@ test("every rendered interactive element is tagged or matches the documented nar
   const untaggedProblems: string[] = [];
 
   try {
-    for (const route of exposedRoutes) {
-      await page.goto(route.path);
+    for (const path of releasedControlRoutes) {
+      await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await page.waitForLoadState("networkidle");
       const untagged = await page
@@ -175,7 +182,7 @@ test("every rendered interactive element is tagged or matches the documented nar
         });
       for (const control of untagged) {
         untaggedProblems.push(
-          `${route.path} has untagged ${control.tag} (${control.accessibleName || "no accessible name"})${
+          `${path} has untagged ${control.tag} (${control.accessibleName || "no accessible name"})${
             control.href ? ` href=${control.href}` : ""
           }`,
         );

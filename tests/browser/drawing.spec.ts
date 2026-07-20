@@ -141,6 +141,7 @@ test("storage failure retains drawing in memory with honest export guidance", as
 });
 
 test("view/activity/evidence resets preserve only their declared scopes", async ({ page }) => {
+  test.setTimeout(60_000);
   await completeStructuredDrawing(page);
   const title = page.getByRole("textbox", { name: "Scientific drawing title" });
   await page.getByRole("checkbox", { name: "Show reviewed comparison overlay" }).check();

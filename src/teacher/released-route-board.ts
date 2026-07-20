@@ -1,3 +1,5 @@
+import { releasedOutcomeCatalogue } from "@/src/outcomes/catalogue";
+
 export const teacherBoardTopics = [
   "All released topics",
   "Cells",
@@ -24,6 +26,8 @@ export type TeacherOutcomeCoverage = Readonly<{
   focus: string;
   route: string;
   routeLabel: string;
+  playPath: string;
+  gameTitle: string;
   availability: "released" | "teacher review required";
 }>;
 
@@ -32,26 +36,35 @@ export type TeacherOutcomeCoverage = Readonly<{
  * learner's browser. It shows what the released product offers, not a class
  * roll, completion rate, grade or teacher approval.
  */
-export const teacherOutcomeCoverage: readonly TeacherOutcomeCoverage[] = [
-  { code: "3.1.1", focus: "Characteristics of living things", route: "/living/evidence", routeLabel: "Evidence for life", availability: "released" },
-  { code: "3.1.2", focus: "Purpose of classification", route: "/classify/purpose", routeLabel: "Why classification?", availability: "released" },
-  { code: "3.1.3", focus: "Taxonomy and binomial names", route: "/classify/taxonomy", routeLabel: "Taxonomy", availability: "released" },
-  { code: "3.1.4", focus: "Structural feature comparison", route: "/classify/compare", routeLabel: "Feature comparison", availability: "released" },
-  { code: "3.1.5", focus: "Australian habitat adaptation report", route: "/habitat/investigate", routeLabel: "Lake Illawarra habitat", availability: "released" },
-  { code: "3.1.6", focus: "Dichotomous key interpretation", route: "/classify/keys", routeLabel: "Dichotomous keys", availability: "released" },
-  { code: "3.2.1", focus: "Cell theory", route: "/cells/theory-scale", routeLabel: "Cell theory and scale", availability: "released" },
-  { code: "3.2.2", focus: "Common cell structures", route: "/cells/compare", routeLabel: "Plant and animal cells", availability: "released" },
-  { code: "3.2.3", focus: "Organelle functions", route: "/cells/organelles", routeLabel: "Organelle functions", availability: "released" },
-  { code: "3.2.4", focus: "Plant–animal cell comparison", route: "/cells/compare", routeLabel: "Plant and animal cells", availability: "released" },
-  { code: "3.2.5", focus: "Microscope/image investigation", route: "/microscope", routeLabel: "Virtual microscope", availability: "released" },
-  { code: "3.2.6", focus: "Photosynthesis and respiration", route: "/cells/processes", routeLabel: "Cellular processes", availability: "released" },
-  { code: "3.2.7", focus: "Scientific drawing", route: "/microscope/drawing", routeLabel: "Scientific drawing", availability: "released" },
-  { code: "3.2.8", focus: "Specialised cell functions", route: "/cells/specialisation", routeLabel: "Specialised cells", availability: "released" },
-  { code: "3.2.9", focus: "Cells in tissues and organs", route: "/cells/organisation", routeLabel: "Cellular organisation", availability: "released" },
-  { code: "3.2.10", focus: "Specialised cell structure–function", route: "/cells/specialisation", routeLabel: "Specialised cells", availability: "released" },
-  { code: "3.2.11", focus: "Prepared-slide practical", route: "/investigations/prepared-slides", routeLabel: "Prepared slides", availability: "teacher review required" },
-  { code: "3.3.1", focus: "Organism research dossier", route: "/dossier", routeLabel: "Eastern grey kangaroo dossier", availability: "teacher review required" },
-] as const;
+const routeLabels: Readonly<Record<string, string>> = {
+  "/living/evidence": "Evidence for life",
+  "/classify/purpose": "Why classification?",
+  "/classify/taxonomy": "Taxonomy",
+  "/classify/compare": "Feature comparison",
+  "/habitat/investigate": "Lake Illawarra habitat",
+  "/classify/keys": "Dichotomous keys",
+  "/cells/theory-scale": "Cell theory and scale",
+  "/cells/compare": "Plant and animal cells",
+  "/cells/organelles": "Organelle functions",
+  "/microscope": "Virtual microscope",
+  "/cells/processes": "Cellular processes",
+  "/microscope/drawing": "Scientific drawing",
+  "/cells/specialisation": "Specialised cells",
+  "/cells/organisation": "Cellular organisation",
+  "/investigations/prepared-slides": "Prepared slides",
+  "/dossier": "Eastern grey kangaroo dossier",
+};
+
+export const teacherOutcomeCoverage: readonly TeacherOutcomeCoverage[] =
+  releasedOutcomeCatalogue.map((item) => ({
+    code: item.code,
+    focus: item.focus,
+    route: item.deepPath,
+    routeLabel: routeLabels[item.deepPath] ?? item.deepLabel,
+    playPath: item.playPath,
+    gameTitle: item.gameTitle,
+    availability: item.availability,
+  }));
 
 /**
  * This is a route-launch board, not a teacher dashboard. Its entries are

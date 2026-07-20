@@ -8,6 +8,16 @@ Every exposed control must have a stable `controlId`, unique accessible name in 
 
 Reset notation: **view** = transient visual/scientific setup only; **activity** = current unsubmitted work; **evidence** = submitted records and requires named confirmation.
 
+## Public outcome mini-games
+
+| ID | Release / stage | Control and effect | Accessible name | Keyboard behaviour | Reset behaviour | Error handling | Browser-test requirement |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `GAME-LAUNCH` | IR / S6 | Opens one of the 18 released public outcome mini-games at a stable direct URL | Play `<game title>` | Native link; Enter | None | 3.1.7 is absent; an unknown game URL is not found | Catalogue, deep-link and refresh test |
+| `GAME-ACTION` | IR / S6 | Changes only the current visual simulation state | Action-specific visible label | Native button; Enter/Space | Current round only | Incorrect actions receive immediate specific feedback and never write evidence | Complete pointer and keyboard round per game family |
+| `GAME-REPLAY` | IR / S6 | Starts a fresh transient round | Play again | Button; Enter/Space | Clears current round only | No Progress, evidence or local-storage write occurs | Replay and storage-isolation test |
+| `GAME-DEEPER` | IR / S6 | Opens the existing detailed investigation for optional deeper work | Outcome-specific deeper-activity label | Native link; Enter | None | Game completion is never presented as outcome completion, a grade or mastery | Boundary and navigation test |
+| `TEACHER-GAME-OPEN` | IR / S6 | Opens the game lobby or a stable student mini-game link from the Teacher outcome launcher | Open all student mini-games / Play `<game title>` | Native link; Enter | None | Links encode no student data and the Teacher page reads no learner storage | Teacher launcher and privacy test |
+
 ## Lake Illawarra habitat investigation
 
 | ID                  | Release / stage | Control and effect                                                               | Accessible name                                               | Keyboard behaviour            | Reset behaviour                       | Error handling                                                                                 | Browser-test requirement                |

@@ -3,6 +3,7 @@ import {
   aboutAnchors,
   exposedRoutes,
   isExposedPath,
+  navGroups,
   routeFor,
 } from "@/src/app/route-manifest";
 
@@ -10,6 +11,7 @@ describe("release route manifest", () => {
   it("exposes only the completed Stage 1–6 routes", () => {
     expect(exposedRoutes.map((route) => route.path)).toEqual([
       "/",
+      "/play",
       "/microscope",
       "/microscope/drawing",
       "/living/evidence",
@@ -59,6 +61,7 @@ describe("release route manifest", () => {
     expect(routeFor("/dossier")?.stage).toBe(5);
     expect(routeFor("/practice")?.stage).toBe(6);
     expect(routeFor("/mastery")?.stage).toBe(6);
+    expect(routeFor("/play")?.stage).toBe(6);
     expect(routeFor("/explore")?.stage).toBe(6);
     expect(isExposedPath("/progress")).toBe(true);
     expect(routeFor("/teacher")?.stage).toBe(2);
@@ -73,6 +76,26 @@ describe("release route manifest", () => {
     ]);
     expect(new Set(aboutAnchors.map((anchor) => anchor.id)).size).toBe(
       aboutAnchors.length,
+    );
+  });
+
+  it("groups every primary-navigation route exactly once", () => {
+    expect(navGroups.map((group) => group.label)).toEqual([
+      "Microscope",
+      "Cells",
+      "Classification",
+      "Investigations",
+      "Play & study",
+      "Teacher",
+    ]);
+    const groupedPaths = navGroups.flatMap((group) => group.paths);
+    expect(groupedPaths).toHaveLength(new Set(groupedPaths).size);
+    expect(new Set(groupedPaths)).toEqual(
+      new Set(
+        exposedRoutes
+          .filter((route) => route.navigation)
+          .map((route) => route.path),
+      ),
     );
   });
 });

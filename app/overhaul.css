@@ -1,0 +1,79 @@
+/* Final cascade layer for the LifeLens presentation overhaul. */
+body {
+  font-family: var(--font-sans);
+  font-size: var(--body-size);
+  line-height: var(--lh-body);
+}
+
+h1 {
+  font-size: var(--fs-h1);
+  font-weight: 700;
+  letter-spacing: var(--tracking-display);
+  line-height: var(--lh-tight);
+}
+
+h2 {
+  font-size: var(--fs-h2);
+  font-weight: 700;
+  letter-spacing: var(--tracking-display);
+}
+
+h3 {
+  font-size: var(--fs-h3);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.eyebrow { font-size: var(--fs-eyebrow); }
+.pathway-grid { align-items: start; }
+
+/* Modern clipping avoids the one-pixel negative-margin overflow that the
+   legacy visually-hidden recipe produced at an extreme 160px viewport. */
+.visually-hidden {
+  margin: 0 !important;
+  clip-path: inset(50%) !important;
+}
+
+/* Fieldsets have an intrinsic min-inline-size in Chromium. Explicitly allow
+   the activity grids and their native selects to shrink inside a phone-width
+   learning section while retaining internal table scrolling. */
+.habitat-workspace > .learning-section > fieldset,
+.habitat-workspace > .learning-section > fieldset > label {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.habitat-workspace > .learning-section > fieldset > label > select {
+  width: 100%;
+  min-width: 0;
+}
+
+@media (min-width: 56.01rem) {
+  .header-inner { min-height: 4.75rem; gap: 1.25rem; }
+  .primary-navigation { flex-wrap: nowrap; gap: 0.25rem; overflow: visible; }
+}
+
+@media (max-width: 56rem) {
+  .home-hero { gap: 1.5rem; padding-block: 2.25rem; }
+  .home-overview { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 1.2rem; }
+  .home-overview > .eyebrow, .home-overview::after, .overview-grid { display: none; }
+  .overview-number { display: flex; align-items: center; gap: .75rem; padding: 0; }
+  .overview-number strong { font-size: 2.75rem; }
+  .overview-number span { max-width: none; font-size: .9rem; }
+  .home-overview::before { color: rgb(255 255 255 / .8); content: "18 modules"; order: 2; font-size: .78rem; font-weight: 650; }
+}
+
+@media (max-width: 12rem) {
+  .practice-workspace,
+  .practice-workspace label,
+  .practice-workspace li {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .practice-workspace fieldset,
+  .practice-workspace select {
+    min-width: 0;
+    max-width: 100%;
+  }
+}

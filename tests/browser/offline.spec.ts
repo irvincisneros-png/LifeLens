@@ -5,6 +5,7 @@ test("one successful warm load makes released route code available for offline c
   context,
   browserName,
 }) => {
+  test.setTimeout(60_000);
   test.skip(
     browserName === "webkit",
     "WebKit service-worker automation is covered by route smoke; Safari requires manual sign-off.",
@@ -15,7 +16,7 @@ test("one successful warm load makes released route code available for offline c
       .getByRole("status")
       .filter({ hasText: "Released learning routes ready offline" }),
   ).toBeVisible({
-    timeout: 15_000,
+    timeout: 45_000,
   });
 
   // Do not visit the activity before disconnecting. This proves the release

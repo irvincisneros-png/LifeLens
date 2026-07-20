@@ -2,6 +2,11 @@ import { expect, test } from "@playwright/test";
 import { exposedRoutes } from "../../src/app/route-manifest";
 import { failOnUnexpectedPageErrors } from "./test-helpers";
 
+// Offline behaviour has its own service-worker-enabled suite. Blocking workers
+// here keeps rapid cross-route layout traversal focused on page behaviour and
+// avoids WebKit racing a registration against a cancelled navigation.
+test.use({ serviceWorkers: "block" });
+
 test("every released route is free of unexpected page, console and request failures", async ({
   page,
 }) => {

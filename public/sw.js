@@ -1,9 +1,28 @@
 /* LifeLens review-only release-candidate shell. */
-const APP_VERSION = "1.0.0-rc.1";
-const CACHE_VERSION = `lifelens-shell-${APP_VERSION}-v23`;
+const APP_VERSION = "1.0.0-rc.2";
+const CACHE_VERSION = `lifelens-shell-${APP_VERSION}-v24`;
 const REQUIRED_PATHS = [
   "/",
   "/about",
+  "/play",
+  "/play/3-1-1",
+  "/play/3-1-2",
+  "/play/3-1-3",
+  "/play/3-1-4",
+  "/play/3-1-5",
+  "/play/3-1-6",
+  "/play/3-2-1",
+  "/play/3-2-2",
+  "/play/3-2-3",
+  "/play/3-2-4",
+  "/play/3-2-5",
+  "/play/3-2-6",
+  "/play/3-2-7",
+  "/play/3-2-8",
+  "/play/3-2-9",
+  "/play/3-2-10",
+  "/play/3-2-11",
+  "/play/3-3-1",
   "/microscope",
   "/microscope/drawing",
   "/living/evidence",
@@ -47,16 +66,16 @@ const PRECACHE_PATHS = [...new Set([...REQUIRED_PATHS, ...BUILT_ASSET_PATHS])];
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_VERSION).then(async (cache) => {
-      const responses = await Promise.all(
+      await Promise.all(
         PRECACHE_PATHS.map(async (path) => {
           const response = await fetch(path, { cache: "reload" });
           if (!response.ok)
             throw new Error(`Required shell path failed: ${path}`);
-          return [path, response];
+          // Consume and cache each response immediately. Waiting for every
+          // response header before consuming any body can exhaust the
+          // browser's HTTP connection pool as the released route set grows.
+          await cache.put(path, response);
         }),
-      );
-      await Promise.all(
-        responses.map(([path, response]) => cache.put(path, response)),
       );
     }),
   );

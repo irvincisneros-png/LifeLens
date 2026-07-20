@@ -1,6 +1,7 @@
 export type ExposedRoute = Readonly<{
   path:
     | "/"
+    | "/play"
     | "/about"
     | "/microscope"
     | "/microscope/drawing"
@@ -41,6 +42,17 @@ export const exposedRoutes = [
     description: "The LifeLens Year 7 learning map.",
     releaseStatus: "complete",
     stage: 1,
+    navigation: true,
+  },
+  {
+    path: "/play",
+    label: "Outcome mini-games",
+    shortLabel: "Mini-games",
+    title: "Outcome mini-games | LifeLens",
+    description:
+      "Launch a short visual simulation for every released LifeLens outcome.",
+    releaseStatus: "complete",
+    stage: 6,
     navigation: true,
   },
   {
@@ -286,6 +298,67 @@ export const exposedRoutes = [
     navigation: true,
   },
 ] as const satisfies readonly ExposedRoute[];
+
+export type NavGroupId =
+  | "microscope"
+  | "cells"
+  | "classification"
+  | "investigations"
+  | "study"
+  | "teacher";
+
+export type NavGroup = Readonly<{
+  id: NavGroupId;
+  label: string;
+  paths: readonly ExposedRoute["path"][];
+}>;
+
+/**
+ * The single presentation-layer grouping for the primary desktop navigation
+ * and mobile navigation sheet. Every route exposed in primary navigation is
+ * represented exactly once; route release state continues to live above.
+ */
+export const navGroups = [
+  { id: "microscope", label: "Microscope", paths: ["/", "/microscope"] },
+  {
+    id: "cells",
+    label: "Cells",
+    paths: [
+      "/cells/theory-scale",
+      "/cells/compare",
+      "/cells/organelles",
+      "/cells/processes",
+      "/cells/specialisation",
+      "/cells/organisation",
+    ],
+  },
+  {
+    id: "classification",
+    label: "Classification",
+    paths: [
+      "/classify/purpose",
+      "/classify/compare",
+      "/classify/keys",
+      "/classify/taxonomy",
+    ],
+  },
+  {
+    id: "investigations",
+    label: "Investigations",
+    paths: [
+      "/living/evidence",
+      "/investigations/prepared-slides",
+      "/habitat/investigate",
+      "/dossier",
+    ],
+  },
+  {
+    id: "study",
+    label: "Play & study",
+    paths: ["/play", "/practice", "/mastery", "/explore", "/progress", "/about"],
+  },
+  { id: "teacher", label: "Teacher", paths: ["/teacher"] },
+] as const satisfies readonly NavGroup[];
 
 export const aboutAnchors = [
   { id: "sources", label: "Sources" },

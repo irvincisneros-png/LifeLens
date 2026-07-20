@@ -3,11 +3,22 @@
 /* eslint-disable @next/next/no-html-link-for-pages -- Native document navigation avoids vinext RSC history failures in WebKit. */
 
 import { usePathname } from "next/navigation";
-import { useRef, useState, type MouseEvent, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
 import { RouteFocus } from "@/src/accessibility/RouteFocus";
 import { PreferencesPanel } from "@/src/accessibility/PreferencesPanel";
 import { PreferencesProvider, usePreferences } from "@/src/accessibility/PreferencesProvider";
-import { exposedRoutes } from "@/src/app/route-manifest";
+import {
+  exposedRoutes,
+  navGroups,
+  type NavGroupId,
+} from "@/src/app/route-manifest";
 import { PwaControls } from "@/src/offline/PwaControls";
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -21,21 +32,97 @@ export function AppShell({ children }: { children: ReactNode }) {
 function ShellContent({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const [menuState, setMenuState] = useState({ path: pathname, open: false });
+  const [openGroup, setOpenGroup] = useState<NavGroupId | null>(null);
+  const [headerScrolled, setHeaderScrolled] = useState(false);
   const menuOpen = menuState.path === pathname && menuState.open;
   const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const navigationRef = useRef<HTMLElement>(null);
+  const groupButtonRefs = useRef<Partial<Record<NavGroupId, HTMLButtonElement>>>({});
   const { warning } = usePreferences();
+  const currentGroup = navGroups.find((group) =>
+    group.paths.some((path) => path === pathname),
+  );
 
-  const closeMenu = () => {
+  const closeMenu = useCallback(() => {
     setMenuState({ path: pathname, open: false });
+    setOpenGroup(null);
     menuButtonRef.current?.focus();
-  };
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!menuOpen && !openGroup) return;
+    const navigation = navigationRef.current;
+    if (!navigation) return;
+
+    const handleKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        if (menuOpen) {
+          closeMenu();
+        } else if (openGroup) {
+          const trigger = groupButtonRefs.current[openGroup];
+          setOpenGroup(null);
+          // Keep the disclosure trigger as the keyboard user's position after
+          // its panel closes. Document-level handling is needed because WebKit
+          // does not reliably bubble Escape from a desktop disclosure panel.
+          trigger?.focus();
+        }
+        return;
+      }
+      if (event.key !== "Tab" || !window.matchMedia("(max-width: 56rem)").matches)
+        return;
+      const focusable = [menuButtonRef.current, ...navigation.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), a[href]:not([hidden])',
+      )].filter((item): item is HTMLElement => Boolean(item && item.offsetParent));
+      if (focusable.length === 0) return;
+      const first = focusable[0]!;
+      const last = focusable.at(-1)!;
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [closeMenu, menuOpen, openGroup]);
+
+  useEffect(() => {
+    const updateHeader = () => setHeaderScrolled(window.scrollY > 12);
+    updateHeader();
+    window.addEventListener("scroll", updateHeader, { passive: true });
+    return () => window.removeEventListener("scroll", updateHeader);
+  }, []);
+
+  useEffect(() => {
+    const rhythm = document.querySelector<HTMLElement>(".rhythm-nav");
+    if (!rhythm) return;
+    const links = [...rhythm.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')];
+    const sections = links.map((link) => document.getElementById(link.hash.slice(1))).filter((section): section is HTMLElement => Boolean(section));
+    if (sections.length === 0) return;
+    const markCurrent = (id: string) => links.forEach((link) => {
+      if (link.hash === `#${id}`) link.setAttribute("aria-current", "step");
+      else link.removeAttribute("aria-current");
+    });
+    markCurrent(sections[0]!.id);
+    if (!("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver((entries) => {
+      const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+      if (visible?.target.id) markCurrent(visible.target.id);
+    }, { rootMargin: "-24% 0px -62%", threshold: [0, 0.1, 0.35] });
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, [pathname]);
 
   return (
     <>
       <a className="skip-link" href="#main-content" data-control-id="SHELL-SKIP">
         Skip to main content
       </a>
-      <header className="site-header">
+      <header className="site-header" data-scrolled={headerScrolled || undefined}>
         <div className="header-inner">
           <a
             className="brand"
@@ -77,33 +164,66 @@ function ShellContent({ children }: { children: ReactNode }) {
           </button>
 
           <nav
+            ref={navigationRef}
             id="primary-navigation"
             className="primary-navigation"
             aria-label="Primary navigation"
             data-open={menuOpen}
-            onKeyDown={(event) => {
-              if (event.key === "Escape" && menuOpen) {
-                event.preventDefault();
-                closeMenu();
-              }
-            }}
           >
-            {exposedRoutes
-              .filter((route) => route.navigation)
-              .map((route) => (
-                <a
-                  key={route.path}
-                  href={route.path}
-                  aria-current={pathname === route.path ? "page" : undefined}
-                  data-control-id={`SHELL-NAV:${route.path === "/" ? "home" : route.path.slice(1)}`}
-                  onClick={(event) => {
-                    markNativeRouteNavigation(event);
-                    setMenuState({ path: route.path, open: false });
-                  }}
+            {navGroups.map((group) => {
+              const expanded = openGroup === group.id;
+              const isCurrent = currentGroup?.id === group.id;
+              return (
+                <div
+                  className="navigation-group"
+                  data-current={isCurrent || undefined}
+                  key={group.id}
                 >
-                  {route.label}
-                </a>
-              ))}
+                  <button
+                    ref={(element) => {
+                      if (element) groupButtonRefs.current[group.id] = element;
+                      else delete groupButtonRefs.current[group.id];
+                    }}
+                    className="navigation-group-trigger"
+                    type="button"
+                    aria-expanded={expanded}
+                    aria-controls={`navigation-group-${group.id}`}
+                    aria-current={isCurrent ? "true" : undefined}
+                    data-control-id={`SHELL-NAV:group-${group.id}`}
+                    onClick={() => setOpenGroup(expanded ? null : group.id)}
+                  >
+                    {group.label}
+                    <span aria-hidden="true">⌄</span>
+                  </button>
+                  <div
+                    id={`navigation-group-${group.id}`}
+                    className="navigation-group-panel"
+                    hidden={!expanded}
+                  >
+                    {group.paths.map((path) => {
+                      const route = exposedRoutes.find(
+                        (candidate) => candidate.path === path,
+                      )!;
+                      return (
+                        <a
+                          key={route.path}
+                          href={route.path}
+                          aria-current={pathname === route.path ? "page" : undefined}
+                          data-control-id={`SHELL-NAV:${route.path === "/" ? "home" : route.path.slice(1)}`}
+                          onClick={(event) => {
+                            markNativeRouteNavigation(event);
+                            setOpenGroup(null);
+                            setMenuState({ path: route.path, open: false });
+                          }}
+                        >
+                          {route.shortLabel}
+                        </a>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
           </nav>
         </div>
       </header>

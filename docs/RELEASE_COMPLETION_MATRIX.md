@@ -1,6 +1,7 @@
 # Release completion matrix
 
-Candidate: `1.0.0-rc.1`  
+Candidate: `1.0.0-rc.2`
+
 Prepared: 19 July 2026 (Australia/Sydney)
 
 This is the authoritative release-gate register. Automated results may be recorded by the build team; named human reviewers must record their own findings and decisions. A blank signature is a pending gate, never an implied approval.
@@ -10,11 +11,11 @@ This is the authoritative release-gate register. Automated results may be record
 | Gate | Evidence | Status |
 | --- | --- | --- |
 | Exact released outcome coverage | `COVERAGE.md`; outcome-schema and orphan checks | Pass, with outcome 3.1.7 explicitly authorised as deferred |
-| Scientific engines and invalid-input handling | 207 unit/contract tests; all eight attempt gates reject blank, markup-only and incomplete submissions without counting them | Pass |
-| Component behaviour | 37 component tests | Pass |
-| Browser, keyboard and responsive behaviour | Definitive single-command run: 624 configured cases, 615 passed and 9 intentional WebKit skips across Chromium, installed Chrome and WebKit; no final failures or flaky cases | Pass |
-| Accessibility automation | Released route/state matrix and serious/critical Axe assertions | Pass; not human WCAG sign-off |
-| Offline/PWA | Root-only warm-up, cold offline deep link, task/save/progress verification; 45 emitted assets precached | Pass |
+| Scientific engines and invalid-input handling | 226 unit/contract tests; all attempt gates reject blank, markup-only and incomplete submissions without counting them; all 18 released mini-game engines covered | Pass |
+| Component behaviour | 61 component tests, including the living-world, cells and microscopy mini-game families | Pass |
+| Browser, keyboard and responsive behaviour | Definitive single-command run: 705 configured cases, 694 passed and 9 intentional skips across Chromium, installed Chrome and WebKit; no final failures. Two browser-runner interruptions recovered on retry, and both affected assertions passed again in isolation with retries disabled. | Pass, with runner-level retry evidence retained |
+| Accessibility automation | Released route/state matrix, `/play`, all 18 direct mini-game routes, drawing state, focus styling and serious/critical Axe assertions | Pass; not human WCAG sign-off |
+| Offline/PWA | Root-only warm-up, cold offline deep link, task/save/progress verification; `/play` plus all 18 game routes included; 55 emitted assets precached | Pass |
 | Privacy and network | No unexpected external runtime calls; local anonymous evidence and preferences | Pass |
 | Runtime control integrity | Runtime/manifest reconciliation, inverse untagged-interactive sweep with documented rhythm/source-link exemptions, unique IDs and accessible names, effect-mapped browser tests; conditional update dialog covered with service workers enabled | Pass |
 | Production artefact | Versioned archive, outer SHA-256 and internal `FILE_MANIFEST.sha256` | Pass |

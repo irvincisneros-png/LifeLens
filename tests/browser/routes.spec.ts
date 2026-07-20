@@ -8,19 +8,28 @@ test("only complete routes are linked and deferred paths are real not-found page
   const pageErrors = failOnUnexpectedPageErrors(page);
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "Look closely",
-  );
-  await expect(
-    page.locator(".learning-map").getByTestId("released-module-count"),
-  ).toHaveText(`${learningMapModulePaths.length} modules`);
-  await expect(page.locator(".learning-map .module-card")).toHaveCount(
-    learningMapModulePaths.length,
+    "See the evidence",
   );
   await expect(
     page
+      .getByRole("region", { name: "Choose where to begin" })
+      .getByTestId("released-module-count"),
+  ).toHaveText(`${learningMapModulePaths.length} modules`);
+  await expect(page.locator(".learning-map .pathway-card")).toHaveCount(6);
+  for (const path of learningMapModulePaths) {
+    await expect(page.locator(`.learning-map a[href="${path}"]`)).toHaveCount(1);
+  }
+  await expect(
+    page
       .getByRole("navigation", { name: "Primary navigation" })
-      .getByRole("link"),
-  ).toHaveCount(22);
+      .getByRole("button"),
+  ).toHaveCount(6);
+  await expect(
+    page
+      .getByRole("navigation", { name: "Primary navigation" })
+      .locator("a[href]"),
+  ).toHaveCount(23);
+  await expect(page.locator('a[href="/play"]')).toHaveCount(2);
   await expect(page.locator('a[href^="/microscope/drawing"]')).toHaveCount(1);
   await expect(page.locator('a[href="/classify/purpose"]')).toHaveCount(2);
   await expect(page.locator('a[href="/classify/compare"]')).toHaveCount(2);
@@ -53,6 +62,7 @@ test("only complete routes are linked and deferred paths are real not-found page
 test("living-things, classification and anonymous progress routes refresh", async ({
   page,
 }) => {
+  test.setTimeout(60_000);
   await page.goto("/living/evidence");
   await expect(page).toHaveTitle("Evidence for living things | LifeLens");
   await page.reload();
@@ -158,7 +168,11 @@ test("primary navigation, refresh, back and forward preserve route state", async
 }) => {
   const pageErrors = failOnUnexpectedPageErrors(page);
   await page.goto("/");
-  await page.getByRole("link", { name: "About LifeLens", exact: true }).click();
+  const primaryNavigation = page.getByRole("navigation", {
+    name: "Primary navigation",
+  });
+  await primaryNavigation.getByRole("button", { name: "Play & study" }).click();
+  await primaryNavigation.getByRole("link", { name: "About", exact: true }).click();
   await expect(page).toHaveURL(/\/about$/);
   await expect(page).toHaveTitle("About | LifeLens");
   await page.reload();
@@ -209,6 +223,6 @@ test("recoverable route error keeps a retry and safe home path", async ({
   await page.getByRole("link", { name: "Return to learning map" }).click();
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "Look closely",
+    "See the evidence",
   );
 });

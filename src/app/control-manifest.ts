@@ -8,12 +8,14 @@ import { SPECIALISED_CELLS } from "@/src/science/cells/specialisation-engine";
 import { exposedRoutes } from "@/src/app/route-manifest";
 import { teacherRouteBoardEntries } from "@/src/teacher/released-route-board";
 import { teacherAssignments } from "@/src/teacher/teacher-toolkit";
+import { releasedOutcomeCatalogue } from "@/src/outcomes/catalogue";
 
 export type ControlManifestEntry = Readonly<{
   controlId: string;
   familyId: string;
   route:
     | "/"
+    | "/play"
     | "/about"
     | "/microscope"
     | "/microscope/drawing"
@@ -261,6 +263,7 @@ export const exposedControls = [
   ...teacherControlEntries(),
   ...teacherBoardControlEntries(),
   ...teacherToolkitControlEntries(),
+  ...outcomeGameControlEntries(),
   ...classificationPurposeControlEntries(),
   ...classificationCompareControlEntries(),
   ...classificationKeyControlEntries(),
@@ -1777,7 +1780,58 @@ export const stageSixTeacherBoardInventoryFamilies = [
   "TEACHER-SHEET",
   "TEACHER-DATA",
   "TEACHER-RESET",
+  "TEACHER-GAME-OPEN",
 ] as const;
+
+export const stageSixGameInventoryFamilies = [
+  "GAME-LAUNCH",
+  "GAME-ACTION",
+  "GAME-REPLAY",
+  "GAME-DEEPER",
+] as const;
+
+function outcomeGameControlEntries(): readonly ControlManifestEntry[] {
+  const entries = [
+    ...releasedOutcomeCatalogue.map((game) => ({
+      controlId: `GAME-LAUNCH:${game.code}`,
+      familyId: "GAME-LAUNCH",
+      accessibleName: `Play ${game.gameTitle}`,
+      effect: `Opens the public ${game.code} mini-game without student data.`,
+      handler: "native-link",
+      keyboard: "Tab, then Enter",
+    })),
+    {
+      controlId: "GAME-ACTION:registered",
+      familyId: "GAME-ACTION",
+      accessibleName: "Outcome game action",
+      effect: "Changes the current visual simulation state without writing Progress or evidence.",
+      handler: "outcome-game",
+      keyboard: "Native button controls; Tab, then Enter or Space",
+    },
+    {
+      controlId: "GAME-REPLAY:registered",
+      familyId: "GAME-REPLAY",
+      accessibleName: "Play again",
+      effect: "Resets only the current transient game round.",
+      handler: "outcome-game-reset",
+      keyboard: "Tab, then Enter or Space",
+    },
+    {
+      controlId: "GAME-DEEPER:registered",
+      familyId: "GAME-DEEPER",
+      accessibleName: "Explore the deeper activity",
+      effect: "Opens the existing detailed activity without treating game play as formal evidence.",
+      handler: "native-link",
+      keyboard: "Tab, then Enter",
+    },
+  ];
+  return entries.map((entry) => ({
+    ...entry,
+    route: "/play" as const,
+    browserTest: "outcome-games.spec.ts:public outcome games",
+    nonVisualPath: true as const,
+  }));
+}
 
 function cellSpecialisationControlEntries(): readonly ControlManifestEntry[] {
   const entries = [
@@ -2432,6 +2486,16 @@ function teacherBoardControlEntries(): readonly ControlManifestEntry[] {
 function teacherToolkitControlEntries(): readonly ControlManifestEntry[] {
   const entries = [
     {
+      controlId: "TEACHER-GAME-OPEN:lobby",
+      accessibleName: "Open all student mini-games",
+      effect: "Opens the public outcome-game lobby without encoding student data.",
+    },
+    ...releasedOutcomeCatalogue.map((game) => ({
+      controlId: `TEACHER-GAME-OPEN:${game.code}`,
+      accessibleName: `Play ${game.gameTitle}`,
+      effect: `Opens the stable ${game.code} student mini-game link without encoding student data.`,
+    })),
+    {
       controlId: "TEACHER-ASSIGNMENT:select",
       accessibleName: "Assignment preset",
       effect:
@@ -2499,7 +2563,9 @@ function teacherToolkitControlEntries(): readonly ControlManifestEntry[] {
   ];
   return entries.map((entry) => ({
     ...entry,
-    familyId: entry.controlId.split(":")[0]!,
+    familyId: entry.controlId.startsWith("TEACHER-GAME-OPEN")
+      ? "TEACHER-GAME-OPEN"
+      : entry.controlId.split(":")[0]!,
     route: "/teacher" as const,
     handler: "teacher-toolkit",
     keyboard:

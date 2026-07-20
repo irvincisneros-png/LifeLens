@@ -19,6 +19,7 @@ import {
   stageSixPracticeInventoryFamilies,
   stageSixMasteryInventoryFamilies,
   stageSixTeacherBoardInventoryFamilies,
+  stageSixGameInventoryFamilies,
   stageThreeCompareInventoryFamilies,
   stageThreeKeyInventoryFamilies,
   stageThreeProgressInventoryFamilies,
@@ -90,6 +91,7 @@ describe("exposed control contract", () => {
       ...stageSixMasteryInventoryFamilies,
       ...stageSixExploreInventoryFamilies,
       ...stageSixTeacherBoardInventoryFamilies,
+      ...stageSixGameInventoryFamilies,
     ];
     expect([...manifestFamilies].sort()).toEqual([...new Set(expected)].sort());
     for (const family of expected) {
