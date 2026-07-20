@@ -31,6 +31,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
 function ShellContent({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const miniGameSurface = pathname === "/play" || pathname.startsWith("/play/");
   const [menuState, setMenuState] = useState({ path: pathname, open: false });
   const [openGroup, setOpenGroup] = useState<NavGroupId | null>(null);
   const [headerScrolled, setHeaderScrolled] = useState(false);
@@ -126,7 +127,7 @@ function ShellContent({ children }: { children: ReactNode }) {
         <div className="header-inner">
           <a
             className="brand"
-            href="/"
+            href={miniGameSurface ? "/play" : "/"}
             aria-label="LifeLens home"
             data-control-id="SHELL-HOME"
             onClick={markNativeRouteNavigation}
@@ -140,6 +141,19 @@ function ShellContent({ children }: { children: ReactNode }) {
             </span>
           </a>
 
+          {miniGameSurface ? (
+            <nav className="mini-game-navigation" aria-label="Mini-game navigation">
+              <a
+                href="/play"
+                aria-current={pathname === "/play" ? "page" : undefined}
+                data-control-id="SHELL-NAV:play"
+                onClick={markNativeRouteNavigation}
+              >
+                All mini-games
+              </a>
+            </nav>
+          ) : (
+            <>
           <button
             ref={menuButtonRef}
             className="menu-button"
@@ -225,6 +239,8 @@ function ShellContent({ children }: { children: ReactNode }) {
               );
             })}
           </nav>
+            </>
+          )}
         </div>
       </header>
 
@@ -238,6 +254,11 @@ function ShellContent({ children }: { children: ReactNode }) {
         {children}
       </main>
 
+      {miniGameSurface ? (
+        <footer className="site-footer mini-game-footer">
+          <p><strong>LifeLens</strong> · Visual Year 7 science mini-games</p>
+        </footer>
+      ) : (
       <footer className="site-footer">
         <div className="footer-grid">
           <div>
@@ -258,6 +279,7 @@ function ShellContent({ children }: { children: ReactNode }) {
         </div>
         <p className="stage-note">LifeLens is an anonymous lesson companion. Mini-game attempts stay on this device and never become Progress evidence.</p>
       </footer>
+      )}
       <RouteFocus />
     </>
   );

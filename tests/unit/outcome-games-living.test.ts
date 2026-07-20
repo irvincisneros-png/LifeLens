@@ -5,6 +5,7 @@ import {
   HABITAT_GAME_ROUNDS,
   HABITAT_ROUTE_MISSIONS,
   LIFE_SIGNAL_CASES,
+  MRS_GREN_STATIONS,
   STRUCTURAL_COMPARISON_MISSIONS,
   TAXONOMY_RANKS,
   curatorHandoverIsClear,
@@ -13,6 +14,8 @@ import {
   habitatDecisionIsCorrect,
   habitatRouteChoiceIsCorrect,
   lifeSignalChoiceIsCorrect,
+  lifeSignalEvidenceReady,
+  mrsGrenChoiceIsCorrect,
   nextTaxonomyRank,
   structuralComparisonChoiceIsCorrect,
 } from "@/src/games/living/outcome-games-living";
@@ -20,12 +23,33 @@ import { CURATED_MATRIX } from "@/src/science/classification/compare-engine";
 import { PURPOSE_SPECIMENS } from "@/src/science/classification/purpose-engine";
 
 describe("Living World outcome game logic", () => {
+  it("builds seven MRS GREN stations from at least ten organism examples", () => {
+    expect(MRS_GREN_STATIONS.map((station) => station.name)).toEqual([
+      "Movement", "Respiration", "Sensitivity", "Growth", "Reproduction", "Excretion", "Nutrition",
+    ]);
+    expect(new Set(MRS_GREN_STATIONS.flatMap((station) => station.examples)).size).toBeGreaterThanOrEqual(10);
+    for (const station of MRS_GREN_STATIONS) {
+      expect(station.choices).toHaveLength(3);
+      expect(mrsGrenChoiceIsCorrect(station.id, station.correctChoice)).toBe(true);
+      expect(station.choices.filter((choice) => !mrsGrenChoiceIsCorrect(station.id, choice.id))).toHaveLength(2);
+    }
+  });
+
   it("uses released living-case classifications, including the sole boundary case", () => {
     expect(LIFE_SIGNAL_CASES).toHaveLength(4);
     for (const item of LIFE_SIGNAL_CASES) {
       expect(lifeSignalChoiceIsCorrect(item.id, item.classification)).toBe(true);
     }
     expect(LIFE_SIGNAL_CASES.filter((item) => item.boundary).map((item) => item.id)).toEqual(["virus"]);
+  });
+
+  it("requires the decisive visual evidence pattern for each 3.1.1 case", () => {
+    expect(lifeSignalEvidenceReady("viable-dormant-seed", ["seed-cells", "seed-metabolism"])).toBe(true);
+    expect(lifeSignalEvidenceReady("robot", ["robot-motion", "robot-control"])).toBe(false);
+    expect(lifeSignalEvidenceReady("robot", ["robot-control", "robot-cells"])).toBe(true);
+    expect(lifeSignalEvidenceReady("verified-deceased-leaf", ["leaf-provenance", "leaf-senescence"])).toBe(false);
+    expect(lifeSignalEvidenceReady("verified-deceased-leaf", ["leaf-provenance", "leaf-senescence", "leaf-membrane-damage"])).toBe(true);
+    expect(lifeSignalEvidenceReady("virus", ["virus-acellular", "virus-host"])).toBe(true);
   });
 
   it("changes a collection grouping only when the declared card criterion changes", () => {

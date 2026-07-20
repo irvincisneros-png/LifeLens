@@ -1,12 +1,16 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
+import "../../../../app/gameplay-311.css";
+import { useGameAudio } from "@/src/audio/useGameAudio";
 import {
   CURATOR_HANDOVER_OPTIONS,
   CURATOR_IDENTIFICATION_TARGET,
   CURATOR_SORT_CRITERION,
   HABITAT_ROUTE_MISSIONS,
   LIFE_SIGNAL_CASES,
+  LIFE_SIGNAL_VISUALS,
+  MRS_GREN_STATIONS,
   STRUCTURAL_COMPARISON_MISSIONS,
   TAXONOMY_RANKS,
   TAXONOMY_TARGET,
@@ -14,11 +18,14 @@ import {
   curatorChoiceIsCorrect,
   habitatRouteChoiceIsCorrect,
   lifeSignalChoiceIsCorrect,
+  lifeSignalEvidenceReady,
+  mrsGrenChoiceIsCorrect,
   nextTaxonomyRank,
   structuralComparisonChoiceIsCorrect,
   type CuratorHandoverId,
   type HabitatRouteMission,
   type LivingGameCode,
+  type MrsGrenStationId,
   type StructuralComparisonChoice,
 } from "@/src/games/living/outcome-games-living";
 import { COMPARE_GROUPS, COMPARE_SPECIMENS } from "@/src/science/classification/compare-engine";
@@ -44,6 +51,13 @@ const classificationLabels: Readonly<Record<LifeClassification, string>> = {
   "never-living": "Never-living",
   boundary: "Boundary case",
 };
+
+function visualControl(
+  visual: (typeof LIFE_SIGNAL_VISUALS)[keyof typeof LIFE_SIGNAL_VISUALS],
+  claimId: string,
+): Readonly<{ icon: string; label: string; cue: string }> | undefined {
+  return (visual.controls as Readonly<Record<string, Readonly<{ icon: string; label: string; cue: string }>>>)[claimId];
+}
 
 export function LivingWorldGame({ code }: Readonly<{ code: LivingGameCode }>) {
   return (
@@ -84,54 +98,255 @@ function Feedback({ message }: Readonly<{ message: string }>) {
 }
 
 function LifeSignalsLab() {
+  const [frontier, setFrontier] = useState(0);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [solvedIds, setSolvedIds] = useState<readonly MrsGrenStationId[]>([]);
+  const [wrongChoice, setWrongChoice] = useState<string | null>(null);
+  const [animationPulse, setAnimationPulse] = useState(0);
+  const [finished, setFinished] = useState(false);
+  const [feedback, setFeedback] = useState("Power Movement to begin the MRS GREN chain.");
+  const audio = useGameAudio();
+  const station = MRS_GREN_STATIONS[activeIndex]!;
+  const stationSolved = solvedIds.includes(station.id);
+
+  const replay = () => {
+    audio.play("reset");
+    setFrontier(0); setActiveIndex(0); setSolvedIds([]); setWrongChoice(null);
+    setAnimationPulse(0); setFinished(false); setFeedback("Power Movement to begin the MRS GREN chain.");
+  };
+
+  const choose = (choiceId: string) => {
+    setAnimationPulse((value) => value + 1);
+    if (!mrsGrenChoiceIsCorrect(station.id, choiceId)) {
+      audio.play("wrong");
+      setWrongChoice(choiceId);
+      setFeedback(station.wrong);
+      return;
+    }
+    audio.play("success");
+    setWrongChoice(null);
+    if (!stationSolved) setSolvedIds((value) => [...value, station.id]);
+    setFeedback(station.success);
+  };
+
+  const advance = () => {
+    if (activeIndex < frontier) {
+      audio.play("unlock");
+      setActiveIndex(frontier); setWrongChoice(null);
+      setFeedback(`Back at ${MRS_GREN_STATIONS[frontier]!.name}. Power the next letter.`);
+      return;
+    }
+    const next = frontier + 1;
+    if (next >= MRS_GREN_STATIONS.length) { audio.play("completion"); setFinished(true); return; }
+    audio.play("unlock");
+    setFrontier(next); setActiveIndex(next); setWrongChoice(null);
+    setFeedback(`${MRS_GREN_STATIONS[next]!.name} unlocked. Manipulate the model to power it.`);
+  };
+
+  if (finished) {
+    return <section className="mrs-completion" role="status">
+      <GameSoundToggle muted={audio.muted} onToggle={audio.toggleMuted} />
+      <p className="eyebrow">Seven-signal combo</p>
+      <h2>MRS GREN fully powered!</h2>
+      <div className="mrs-completion-word" aria-label="Movement, Respiration, Sensitivity, Growth, Reproduction, Excretion, Nutrition">
+        {MRS_GREN_STATIONS.map((item) => <span key={item.id}><strong>{item.letter}</strong><small>{item.name}</small></span>)}
+      </div>
+      <p>Living things show all seven characteristics across their life processes—not always at the same moment.</p>
+      <button className="button button-primary" type="button" onClick={replay} data-control-id="GAME-REPLAY:3.1.1">Play again</button>
+    </section>;
+  }
+
+  return (
+    <section className="mrs-game" aria-labelledby="mrs-game-title">
+      <header className="mrs-hook">
+        <div><p className="eyebrow">Life-signal power run</p><h2 id="mrs-game-title">Build the MRS GREN combo.</h2><p>Seven stations. Seven visible life processes. No single clue wins.</p></div>
+        <div className="mrs-hook-tools"><GameSoundToggle muted={audio.muted} onToggle={audio.toggleMuted} /><div className="mrs-combo" aria-label={`${solvedIds.length} of 7 life signals powered`}><strong>{solvedIds.length}<span>/7</span></strong><small>combo power</small><i style={{ "--mrs-power": `${(solvedIds.length / 7) * 100}%` } as CSSProperties} /></div></div>
+      </header>
+
+      <nav className="mrs-power-rail" aria-label="MRS GREN station progress">
+        {MRS_GREN_STATIONS.map((item, index) => {
+          const powered = solvedIds.includes(item.id);
+          const locked = index > frontier;
+          return <button type="button" key={item.id} disabled={locked} data-powered={powered} data-current={index === activeIndex} onClick={() => { setActiveIndex(index); setWrongChoice(null); setFeedback(powered ? `${item.name} replay ready.` : `${item.name} is the active station.`); }} aria-label={`${item.name}${powered ? ", powered — replay station" : locked ? ", locked" : ", current station"}`}><strong>{item.letter}</strong><span>{item.name}</span><i aria-hidden="true" /></button>;
+        })}
+      </nav>
+
+      <div className="mrs-station" data-station={station.id} data-powered={stationSolved} data-error={Boolean(wrongChoice)}>
+        <div className="mrs-visual-stage">
+          <div className="mrs-atlas-panel" data-panel={station.id} aria-hidden="true" />
+          <MrsGrenModel stationId={station.id} powered={stationSolved} pulse={animationPulse} />
+          <div className="mrs-station-badge"><span>{station.letter}</span><div><strong>{station.name}</strong><small>{station.organism}</small></div></div>
+          <div className="mrs-example-strip" aria-label={`Other organism examples for ${station.name}`}>
+            {station.examples.map((example) => <span key={example}>{example}</span>)}
+          </div>
+        </div>
+
+        <section className="mrs-controls" aria-labelledby="mrs-control-title">
+          <p className="eyebrow">Station {activeIndex + 1} · {station.letter}</p>
+          <h3 id="mrs-control-title">{station.instruction}</h3>
+          <div className="mrs-control-bank" role="group" aria-label={`${station.name} controls`}>
+            {station.choices.map((choice, index) => <button type="button" key={choice.id} data-wrong={wrongChoice === choice.id} data-control-id={`GAME-ACTION:3.1.1:${station.id}:${choice.id}`} onClick={() => choose(choice.id)}><span className="mrs-control-symbol" data-symbol={index} aria-hidden="true"><i /><i /></span><strong>{choice.label}</strong></button>)}
+          </div>
+          <p className="mrs-live-feedback" role="status" aria-live="polite" data-success={stationSolved} data-error={Boolean(wrongChoice)}>{feedback}</p>
+          {stationSolved && <button className="button button-primary mrs-next" type="button" onClick={advance} data-control-id={`GAME-ACTION:3.1.1:${station.id}:advance`}>{activeIndex < frontier ? `Return to ${MRS_GREN_STATIONS[frontier]!.name}` : activeIndex === MRS_GREN_STATIONS.length - 1 ? "Complete MRS GREN" : `Charge ${MRS_GREN_STATIONS[activeIndex + 1]!.letter} · ${MRS_GREN_STATIONS[activeIndex + 1]!.name}`}</button>}
+        </section>
+      </div>
+      <button className="mrs-reset" type="button" onClick={replay} data-control-id="GAME-REPLAY:3.1.1">Reset power run</button>
+    </section>
+  );
+}
+
+function GameSoundToggle({ muted, onToggle }: Readonly<{ muted: boolean; onToggle: () => void }>) {
+  return <button className="mrs-sound-toggle" type="button" aria-label={muted ? "Turn game sound on" : "Mute game sound"} aria-pressed={muted} onClick={onToggle} data-control-id="GAME-AUDIO:3.1.1"><span aria-hidden="true">{muted ? "×" : "♪"}</span><strong>{muted ? "Sound off" : "Sound on"}</strong></button>;
+}
+
+function MrsGrenModel({ stationId, powered, pulse }: Readonly<{ stationId: MrsGrenStationId; powered: boolean; pulse: number }>) {
+  return <div className="mrs-model" data-model={stationId} data-powered={powered} key={`${stationId}-${pulse}`} aria-hidden="true">
+    {stationId === "movement" && <><span className="mrs-move-sunflower"><i /><i /><i /></span><span className="mrs-snail"><i /><i /></span><span className="mrs-ground" /></>}
+    {stationId === "respiration" && <><span className="mrs-seed"><i /></span><span className="mrs-molecules"><i>O₂</i><i>G</i></span><span className="mrs-energy">energy</span></>}
+    {stationId === "sensitivity" && <><span className="mrs-touch-pad" /><span className="mrs-mimosa"><i /><i /><i /><i /></span><span className="mrs-sens-snail"><i /><i /></span></>}
+    {stationId === "growth" && <><span className="mrs-growth-ruler" /><span className="mrs-bean"><i /><i /><i /><i /></span><span className="mrs-hyphae"><i /><i /><i /><i /></span><span className="mrs-new-cells"><i /><i /><i /></span></>}
+    {stationId === "reproduction" && <><span className="mrs-yeast"><i /><i /><i /></span><span className="mrs-runner-plant"><i /><i /></span><span className="mrs-daughter-plant"><i /><i /></span></>}
+    {stationId === "excretion" && <><span className="mrs-kidneys"><i /><i /></span><span className="mrs-urea"><i>urea</i><i>urea</i><i>urea</i></span><span className="mrs-fish"><i /><i /></span><span className="mrs-waste-out">waste out</span></>}
+    {stationId === "nutrition" && <><span className="mrs-nutrition-plant"><i /><i /></span><span className="mrs-fungus"><i /><i /><i /></span><span className="mrs-rabbit"><i /><i /></span><span className="mrs-supply"><i>light + H₂O + CO₂</i><i>dissolved nutrients</i><i>food</i></span></>}
+  </div>;
+}
+
+export function LegacyLifeSignalsLab() {
   const [round, setRound] = useState(0);
   const [scannedIds, setScannedIds] = useState<readonly string[]>([]);
-  const [docked, setDocked] = useState<readonly string[]>([]);
-  const [feedback, setFeedback] = useState("Activate at least two evidence signals, then dock the complete case.");
+  const [docked, setDocked] = useState<readonly { id: string; label: string; classification: LifeClassification }[]>([]);
+  const [rejectedBay, setRejectedBay] = useState<LifeClassification | null>(null);
+  const [feedback, setFeedback] = useState("Choose a chamber control and watch the specimen model change.");
   const current = LIFE_SIGNAL_CASES[round];
 
-  const replay = () => { setRound(0); setScannedIds([]); setDocked([]); setFeedback("Activate at least two evidence signals, then dock the complete case."); };
-  if (!current) return <Completion code="3.1.1" message="You scanned evidence patterns and docked four very different cases—not by movement alone." onReplay={replay} />;
+  const replay = () => { setRound(0); setScannedIds([]); setDocked([]); setRejectedBay(null); setFeedback("Choose a chamber control and watch the specimen model change."); };
+  if (!current) return <LifeSignalsCompletion docked={docked} onReplay={replay} />;
+  const visual = LIFE_SIGNAL_VISUALS[current.id as keyof typeof LIFE_SIGNAL_VISUALS];
+  const evidenceReady = lifeSignalEvidenceReady(current.id, scannedIds);
 
-  const toggleSignal = (id: string) => {
-    setScannedIds((value) => value.includes(id) ? value.filter((candidate) => candidate !== id) : [...value, id]);
-    setFeedback("Signal state changed. Build a pattern from more than one kind of evidence before docking.");
+  const activateSignal = (id: string) => {
+    const control = visualControl(visual, id);
+    if (scannedIds.includes(id)) {
+      setFeedback(`${control?.label ?? "That control"} is already active. Try another control to build a pattern.`);
+      return;
+    }
+    setRejectedBay(null);
+    setScannedIds((value) => [...value, id]);
+    setFeedback(control?.cue ?? "A second evidence channel is now visible in the chamber.");
   };
 
   const dock = (choice: LifeClassification) => {
-    if (scannedIds.length < Math.min(2, current.claims.length)) {
-      setFeedback("The scanner needs at least two evidence signals before it will release this case.");
+    if (!evidenceReady) {
+      setRejectedBay(choice);
+      setFeedback(scannedIds.length < 2
+        ? "The scanner needs at least two different evidence signals before it will release this case."
+        : "That pattern is not decisive yet. Test another evidence channel; the evidence you found is preserved.");
       return;
     }
     if (!lifeSignalChoiceIsCorrect(current.id, choice)) {
+      setRejectedBay(choice);
       setFeedback(`That bay rejects this evidence pattern. ${current.qualifier}`);
       return;
     }
-    setDocked((value) => [...value, `${current.shortLabel} → ${classificationLabels[choice]}`]);
+    setRejectedBay(null);
+    setDocked((value) => [...value, { id: current.id, label: current.shortLabel, classification: choice }]);
     setScannedIds([]);
     setFeedback(`${current.shortLabel} docked in ${classificationLabels[choice]}. ${current.qualifier}`);
     setRound((value) => value + 1);
   };
 
   return (
-    <div className="living-game life-signals-game">
+    <div className="living-game life-signals-game life-311" data-case={current.id}>
       <RoundHeader current={round} total={LIFE_SIGNAL_CASES.length} completed={docked.length} />
-      <article className="game-case-card life-signal-scanner">
-        <p className="eyebrow">Evidence scanner</p>
-        <h2>{current.shortLabel}</h2>
-        <p>Activate signals from the complete source record. The scanner lights the pattern; it does not treat one behaviour as proof of life.</p>
-        <div className="life-signal-console" role="group" aria-label={`Evidence signals for ${current.shortLabel}`}>
-          {current.claims.map((claim) => <button type="button" key={claim.id} aria-pressed={scannedIds.includes(claim.id)} onClick={() => toggleSignal(claim.id)} data-control-id={`GAME-ACTION:3.1.1:${current.id}:scan-${claim.id}`}><strong>{claim.category.replaceAll("-", " ")}</strong><span>{claim.text}</span><small>{claim.state}</small></button>)}
+      <header className="life-311-hook">
+        <div><p className="eyebrow">Life-detection chamber · case {round + 1} of {LIFE_SIGNAL_CASES.length}</p><h2>Don&apos;t let one clue fool you.</h2></div>
+        <p>{visual.hook}</p>
+      </header>
+
+      <div className="life-311-lab">
+        <section className="life-311-chamber" aria-label={`Visible teaching model of ${current.shortLabel}`}>
+          <div className="life-311-chamber-top"><span>Specimen</span><strong>{current.shortLabel}</strong><span>{scannedIds.length}/{current.claims.length} channels</span></div>
+          <div className="life-311-scene" data-signal-count={scannedIds.length}>
+            <div className="life-311-grid" aria-hidden="true" />
+            <SpecimenModel caseId={current.id} activeSignals={scannedIds} />
+          </div>
+          <div className="life-311-readouts" aria-label="Active evidence readouts">
+            {current.claims.map((claim) => {
+              const active = scannedIds.includes(claim.id);
+              const control = visualControl(visual, claim.id);
+              return <div key={claim.id} data-active={active} data-state={claim.state}><span className="life-311-readout-lamp" aria-hidden="true" /><span><strong>{claim.category.replaceAll("-", " ")}</strong><small>{active ? control?.cue : "channel offline"}</small></span><em>{active ? claim.state : "offline"}</em></div>;
+            })}
+          </div>
+        </section>
+
+        <section className="life-311-console" aria-labelledby="life-311-controls-title">
+          <div><p className="eyebrow">Chamber controls</p><h3 id="life-311-controls-title">Reveal another kind of evidence</h3><p>Each control reveals a recorded feature in this teaching model. Use a pattern, not movement alone.</p></div>
+          <div className="life-311-control-grid" role="group" aria-label={`Evidence controls for ${current.shortLabel}`}>
+            {current.claims.map((claim, index) => {
+              const active = scannedIds.includes(claim.id);
+              const control = visualControl(visual, claim.id);
+              return <button type="button" key={claim.id} aria-pressed={active} onClick={() => activateSignal(claim.id)} data-control-id={`GAME-ACTION:3.1.1:${current.id}:scan-${claim.id}`}><span className="life-311-control-icon" data-icon={index + 1} aria-hidden="true">{control?.icon ?? "✦"}</span><span><strong>{control?.label ?? "Reveal record"}</strong><small>{active ? "visible in chamber" : claim.category.replaceAll("-", " ")}</small></span></button>;
+            })}
+          </div>
+        </section>
+      </div>
+
+      <section className="life-311-classifier" aria-labelledby="life-311-classify-title" data-ready={evidenceReady}>
+        <div><p className="eyebrow">Classification dock</p><h3 id="life-311-classify-title">Where does the whole evidence pattern belong?</h3><p>{evidenceReady ? "The dock is unlocked. Choose a bay." : scannedIds.length < 2 ? "Activate at least two different evidence channels first." : "The pattern is still incomplete. Test another channel."}</p></div>
+        <div className="life-311-bays" role="group" aria-label="Classification evidence bays">
+          {(Object.keys(classificationLabels) as LifeClassification[]).map((choice) => (
+            <button key={choice} type="button" onClick={() => dock(choice)} data-kind={choice} data-rejected={rejectedBay === choice} data-control-id={`GAME-ACTION:3.1.1:${current.id}-dock-${choice}`} aria-label={`${classificationLabels[choice]} evidence bay`}><span className="life-311-bay-door" aria-hidden="true"><i /><i /></span><strong>{classificationLabels[choice]}</strong><small>{rejectedBay === choice ? "rejected — evidence preserved" : "evidence bay"}</small></button>
+          ))}
         </div>
-      </article>
-      <fieldset className="life-classification-bays">
-        <legend>Dock the scanned evidence case</legend>
-        {(Object.keys(classificationLabels) as LifeClassification[]).map((choice) => (
-          <button key={choice} type="button" onClick={() => dock(choice)} data-control-id={`GAME-ACTION:3.1.1:${current.id}-dock-${choice}`}><span>{classificationLabels[choice]}</span><small>evidence bay</small></button>
-        ))}
-      </fieldset>
-      {docked.length > 0 && <ol className="life-docking-log" aria-label="Docked evidence cases">{docked.map((item) => <li key={item}>{item}</li>)}</ol>}
+      </section>
+
+      {docked.length > 0 && <div className="life-311-docked" aria-label="Docked evidence cases">{docked.map((item) => <div key={item.id} data-kind={item.classification}><span className="life-311-mini-specimen" data-case={item.id} aria-hidden="true" /><span><strong>{item.label}</strong><small>{classificationLabels[item.classification]}</small></span></div>)}</div>}
+      <button className="life-311-reset" type="button" onClick={replay} data-control-id="GAME-REPLAY:3.1.1">Reset all cases</button>
       <Feedback message={feedback} />
+    </div>
+  );
+}
+
+function LifeSignalsCompletion({ docked, onReplay }: Readonly<{ docked: readonly { id: string; label: string; classification: LifeClassification }[]; onReplay: () => void }>) {
+  return (
+    <section className="life-311-completion" role="status">
+      <div><p className="eyebrow">Chamber cleared</p><h2>You scanned evidence patterns and docked four very different cases—not by movement alone.</h2><p>Quiet, moving, damaged and host-dependent specimens needed different evidence patterns.</p></div>
+      <div className="life-311-recap" aria-label="Four classified specimen models">
+        {docked.map((item) => <article key={item.id} data-kind={item.classification}><span className="life-311-recap-model" data-case={item.id} aria-hidden="true"><i /><i /><i /></span><strong>{item.label}</strong><small>{classificationLabels[item.classification]}</small></article>)}
+      </div>
+      <button className="button button-primary" type="button" onClick={onReplay} data-control-id="GAME-REPLAY:3.1.1">Play again</button>
+    </section>
+  );
+}
+
+function SpecimenModel({ caseId, activeSignals }: Readonly<{ caseId: string; activeSignals: readonly string[] }>) {
+  const on = (id: string) => activeSignals.includes(id);
+  return (
+    <div className="life-311-model" data-case={caseId} aria-hidden="true">
+      {caseId === "viable-dormant-seed" && <>
+        <div className="life-311-seed"><span className="life-311-embryo" data-visible={on("seed-cells")}><i /><i /></span></div>
+        <div className="life-311-oxygen" data-visible={on("seed-metabolism")}><i /><i /><i /></div>
+        <div className="life-311-cycle" data-visible={on("seed-reproduction")}><span>seed</span><i /><span>plant</span></div>
+      </>}
+      {caseId === "robot" && <>
+        <div className="life-311-rail" />
+        <div className="life-311-robot" data-moving={on("robot-motion")}><span className="life-311-robot-head"><i /><i /></span><span className="life-311-robot-body" /><span className="life-311-robot-wheel" /><span className="life-311-robot-wheel" /></div>
+        <div className="life-311-circuit" data-visible={on("robot-control")}><i /><i /><i /><span>sensor → code → motor</span></div>
+        <div className="life-311-cell-scan" data-visible={on("robot-cells")}><span>no cells detected</span></div>
+      </>}
+      {caseId === "verified-deceased-leaf" && <>
+        <div className="life-311-tree-history" data-visible={on("leaf-provenance")}><i /><i /><i /></div>
+        <div className="life-311-leaf" data-ended={on("leaf-senescence")}><i /><i /><i /></div>
+        <div className="life-311-membrane" data-visible={on("leaf-membrane-damage")}><i /><i /><i /><i /></div>
+        <div className="life-311-unknown" data-visible={on("leaf-appearance")}>appearance ≠ life status</div>
+      </>}
+      {caseId === "virus" && <>
+        <div className="life-311-host" data-docked={on("virus-host")}><span /><i /><i /><i /></div>
+        <div className="life-311-virus" data-docked={on("virus-host")}><i /><i /><i /><i /><i /><i /></div>
+        <div className="life-311-not-cell" data-visible={on("virus-acellular")}>acellular</div>
+        <div className="life-311-energy-unknown" data-visible={on("virus-metabolism")}>independent metabolism: not assigned</div>
+      </>}
     </div>
   );
 }

@@ -11,27 +11,55 @@ async function press(user: ReturnType<typeof userEvent.setup>, name: string | Re
 }
 
 describe("LivingWorldGame keyboard play paths", () => {
-  it("completes Life Signals Lab without writing browser evidence", async () => {
+  it("powers all seven MRS GREN stations without writing browser evidence", async () => {
     const user = userEvent.setup();
     window.localStorage.clear();
     window.sessionStorage.clear();
     render(<LivingWorldGame code="3.1.1" />);
 
-    for (const bay of [/^Living.*evidence bay$/i, /^Never-living.*evidence bay$/i, /^Once-living.*evidence bay$/i, /^Boundary case.*evidence bay$/i]) {
-      const signals = [...document.querySelectorAll<HTMLButtonElement>('[data-control-id*=":scan-"]')].slice(0, 2);
-      expect(signals).toHaveLength(2);
-      for (const signal of signals) {
-        signal.focus();
-        expect(signal).toHaveFocus();
-        await user.keyboard("{Enter}");
-      }
-      await press(user, bay);
+    await press(user, "Drag both specimens");
+    expect(screen.getByText(/not evidence that an organism moved/i)).toBeInTheDocument();
+    expect(document.querySelector('[data-model="movement"]')).toHaveAttribute("data-powered", "false");
+
+    const path = [
+      ["Advance the observation timer", /Charge R · Respiration/],
+      ["Open both molecule gates", /Charge S · Sensitivity/],
+      ["Tap the stimulus pad", /Charge G · Growth/],
+      ["Advance water + time", /Charge R · Reproduction/],
+      ["Advance one life-cycle step", /Charge E · Excretion/],
+      ["Open route A: blood → kidneys", /Charge N · Nutrition/],
+      ["Open each organism’s matched gate", "Complete MRS GREN"],
+    ] as const;
+    for (const [control, next] of path) {
+      await press(user, control);
+      expect(document.querySelector(".mrs-station")).toHaveAttribute("data-powered", "true");
+      await press(user, next);
     }
 
-    expect(screen.getByRole("heading", { name: /scanned evidence patterns/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /MRS GREN fully powered/i })).toBeInTheDocument();
     expect(window.localStorage.length).toBe(0);
     expect(window.sessionStorage.length).toBe(0);
     expect(document.querySelector("textarea")).not.toBeInTheDocument();
+  });
+
+  it("persists the sound preference without changing game progress", async () => {
+    const user = userEvent.setup();
+    window.localStorage.clear();
+    const view = render(<LivingWorldGame code="3.1.1" />);
+
+    const mute = screen.getByRole("button", { name: "Mute game sound" });
+    expect(mute).toHaveAttribute("aria-pressed", "false");
+    await press(user, "Mute game sound");
+    expect(screen.getByRole("button", { name: "Turn game sound on" })).toHaveAttribute("aria-pressed", "true");
+    await press(user, "Advance the observation timer");
+    expect(document.querySelector(".mrs-station")).toHaveAttribute("data-powered", "true");
+
+    view.unmount();
+    render(<LivingWorldGame code="3.1.1" />);
+    expect(screen.getByRole("button", { name: "Turn game sound on" })).toHaveAttribute("aria-pressed", "true");
+    await press(user, "Turn game sound on");
+    expect(screen.getByRole("button", { name: "Mute game sound" })).toHaveAttribute("aria-pressed", "false");
+    window.localStorage.clear();
   });
 
   it("sorts, identifies and communicates a collection record", async () => {

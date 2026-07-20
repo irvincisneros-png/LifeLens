@@ -6,27 +6,38 @@ import { failOnUnexpectedPageErrors } from "./test-helpers";
 test.use({ serviceWorkers: "block" });
 test.setTimeout(120_000);
 
-test("public outcome game lobby exposes all 18 stable student links and no deferred substitute", async ({ page }) => {
+test("public outcome game lobby shows one ready game and 17 inert TBA outcomes", async ({ page }) => {
   const errors = failOnUnexpectedPageErrors(page);
+  await page.setViewportSize({ width: 320, height: 900 });
   await page.goto("/play");
-  await expect(page.getByRole("heading", { level: 1, name: /pick an outcome/i })).toBeVisible();
-  await expect(page.locator('[data-control-id^="GAME-LAUNCH:"]')).toHaveCount(18);
+  await expect(page.getByRole("heading", { level: 1, name: /one game is ready/i })).toBeVisible();
+  await expect(page.locator("[data-game-code]")).toHaveCount(18);
+  await expect(page.locator('[data-control-id^="GAME-LAUNCH:"]')).toHaveCount(1);
+  await expect(page.locator('[data-control-id="GAME-LAUNCH:3.1.1"]')).toHaveAttribute("href", "/play/3-1-1");
+  await expect(page.locator('[data-game-status="tba"]')).toHaveCount(17);
+  await expect(page.locator('[data-game-status="tba"] [role="status"]')).toHaveCount(17);
+  await expect(page.locator('[data-game-status="tba"] a, [data-game-status="tba"] button, [data-game-status="tba"] [tabindex]')).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Classification" }).getByRole("article")).toHaveCount(6);
+  await expect(page.getByRole("region", { name: "Cells" }).getByRole("article")).toHaveCount(11);
+  await expect(page.getByRole("region", { name: "In Context" }).getByRole("article")).toHaveCount(1);
   await expect(page.locator('a[href="/play/3-1-7"]')).toHaveCount(0);
+  await expect(page.getByText(/cultural review|deliberately absent|authorised community/i)).toHaveCount(0);
   await expect(page.locator("textarea")).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
   expect(errors()).toEqual([]);
 });
 
-test("every released outcome game deep-links, refreshes, fits at phone width and stays free of essays and evidence writes", async ({ page }) => {
+test("the released MRS GREN game deep-links, refreshes, fits at phone width and stays free of essays and evidence writes", async ({ page }) => {
   const errors = failOnUnexpectedPageErrors(page);
   await page.setViewportSize({ width: 320, height: 900 });
 
-  for (const game of releasedOutcomeCatalogue) {
+  for (const game of releasedOutcomeCatalogue.filter((item) => item.code === "3.1.1")) {
     await page.goto(game.playPath);
     await expect(page.getByRole("heading", { level: 1, name: game.gameTitle })).toBeVisible();
     const firstAction = page.locator('[data-control-id^="GAME-ACTION:"]:not([disabled])').first();
     await expect(firstAction).toBeVisible();
     await expect(page.locator("textarea, input[type='text']")).toHaveCount(0);
-    await expect(page.getByRole("link", { name: game.deepLabel })).toHaveAttribute("href", game.deepPath);
+    await expect(page.locator(`[data-control-id="GAME-DEEPER:${game.code}"]`)).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
     const before = await page.evaluate(() => ({ local: Object.keys(localStorage).sort(), session: Object.keys(sessionStorage).sort() }));
     await firstAction.click();

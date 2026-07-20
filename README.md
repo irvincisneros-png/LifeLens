@@ -1,6 +1,10 @@
-# LifeLens Year 7 science
+# LifeLens Year 7 science mini-games
 
-LifeLens is an anonymous, local-first Year 7 science learning site covering released microscope, living-things, classification, habitat, cells, prepared-slide record, organism-dossier, local practice and source-scoped glossary activities.
+LifeLens is a public, visual Year 7 science mini-game site. The current release contains **MRS GREN: Signs of Life** for outcome 3.1.1. Every other listed syllabus dot point is visible in the catalogue as TBA and cannot be opened yet.
+
+[Open LifeLens](https://irvincisneros-png.github.io/LifeLens/)
+
+The published GitHub Pages bundle exposes only the mini-game catalogue and the released 3.1.1 game. It contains no teacher section, investigations, student accounts, grades, analytics or evidence storage.
 
 ## Run locally
 
@@ -15,6 +19,7 @@ npm run test:unit
 npm run test:component
 npm run build
 npm run test:browser
+npm run test:github-pages
 ```
 
 The production server uses `npm run start -- --port 4173 --hostname 127.0.0.1`.
@@ -30,18 +35,15 @@ Browser automation is not a substitute for the outstanding laptop/tablet, screen
 
 ## Deployment
 
-This repository does not deploy automatically. `npm run build` produces the production output, and `bash scripts/create-release-archive.sh` creates a local review-only archive with checksums. Publication requires the product-owner decision and outstanding human gates in `docs/RELEASE_COMPLETION_MATRIX.md`. The configured static-hosting metadata is included for an authorised later deployment; no hosting destination is selected or changed by the packaging script.
+Pushes to `main` build the dedicated static bundle and publish it through GitHub Pages. `npm run build:github-pages` creates the release locally; `npm run test:github-pages` builds and exercises the exact static version at desktop and phone widths, including the complete keyboard play path.
 
 ## Release boundaries
 
-- `/practice` is self-recorded local practice only. `practice-ready` is not authenticated mastery, a grade or Progress evidence.
-- `/mastery` is a fixed, local-only Challenge bank. Its results are not authenticated mastery, a grade, teacher verification or Progress evidence; 3.1.7 remains absent.
-- `/explore` indexes only released routes. Its glossary definitions link to a registered source, version and locator; it creates no evidence or mastery claim.
-- `/teacher` provides local route/activity presets, outcome coverage, misconception prompts, printable planning sheets and a handoff to anonymous evidence transfer. It does not read student records, create a class list, grade work or attest practical completion.
-- Prepared-slide and dossier records remain `teacher review required`.
-- Outcome 3.1.7 remains explicitly deferred pending authorised sources, permission and cultural review; no substitute route is exposed.
-- Human science, accessibility, safety and classroom review remain pending where documented.
-- The app has no login, analytics, personal-data fields, runtime LLM or required third-party network request.
+- Only outcome 3.1.1 is released; the other seventeen displayed outcomes are inert TBA cards.
+- Outcome 3.1.7 remains absent pending authorised sources, permission and cultural review; no substitute route is exposed.
+- The game uses reviewed teaching illustrations and code-controlled animation rather than claiming generated artwork is observational evidence.
+- Sound is optional, low-volume and muting persists on the device. All meaning is also conveyed visually and in text.
+- The published site has no login, analytics, personal-data fields, runtime LLM or required third-party network request.
 
 Authoritative scope and implementation contracts are in `COVERAGE.md`, `SCIENCE_REVIEW.md`, `IMPLEMENTATION_PLAN.md`, `CONTROL_INVENTORY.md` and `TEST_PLAN.md`.
 

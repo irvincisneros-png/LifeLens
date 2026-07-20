@@ -1,0 +1,96 @@
+import AxeBuilder from "@axe-core/playwright";
+import { chromium } from "@playwright/test";
+import { spawn } from "node:child_process";
+
+const localUrl = "http://127.0.0.1:4318/LifeLens/";
+const targetUrl = process.env.PAGES_VERIFY_URL ?? localUrl;
+let preview;
+
+function check(condition, message) {
+  if (!condition) throw new Error(message);
+}
+
+async function waitForPage(url) {
+  for (let attempt = 0; attempt < 80; attempt += 1) {
+    try {
+      const response = await fetch(url);
+      if (response.ok) return;
+    } catch { /* Preview is still starting. */ }
+    await new Promise((resolve) => setTimeout(resolve, 125));
+  }
+  throw new Error(`GitHub Pages preview did not start at ${url}`);
+}
+
+if (!process.env.PAGES_VERIFY_URL) {
+  preview = spawn("npx", ["vite", "preview", "--config", "vite.github-pages.config.ts", "--host", "127.0.0.1", "--port", "4318"], {
+    stdio: "ignore",
+    shell: false,
+  });
+  await waitForPage(targetUrl);
+}
+
+const browser = await chromium.launch();
+const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+const page = await context.newPage();
+const errors = [];
+page.on("pageerror", (error) => errors.push(error.message));
+
+try {
+  await page.goto(targetUrl, { waitUntil: "networkidle" });
+  check(await page.getByRole("heading", { level: 1, name: /pick today.s science outcome/i }).isVisible(), "Lobby heading is missing.");
+  check(await page.locator(".game-launch-card").count() === 18, "The lobby must show all 18 public syllabus outcomes.");
+  check(await page.locator('.game-launch-card[data-tba="true"]').count() === 17, "Exactly 17 outcomes must be TBA.");
+  check(await page.locator(".game-launch-link").count() === 1, "Only 3.1.1 may be launchable.");
+  check(await page.getByRole("heading", { level: 2, name: "Classification" }).isVisible(), "Classification group is missing.");
+  check(await page.getByRole("heading", { level: 2, name: "Cells" }).isVisible(), "Cells group is missing.");
+  check(await page.getByRole("heading", { level: 2, name: "In Context" }).isVisible(), "In Context group is missing.");
+
+  const lobbyAxe = await new AxeBuilder({ page }).analyze();
+  check(!lobbyAxe.violations.some((item) => item.impact === "serious" || item.impact === "critical"), "Lobby has serious or critical accessibility violations.");
+
+  await page.setViewportSize({ width: 320, height: 900 });
+  await page.reload({ waitUntil: "networkidle" });
+  check(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), "Lobby overflows at 320 px.");
+
+  const gameUrl = new URL("play/3-1-1/", targetUrl).toString();
+  await page.goto(gameUrl, { waitUntil: "networkidle" });
+  check(await page.getByRole("heading", { level: 1, name: "MRS GREN: Signs of Life" }).isVisible(), "3.1.1 heading is missing.");
+  check((await page.locator(".mrs-atlas-panel").evaluate((element) => getComputedStyle(element).backgroundImage)).includes("mrs-gren-atlas.png"), "The detailed MRS GREN atlas is not loaded.");
+  const sound = page.locator('[data-control-id="GAME-AUDIO:3.1.1"]');
+  check(await sound.getAttribute("aria-pressed") === "false", "Sound must start on.");
+  check((await sound.boundingBox())?.height >= 44, "The sound toggle is smaller than 44 px.");
+  await sound.click();
+  check(await sound.getAttribute("aria-pressed") === "true", "Mute state did not toggle.");
+
+  await page.locator('[data-control-id="GAME-ACTION:3.1.1:movement:drag-specimens"]').click();
+  check((await page.locator(".mrs-combo").innerText()).includes("0/7"), "A wrong action incorrectly advanced the game.");
+
+  const path = [
+    ["movement", "advance-time"],
+    ["respiration", "glucose-oxygen"],
+    ["sensitivity", "gentle-touch"],
+    ["growth", "divide-cells"],
+    ["reproduction", "pollen-stigma"],
+    ["excretion", "co2-lungs"],
+    ["nutrition", "light-water-co2"],
+  ];
+  for (const [station, action] of path) {
+    const control = page.locator(`[data-control-id="GAME-ACTION:3.1.1:${station}:${action}"]`);
+    await control.focus();
+    await page.keyboard.press("Enter");
+    check(await page.locator(`.mrs-model[data-model="${station}"]`).getAttribute("data-powered") === "true", `${station} did not show its powered visual state.`);
+    const next = page.locator(`[data-control-id="GAME-ACTION:3.1.1:${station}:advance"]`);
+    await next.focus();
+    await page.keyboard.press("Enter");
+  }
+  check(await page.getByRole("heading", { name: "MRS GREN fully powered!" }).isVisible(), "The complete keyboard path did not finish.");
+  check(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), "Game overflows at 320 px.");
+
+  const gameAxe = await new AxeBuilder({ page }).analyze();
+  check(!gameAxe.violations.some((item) => item.impact === "serious" || item.impact === "critical"), "Game has serious or critical accessibility violations.");
+  check(errors.length === 0, `Unexpected browser errors: ${errors.join(" | ")}`);
+  process.stdout.write(`Verified LifeLens GitHub Pages at ${targetUrl}\n`);
+} finally {
+  await browser.close();
+  if (preview) preview.kill("SIGTERM");
+}

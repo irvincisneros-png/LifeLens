@@ -6,13 +6,14 @@ import { AppShell } from "@/src/components/AppShell";
 import "./globals.css";
 import "./overhaul.css";
 import "./gameplay.css";
+import "./gameplay-shell.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const requestHeaders = await headers();
   const host = requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host") ?? "localhost:3000";
   const protocol = requestHeaders.get("x-forwarded-proto") ?? (host.startsWith("localhost") || host.startsWith("127.0.0.1") ? "http" : "https");
   const origin = new URL(`${protocol}://${host}`);
-  const description = "Play 18 short, visual Year 7 science mini-games for cells, classification, microscopy and Lake Illawarra habitats.";
+  const description = "Play MRS GREN: Signs of Life and explore the LifeLens roadmap of visual Year 7 science mini-games.";
 
   return {
     metadataBase: origin,
@@ -34,17 +35,17 @@ export async function generateMetadata(): Promise<Metadata> {
       type: "website",
       url: origin,
       siteName: "LifeLens",
-      title: "LifeLens · 18 outcome mini-games",
+      title: "LifeLens · Visual Year 7 science mini-games",
       description,
-      images: [{ url: new URL("/og.png", origin), width: 1672, height: 941, alt: "LifeLens outcome mini-games for cells, classification and habitats" }],
+      images: [{ url: new URL("/og-lifelens-mrs-gren.png", origin), width: 1672, height: 941, alt: "LifeLens MRS GREN: Signs of Life mini-game" }],
     },
     twitter: {
       card: "summary_large_image",
-      title: "LifeLens · 18 outcome mini-games",
+      title: "LifeLens · Visual Year 7 science mini-games",
       description,
-      images: [new URL("/og.png", origin)],
+      images: [new URL("/og-lifelens-mrs-gren.png", origin)],
     },
-    robots: { index: false, follow: false },
+    robots: { index: true, follow: true },
   };
 }
 

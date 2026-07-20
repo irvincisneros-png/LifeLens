@@ -43,6 +43,161 @@ export const LIFE_SIGNAL_CASES = LIFE_SIGNAL_CASE_IDS.map((id) => {
   return item;
 });
 
+/**
+ * Short, source-bounded controls for the visual 3.1.1 evidence chamber.
+ * They reveal claims already present in the reviewed living-evidence dataset;
+ * they do not manufacture observations or pretend to run a real laboratory
+ * test in the browser.
+ */
+export const LIFE_SIGNAL_VISUALS = {
+  "viable-dormant-seed": {
+    hook: "Quiet does not mean dead. Wake the evidence chamber without waiting for a sprout.",
+    requiredClaimIds: ["seed-cells", "seed-metabolism"],
+    controls: {
+      "seed-cells": { icon: "◎", label: "Reveal embryo", cue: "A multicellular plant embryo is present." },
+      "seed-metabolism": { icon: "◌", label: "Show oxygen record", cue: "Measured oxygen uptake supports low metabolic activity." },
+      "seed-reproduction": { icon: "↻", label: "Trace life cycle", cue: "The seed sits within a flowering plant life cycle." },
+    },
+  },
+  robot: {
+    hook: "It moves and responds. Make the chamber show what is driving it.",
+    requiredClaimIds: ["robot-control", "robot-cells"],
+    controls: {
+      "robot-control": { icon: "⌁", label: "Trace control circuit", cue: "Sensors, software and motors drive the response." },
+      "robot-motion": { icon: "⚙", label: "Power the motor", cue: "The machine moves along the test rail." },
+      "robot-cells": { icon: "⌕", label: "Scan for cells", cue: "No living cellular organisation is present." },
+    },
+  },
+  "verified-deceased-leaf": {
+    hook: "Colour is not enough. Reconstruct this leaf’s recorded history and cell condition.",
+    requiredClaimIds: ["leaf-provenance", "leaf-senescence", "leaf-membrane-damage"],
+    controls: {
+      "leaf-provenance": { icon: "↶", label: "Trace plant history", cue: "The specimen developed as a cellular plant organ." },
+      "leaf-senescence": { icon: "◔", label: "Show life-stage record", cue: "Documented senescence and development have ended." },
+      "leaf-membrane-damage": { icon: "▦", label: "Reveal membrane result", cue: "The validated record supports loss of membrane integrity." },
+      "leaf-appearance": { icon: "?", label: "Test appearance clue", cue: "Appearance alone stays unknown, not absent." },
+    },
+  },
+  virus: {
+    hook: "This case breaks the simple three-bay rule. Test the particle beside a host cell.",
+    requiredClaimIds: ["virus-acellular", "virus-host"],
+    controls: {
+      "virus-acellular": { icon: "◯", label: "Check cell boundary", cue: "The virus is acellular: it is not a cell." },
+      "virus-host": { icon: "⇥", label: "Dock with host model", cue: "Replication depends on host-cell machinery." },
+      "virus-metabolism": { icon: "?", label: "Check energy record", cue: "Independent cellular metabolism is not assigned here." },
+    },
+  },
+} as const satisfies Readonly<Record<
+  (typeof LIFE_SIGNAL_CASE_IDS)[number],
+  Readonly<{
+    hook: string;
+    requiredClaimIds: readonly string[];
+    controls: Readonly<Record<string, Readonly<{ icon: string; label: string; cue: string }>>>;
+  }>
+>>;
+
+export function lifeSignalEvidenceReady(
+  caseId: string,
+  scannedClaimIds: readonly string[],
+): boolean {
+  const visual = LIFE_SIGNAL_VISUALS[caseId as keyof typeof LIFE_SIGNAL_VISUALS];
+  return Boolean(visual && visual.requiredClaimIds.every((id) => scannedClaimIds.includes(id)));
+}
+
+/** Seven compact, bounded teaching models for the MRS GREN game. */
+export const MRS_GREN_STATIONS = [
+  {
+    id: "movement", letter: "M", name: "Movement", organism: "Sunflower + garden snail",
+    examples: ["Sunflower", "Garden snail"], instruction: "Run the living movement time-lapse.",
+    choices: [
+      { id: "advance-time", label: "Advance the observation timer" },
+      { id: "drag-specimens", label: "Drag both specimens" },
+      { id: "zoom-view", label: "Magnify the picture" },
+    ],
+    correctChoice: "advance-time",
+    success: "The snail moves by muscular waves; the sunflower changes orientation over time.",
+    wrong: "Moving the picture is not evidence that an organism moved. The M stays unpowered.",
+  },
+  {
+    id: "respiration", letter: "R", name: "Respiration", organism: "Germinating bean",
+    examples: ["Germinating bean", "Baker’s yeast"], instruction: "Release energy inside living cells.",
+    choices: [
+      { id: "glucose-oxygen", label: "Open both molecule gates" },
+      { id: "oxygen-only", label: "Open the blue gate only" },
+      { id: "inflate", label: "Simply inflate the seed" },
+    ],
+    correctChoice: "glucose-oxygen",
+    success: "Cellular respiration transfers energy from glucose for cell activity.",
+    wrong: "Respiration is a cellular energy-transfer process, not just breathing or swelling.",
+  },
+  {
+    id: "sensitivity", letter: "S", name: "Sensitivity", organism: "Mimosa + garden snail",
+    examples: ["Mimosa pudica", "Garden snail"], instruction: "Apply one gentle stimulus.",
+    choices: [
+      { id: "gentle-touch", label: "Tap the stimulus pad" },
+      { id: "rotate-picture", label: "Rotate the picture" },
+      { id: "attach-hinge", label: "Attach a hinge to the leaf" },
+    ],
+    correctChoice: "gentle-touch",
+    success: "Mimosa leaflets fold and the snail retracts its tentacles after touch.",
+    wrong: "That moves the model, not the organism’s own response to a stimulus.",
+  },
+  {
+    id: "growth", letter: "G", name: "Growth", organism: "Bean + fungal hyphae",
+    examples: ["Bean plant", "Bread mould hyphae"], instruction: "Advance suitable growing conditions.",
+    choices: [
+      { id: "divide-cells", label: "Advance water + time" },
+      { id: "stretch", label: "Pull both models longer" },
+      { id: "zoom", label: "Turn up the zoom" },
+    ],
+    correctChoice: "divide-cells",
+    success: "Cell division and enlargement extend the bean shoot and fungal hyphae.",
+    wrong: "Apparent size is not growth. Growth adds living material through cell activity.",
+  },
+  {
+    id: "reproduction", letter: "R", name: "Reproduction", organism: "Yeast + strawberry runner",
+    examples: ["Budding yeast", "Strawberry runner"], instruction: "Advance the life-cycle model.",
+    choices: [
+      { id: "pollen-stigma", label: "Advance one life-cycle step" },
+      { id: "pollen-petal", label: "Duplicate the screen" },
+      { id: "attach-seed", label: "Attach a ready-made offspring" },
+    ],
+    correctChoice: "pollen-stigma",
+    success: "A yeast bud forms and the strawberry runner produces a connected daughter plant.",
+    wrong: "Copying or attaching a model is not biological reproduction.",
+  },
+  {
+    id: "excretion", letter: "E", name: "Excretion", organism: "Kidneys + freshwater fish",
+    examples: ["Human", "Freshwater fish"], instruction: "Choose the waste-removal route.",
+    choices: [
+      { id: "co2-lungs", label: "Open route A: blood → kidneys" },
+      { id: "co2-stomach", label: "Open route B: blood → stomach" },
+      { id: "store-co2", label: "Close both routes and store urea" },
+    ],
+    correctChoice: "co2-lungs",
+    success: "Kidneys remove urea from blood into urine; the fish model shows nitrogenous waste leaving across gills.",
+    wrong: "That route does not remove urea from the blood. The E stays unpowered.",
+  },
+  {
+    id: "nutrition", letter: "N", name: "Nutrition", organism: "Plant + fungus + rabbit",
+    examples: ["Young banksia", "Bracket fungus", "Rabbit"], instruction: "Open the matched supply gates.",
+    choices: [
+      { id: "light-water-co2", label: "Open each organism’s matched gate" },
+      { id: "soil-food", label: "Send light to all three" },
+      { id: "oxygen-only", label: "Send soil directly into all three" },
+    ],
+    correctChoice: "light-water-co2",
+    success: "The plant makes food, the fungus absorbs dissolved nutrients, and the rabbit ingests food.",
+    wrong: "Living things obtain nutrition in different ways. One supply does not fit all three.",
+  },
+] as const;
+
+export type MrsGrenStationId = (typeof MRS_GREN_STATIONS)[number]["id"];
+
+export function mrsGrenChoiceIsCorrect(stationId: MrsGrenStationId, choiceId: string): boolean {
+  return MRS_GREN_STATIONS.find((station) => station.id === stationId)?.correctChoice === choiceId;
+}
+
 export function lifeSignalChoiceIsCorrect(
   caseId: string,
   choice: LifeClassification,
