@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
+  BIODIVERSITY_ARCHIVE_GROUPS,
+  BIODIVERSITY_ARCHIVE_SPECIMENS,
+  BIODIVERSITY_COMPARE_CHOICES,
+  biodiversityArchiveChoiceIsCorrect,
+  biodiversityCompareChoiceIsCorrect,
+  biodiversityHandoverIsClear,
   CURATOR_HANDOVER_OPTIONS,
   FEATURE_DETECTIVE_ROUNDS,
   HABITAT_GAME_ROUNDS,
@@ -59,6 +65,21 @@ describe("Living World outcome game logic", () => {
     }
     expect(curatorHandoverIsClear("shared-record")).toBe(true);
     expect(CURATOR_HANDOVER_OPTIONS.filter((choice) => curatorHandoverIsClear(choice.id))).toHaveLength(1);
+  });
+
+  it("builds the 3.1.2 visual archive from twelve specimens and one valid route per mission", () => {
+    expect(BIODIVERSITY_ARCHIVE_SPECIMENS).toHaveLength(12);
+    expect(BIODIVERSITY_ARCHIVE_GROUPS).toHaveLength(4);
+    expect(new Set(BIODIVERSITY_ARCHIVE_SPECIMENS.map((item) => item.atlasIndex)).size).toBe(12);
+    for (const group of BIODIVERSITY_ARCHIVE_GROUPS) {
+      expect(BIODIVERSITY_ARCHIVE_SPECIMENS.filter((item) => item.group === group.id)).toHaveLength(3);
+    }
+    for (const specimen of BIODIVERSITY_ARCHIVE_SPECIMENS) {
+      expect(biodiversityArchiveChoiceIsCorrect(specimen.id, specimen.group)).toBe(true);
+    }
+    expect(BIODIVERSITY_COMPARE_CHOICES.filter((choice) => biodiversityCompareChoiceIsCorrect(choice.id))).toHaveLength(1);
+    expect(biodiversityHandoverIsClear({ name: "shared-name", section: "animals", evidence: "recorded-features" })).toBe(true);
+    expect(biodiversityHandoverIsClear({ name: "nickname", section: "animals", evidence: "recorded-features" })).toBe(false);
   });
 
   it("builds the exact seven-rank order", () => {

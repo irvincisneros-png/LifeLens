@@ -39,8 +39,8 @@ try {
   await page.goto(targetUrl, { waitUntil: "networkidle" });
   check(await page.getByRole("heading", { level: 1, name: /pick today.s science outcome/i }).isVisible(), "Lobby heading is missing.");
   check(await page.locator(".game-launch-card").count() === 18, "The lobby must show all 18 public syllabus outcomes.");
-  check(await page.locator('.game-launch-card[data-tba="true"]').count() === 17, "Exactly 17 outcomes must be TBA.");
-  check(await page.locator(".game-launch-link").count() === 1, "Only 3.1.1 may be launchable.");
+  check(await page.locator('.game-launch-card[data-tba="true"]').count() === 16, "Exactly 16 outcomes must be TBA.");
+  check(await page.locator(".game-launch-link").count() === 2, "Only 3.1.1 and 3.1.2 may be launchable.");
   check(await page.getByRole("heading", { level: 2, name: "Classification" }).isVisible(), "Classification group is missing.");
   check(await page.getByRole("heading", { level: 2, name: "Cells" }).isVisible(), "Cells group is missing.");
   check(await page.getByRole("heading", { level: 2, name: "In Context" }).isVisible(), "In Context group is missing.");
@@ -55,7 +55,9 @@ try {
   const gameUrl = new URL("play/3-1-1/", targetUrl).toString();
   await page.goto(gameUrl, { waitUntil: "networkidle" });
   check(await page.getByRole("heading", { level: 1, name: "MRS GREN: Signs of Life" }).isVisible(), "3.1.1 heading is missing.");
-  check((await page.locator(".mrs-atlas-panel").evaluate((element) => getComputedStyle(element).backgroundImage)).includes("mrs-gren-atlas.png"), "The detailed MRS GREN atlas is not loaded.");
+  check((await page.locator(".mrs-atlas-panel").evaluate((element) => getComputedStyle(element).backgroundImage)).includes("/LifeLens/images/mrs-gren-atlas.png"), "The detailed MRS GREN atlas is not loaded from the Pages release path.");
+  const mrsAtlasResponse = await context.request.get(new URL("images/mrs-gren-atlas.png", targetUrl).toString());
+  check(mrsAtlasResponse.ok() && Number(mrsAtlasResponse.headers()["content-length"] ?? 0) > 1_000_000, "The MRS GREN atlas asset is missing or incomplete.");
   const sound = page.locator('[data-control-id="GAME-AUDIO:3.1.1"]');
   check(await sound.getAttribute("aria-pressed") === "false", "Sound must start on.");
   check((await sound.boundingBox())?.height >= 44, "The sound toggle is smaller than 44 px.");
@@ -88,6 +90,49 @@ try {
 
   const gameAxe = await new AxeBuilder({ page }).analyze();
   check(!gameAxe.violations.some((item) => item.impact === "serious" || item.impact === "critical"), "Game has serious or critical accessibility violations.");
+
+  await page.evaluate(() => localStorage.removeItem("lifelens.game-audio-muted"));
+  const classificationUrl = new URL("play/3-1-2/", targetUrl).toString();
+  await page.goto(classificationUrl, { waitUntil: "networkidle" });
+  check(await page.getByRole("heading", { level: 1, name: "Curator Chaos: Biodiversity Rescue" }).isVisible(), "3.1.2 heading is missing.");
+  check(await page.locator(".archive-specimen-grid button").count() === 12, "3.1.2 must begin with twelve visual specimens.");
+  check((await page.locator(".archive-portrait").first().evaluate((element) => getComputedStyle(element).backgroundImage)).includes("/LifeLens/images/classification-atlas-v1.png"), "The detailed classification atlas is not loaded from the Pages release path.");
+  const classificationAtlasResponse = await context.request.get(new URL("images/classification-atlas-v1.png", targetUrl).toString());
+  check(classificationAtlasResponse.ok() && Number(classificationAtlasResponse.headers()["content-length"] ?? 0) > 1_000_000, "The classification atlas asset is missing or incomplete.");
+  const classificationSound = page.locator('[data-control-id="GAME-AUDIO:3.1.2"]');
+  check(await classificationSound.getAttribute("aria-pressed") === "false", "3.1.2 sound must start on.");
+
+  const archiveGroups = {
+    animal: ["kookaburra", "wombat", "blue-tongue"],
+    plant: ["sunflower", "birds-nest-fern", "sphagnum"],
+    fungus: ["oyster-mushroom", "bracket-fungus", "bread-mould"],
+    protist: ["paramecium", "euglena", "diatoms"],
+  };
+  await page.locator('[data-control-id="GAME-ACTION:3.1.2:select-kookaburra"]').click();
+  await page.locator('[data-control-id="GAME-ACTION:3.1.2:place-fungus"]').click();
+  check((await page.locator(".archive-system-meter").innerText()).includes("0/12"), "A wrong archive placement advanced progress.");
+  for (const [group, specimens] of Object.entries(archiveGroups)) {
+    for (const specimen of specimens) {
+      const select = page.locator(`[data-control-id="GAME-ACTION:3.1.2:select-${specimen}"]`);
+      await select.focus();
+      await page.keyboard.press("Enter");
+      const place = page.locator(`[data-control-id="GAME-ACTION:3.1.2:place-${group}"]`);
+      await place.focus();
+      await page.keyboard.press("Enter");
+    }
+  }
+  await page.locator('[data-control-id="GAME-ACTION:3.1.2:start-identify"]').click();
+  await page.locator('[data-control-id="GAME-ACTION:3.1.2:identify-paramecium"]').click();
+  await page.locator('[data-control-id="GAME-ACTION:3.1.2:compare-nutrition-route"]').click();
+  await page.locator('[data-control-id="GAME-ACTION:3.1.2:handover-name-shared-name"]').click();
+  await page.locator('[data-control-id="GAME-ACTION:3.1.2:handover-section-animals"]').click();
+  await page.locator('[data-control-id="GAME-ACTION:3.1.2:handover-evidence-recorded-features"]').click();
+  await page.locator('[data-control-id="GAME-ACTION:3.1.2:transmit"]').click();
+  check(await page.getByRole("heading", { name: "Chaos became a shared system." }).isVisible(), "The complete 3.1.2 path did not finish.");
+  check(await page.locator(".archive-completion-wall .archive-portrait").count() === 12, "The completed archive does not show all twelve specimens.");
+  check(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), "3.1.2 overflows at 320 px.");
+  const classificationAxe = await new AxeBuilder({ page }).analyze();
+  check(!classificationAxe.violations.some((item) => item.impact === "serious" || item.impact === "critical"), "3.1.2 has serious or critical accessibility violations.");
   check(errors.length === 0, `Unexpected browser errors: ${errors.join(" | ")}`);
   process.stdout.write(`Verified LifeLens GitHub Pages at ${targetUrl}\n`);
 } finally {

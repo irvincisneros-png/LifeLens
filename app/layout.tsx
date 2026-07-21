@@ -13,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const host = requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host") ?? "localhost:3000";
   const protocol = requestHeaders.get("x-forwarded-proto") ?? (host.startsWith("localhost") || host.startsWith("127.0.0.1") ? "http" : "https");
   const origin = new URL(`${protocol}://${host}`);
-  const description = "Play MRS GREN: Signs of Life and explore the LifeLens roadmap of visual Year 7 science mini-games.";
+  const description = "Play detailed visual mini-games for MRS GREN and the importance of classification, then explore the LifeLens Year 7 science roadmap.";
 
   return {
     metadataBase: origin,

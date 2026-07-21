@@ -3,6 +3,7 @@ import { LivingWorldGame } from "@/src/components/games/living/LivingWorldGame";
 import { releasedOutcomeCatalogue } from "@/src/outcomes/catalogue";
 
 const baseUrl = import.meta.env.BASE_URL;
+const readyOutcomes = new Set(["3.1.1", "3.1.2"]);
 
 const groups = [
   { label: "Classification", prefix: "3.1." },
@@ -42,9 +43,9 @@ function Lobby() {
       <div className="page-shell game-lobby pages-lobby">
         <header className="game-lobby-intro">
           <div>
-            <p className="eyebrow">One game ready · more in development</p>
+            <p className="eyebrow">Two games ready · more in development</p>
             <h1>Pick today&apos;s science outcome.</h1>
-            <p>Start with MRS GREN. Every other syllabus dot point is listed below and will unlock as its visual mini-game is completed.</p>
+            <p>Start with MRS GREN or restore the Biodiversity Archive. Every other syllabus dot point will unlock as its visual mini-game is completed.</p>
           </div>
           <div className="game-lobby-orbit" aria-hidden="true"><span /><span /><span /></div>
         </header>
@@ -58,7 +59,7 @@ function Lobby() {
               </div>
               <div className="game-lobby-grid">
                 {outcomes.map((outcome) => {
-                  const ready = outcome.code === "3.1.1";
+                  const ready = readyOutcomes.has(outcome.code);
                   return (
                     <article className="game-launch-card" data-ready={ready || undefined} data-tba={!ready || undefined} key={outcome.code}>
                       <div className="game-launch-number" aria-hidden="true">{outcome.code}</div>
@@ -66,7 +67,7 @@ function Lobby() {
                       <h3>{ready ? outcome.gameTitle : outcome.title}</h3>
                       <p>{ready ? outcome.gameSummary : "Visual mini-game in development."}</p>
                       {ready ? (
-                        <a className="game-launch-link" href={`${baseUrl}play/3-1-1/`}>Play {outcome.gameTitle}<span aria-hidden="true">→</span></a>
+                        <a className="game-launch-link" href={`${baseUrl}play/${outcome.slug}/`}>Play {outcome.gameTitle}<span aria-hidden="true">→</span></a>
                       ) : (
                         <span className="game-tba-status" role="status" aria-label={`${outcome.code} is to be announced`}>TBA</span>
                       )}
@@ -102,7 +103,29 @@ function MrsGrenGame() {
   );
 }
 
+function ClassificationGame() {
+  useEffect(() => { document.title = "Curator Chaos: Biodiversity Rescue · LifeLens"; }, []);
+  return (
+    <Shell game>
+      <div className="page-shell mini-game-page" data-game-first="true">
+        <header className="mini-game-intro mini-game-intro-first">
+          <div>
+            <p className="eyebrow">Outcome 3.1.2 · 4–5 min</p>
+            <h1 tabIndex={-1}>Curator Chaos: Biodiversity Rescue</h1>
+          </div>
+          <p className="mini-game-hook">Twelve specimens. Four archive systems. Turn biodiversity chaos into a shared classification.</p>
+        </header>
+        <section className="mini-game-stage" aria-label="Curator Chaos: Biodiversity Rescue play area">
+          <LivingWorldGame code="3.1.2" />
+        </section>
+      </div>
+    </Shell>
+  );
+}
+
 export function GitHubPagesApp() {
-  const isGame = window.location.pathname.replace(/\/+$/, "").endsWith("/play/3-1-1");
-  return isGame ? <MrsGrenGame /> : <Lobby />;
+  const path = window.location.pathname.replace(/\/+$/, "");
+  if (path.endsWith("/play/3-1-1")) return <MrsGrenGame />;
+  if (path.endsWith("/play/3-1-2")) return <ClassificationGame />;
+  return <Lobby />;
 }

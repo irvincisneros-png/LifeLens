@@ -46,6 +46,7 @@ The following are original React, HTML and CSS presentation models or semantic d
 | `public/icon-maskable-512.png` | Maskable PWA icon | `3cae4440ede3ecb89259ab85b49945f09657f8087786d583e3d21391bda4a648` | Original LifeLens product icon bundled with the source. |
 | `public/manifest.webmanifest` | PWA manifest | `0916692b6971e154175f857f4c41260237a9df910260cce06170394d31db3dd6` | Project configuration, not a scientific source. |
 | `public/sw.js` | Service worker | `867a6b6a81566e7fd22c7016ec91bc3dce3c1efb0a204be22959db12585b0bd1` | Project code, not a scientific source. |
+| `public/images/classification-atlas-v1.png` | Twelve-panel visual specimen atlas for the 3.1.2 mini-game | `500210b687b611419afd5c0ba9d3ca4e726e45ed1132ae173b99a711b20d9e0e` | Original project illustration generated with the built-in OpenAI image tool. It is a teaching visual, not a photograph, observation record or identification authority; human science review remains pending. |
 
 ## Exclusions and release controls
 

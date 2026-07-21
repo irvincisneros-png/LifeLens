@@ -3,18 +3,18 @@ import Link from "next/link";
 import type { ReleasedOutcome } from "@/src/outcomes/catalogue";
 
 export function MiniGameShell({ outcome, children }: Readonly<{ outcome: ReleasedOutcome; children: ReactNode }>) {
-  const gameFirstPreview = outcome.code === "3.1.1";
+  const miniGameOnly = outcome.code === "3.1.1" || outcome.code === "3.1.2";
 
   return (
-    <div className="page-shell mini-game-page" data-game-first={gameFirstPreview || undefined}>
-      <header className={gameFirstPreview ? "mini-game-intro mini-game-intro-first" : "mini-game-intro"}>
+    <div className="page-shell mini-game-page" data-game-first={miniGameOnly || undefined}>
+      <header className={miniGameOnly ? "mini-game-intro mini-game-intro-first" : "mini-game-intro"}>
         <div>
           <p className="eyebrow">Outcome {outcome.code} · {outcome.duration}</p>
           <h1 tabIndex={-1} data-route-heading>{outcome.gameTitle}</h1>
-          {!gameFirstPreview && <p className="mini-game-lede">{outcome.gameSummary}</p>}
+          {!miniGameOnly && <p className="mini-game-lede">{outcome.gameSummary}</p>}
         </div>
-        {gameFirstPreview ? (
-          <p className="mini-game-hook">Seven life processes. Fifteen organism examples. Power the full MRS GREN chain.</p>
+        {miniGameOnly ? (
+          <p className="mini-game-hook">{outcome.code === "3.1.1" ? "Seven life processes. Fifteen organism examples. Power the full MRS GREN chain." : "Twelve specimens. Four archive systems. Turn biodiversity chaos into a shared classification."}</p>
         ) : (
           <aside className="mini-game-mission" aria-label="Mission focus">
             <span>Mission</span>
@@ -27,7 +27,7 @@ export function MiniGameShell({ outcome, children }: Readonly<{ outcome: Release
         {children}
       </section>
 
-      {!gameFirstPreview && (
+      {!miniGameOnly && (
         <>
           <section className="mini-game-after" aria-labelledby="mini-game-after-title">
             <div>

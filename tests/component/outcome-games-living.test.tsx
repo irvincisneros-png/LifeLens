@@ -62,22 +62,37 @@ describe("LivingWorldGame keyboard play paths", () => {
     window.localStorage.clear();
   });
 
-  it("sorts, identifies and communicates a collection record", async () => {
+  it("orders twelve visual specimens, identifies, compares and communicates a shared record", async () => {
     const user = userEvent.setup();
     render(<LivingWorldGame code="3.1.2" />);
 
     await press(user, /Laughing kookaburra/);
-    await press(user, "Card records wings");
-    await press(user, /Eastern brown snake/);
-    await press(user, "Card does not record wings");
-    await press(user, /Eastern blue-tongue lizard/);
-    await press(user, "Card does not record wings");
-    await press(user, /Common wombat/);
-    await press(user, "Card does not record wings");
-    await press(user, /Laughing kookaburra/);
-    await press(user, /Eastern blue-tongue lizard — shared collection card/);
+    await press(user, "Place selected specimen in Fungi");
+    expect(screen.getByText(/conflicts with the record/i)).toBeInTheDocument();
 
-    expect(screen.getByRole("heading", { name: /sorted, identified and communicated/i })).toBeInTheDocument();
+    const groups = [
+      ["Animals", [/Laughing kookaburra/, /Common wombat/, /Eastern blue-tongue lizard/]],
+      ["Plants", [/Sunflower/, /Bird’s-nest fern/, /Sphagnum moss/]],
+      ["Fungi", [/Oyster mushroom/, /Bracket fungus/, /Bread mould/]],
+      ["Protists", [/Paramecium/, /Euglena/, /Freshwater diatoms/]],
+    ] as const;
+    for (const [group, specimens] of groups) {
+      for (const specimen of specimens) {
+        await press(user, specimen);
+        await press(user, `Place selected specimen in ${group}`);
+      }
+    }
+
+    await press(user, "Open identification scanner");
+    await press(user, /Paramecium/);
+    await press(user, /Sunflower makes sugars using light/);
+    await press(user, "Eastern blue-tongue lizard");
+    await press(user, "Animals section");
+    await press(user, /scales · four limbs · ingests food/);
+    await press(user, "Transmit shared record");
+
+    expect(screen.getByRole("heading", { name: /Chaos became a shared system/i })).toBeInTheDocument();
+    expect(document.querySelectorAll(".archive-completion-wall .archive-portrait")).toHaveLength(12);
   });
 
   it("keeps Living World progress in place after an unsupported action", async () => {

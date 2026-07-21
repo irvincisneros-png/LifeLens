@@ -254,6 +254,100 @@ export function curatorHandoverIsClear(choice: CuratorHandoverId): boolean {
   return choice === "shared-record";
 }
 
+/**
+ * Visual teaching collection for outcome 3.1.2. These are deliberately
+ * labelled archive sections rather than formal taxonomic ranks: the game is
+ * about the value of a shared organising system, while 3.1.3 introduces the
+ * formal hierarchy and binomial conventions.
+ */
+export const BIODIVERSITY_ARCHIVE_GROUPS = [
+  { id: "animal", label: "Animals", icon: "paw", cue: "Multicellular consumers" },
+  { id: "plant", label: "Plants", icon: "leaf", cue: "Photosynthetic organisms" },
+  { id: "fungus", label: "Fungi", icon: "hypha", cue: "Absorptive feeders" },
+  { id: "protist", label: "Protists", icon: "cell", cue: "Mostly microscopic eukaryotes" },
+] as const;
+
+export type BiodiversityArchiveGroupId = (typeof BIODIVERSITY_ARCHIVE_GROUPS)[number]["id"];
+
+export const BIODIVERSITY_ARCHIVE_SPECIMENS = [
+  { id: "kookaburra", name: "Laughing kookaburra", group: "animal", atlasIndex: 0, evidence: "feathers · beak · ingests food" },
+  { id: "wombat", name: "Common wombat", group: "animal", atlasIndex: 1, evidence: "fur · four limbs · ingests food" },
+  { id: "blue-tongue", name: "Eastern blue-tongue lizard", group: "animal", atlasIndex: 2, evidence: "scales · four limbs · ingests food" },
+  { id: "sunflower", name: "Sunflower", group: "plant", atlasIndex: 3, evidence: "leaves · chlorophyll · makes sugars using light" },
+  { id: "birds-nest-fern", name: "Bird’s-nest fern", group: "plant", atlasIndex: 4, evidence: "fronds · chlorophyll · spores" },
+  { id: "sphagnum", name: "Sphagnum moss", group: "plant", atlasIndex: 5, evidence: "leaf-like structures · chlorophyll · spores" },
+  { id: "oyster-mushroom", name: "Oyster mushroom", group: "fungus", atlasIndex: 6, evidence: "gills · hyphae · absorbs nutrients" },
+  { id: "bracket-fungus", name: "Bracket fungus", group: "fungus", atlasIndex: 7, evidence: "pores · hyphae · absorbs nutrients" },
+  { id: "bread-mould", name: "Bread mould", group: "fungus", atlasIndex: 8, evidence: "hyphae · sporangia · absorbs nutrients" },
+  { id: "paramecium", name: "Paramecium", group: "protist", atlasIndex: 9, evidence: "one cell · cilia · microscopic" },
+  { id: "euglena", name: "Euglena", group: "protist", atlasIndex: 10, evidence: "one cell · flagellum · microscopic" },
+  { id: "diatoms", name: "Freshwater diatoms", group: "protist", atlasIndex: 11, evidence: "single cells · silica walls · microscopic" },
+] as const satisfies readonly Readonly<{
+  id: string;
+  name: string;
+  group: BiodiversityArchiveGroupId;
+  atlasIndex: number;
+  evidence: string;
+}>[];
+
+export type BiodiversityArchiveSpecimen = (typeof BIODIVERSITY_ARCHIVE_SPECIMENS)[number];
+export type BiodiversityArchiveSpecimenId = BiodiversityArchiveSpecimen["id"];
+
+export function biodiversityArchiveChoiceIsCorrect(
+  specimenId: BiodiversityArchiveSpecimenId,
+  groupId: BiodiversityArchiveGroupId,
+): boolean {
+  return BIODIVERSITY_ARCHIVE_SPECIMENS.find((specimen) => specimen.id === specimenId)?.group === groupId;
+}
+
+export const BIODIVERSITY_IDENTIFICATION_MISSION = {
+  targetId: "paramecium" as const satisfies BiodiversityArchiveSpecimenId,
+  title: "Find the one-celled swimmer",
+  clue: "one cell · covered in cilia · microscopic",
+};
+
+export const BIODIVERSITY_COMPARE_CHOICES = [
+  { id: "nutrition-route", label: "Sunflower makes sugars using light; bracket fungus absorbs nutrients.", icon: "light-vs-absorb" },
+  { id: "both-stationary", label: "Both usually stay fixed in one place.", icon: "anchor" },
+  { id: "same-colour", label: "Both can look brown in a photograph.", icon: "colour" },
+] as const;
+
+export type BiodiversityCompareChoiceId = (typeof BIODIVERSITY_COMPARE_CHOICES)[number]["id"];
+
+export function biodiversityCompareChoiceIsCorrect(choiceId: BiodiversityCompareChoiceId): boolean {
+  return choiceId === "nutrition-route";
+}
+
+export const BIODIVERSITY_HANDOVER_CHOICES = {
+  name: [
+    { id: "shared-name", label: "Eastern blue-tongue lizard" },
+    { id: "nickname", label: "Bluey" },
+    { id: "vague-name", label: "The scaly one" },
+  ],
+  section: [
+    { id: "animals", label: "Animals section" },
+    { id: "plants", label: "Plants section" },
+    { id: "fungi", label: "Fungi section" },
+  ],
+  evidence: [
+    { id: "recorded-features", label: "scales · four limbs · ingests food" },
+    { id: "outside", label: "found outside" },
+    { id: "looks-old", label: "looks old" },
+  ],
+} as const;
+
+export type BiodiversityHandoverSelection = Readonly<{
+  name?: (typeof BIODIVERSITY_HANDOVER_CHOICES.name)[number]["id"];
+  section?: (typeof BIODIVERSITY_HANDOVER_CHOICES.section)[number]["id"];
+  evidence?: (typeof BIODIVERSITY_HANDOVER_CHOICES.evidence)[number]["id"];
+}>;
+
+export function biodiversityHandoverIsClear(selection: BiodiversityHandoverSelection): boolean {
+  return selection.name === "shared-name"
+    && selection.section === "animals"
+    && selection.evidence === "recorded-features";
+}
+
 export const TAXONOMY_TARGET = TAXA[0]!;
 export const TAXONOMY_RANKS = TAXONOMIC_RANKS;
 

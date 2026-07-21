@@ -2,11 +2,14 @@
 
 import { useMemo, useState, type CSSProperties } from "react";
 import "../../../../app/gameplay-311.css";
+import "../../../../app/gameplay-312.css";
 import { useGameAudio } from "@/src/audio/useGameAudio";
 import {
-  CURATOR_HANDOVER_OPTIONS,
-  CURATOR_IDENTIFICATION_TARGET,
-  CURATOR_SORT_CRITERION,
+  BIODIVERSITY_ARCHIVE_GROUPS,
+  BIODIVERSITY_ARCHIVE_SPECIMENS,
+  BIODIVERSITY_COMPARE_CHOICES,
+  BIODIVERSITY_HANDOVER_CHOICES,
+  BIODIVERSITY_IDENTIFICATION_MISSION,
   HABITAT_ROUTE_MISSIONS,
   LIFE_SIGNAL_CASES,
   LIFE_SIGNAL_VISUALS,
@@ -14,25 +17,26 @@ import {
   STRUCTURAL_COMPARISON_MISSIONS,
   TAXONOMY_RANKS,
   TAXONOMY_TARGET,
-  curatorHandoverIsClear,
-  curatorChoiceIsCorrect,
+  biodiversityArchiveChoiceIsCorrect,
+  biodiversityCompareChoiceIsCorrect,
+  biodiversityHandoverIsClear,
   habitatRouteChoiceIsCorrect,
   lifeSignalChoiceIsCorrect,
   lifeSignalEvidenceReady,
   mrsGrenChoiceIsCorrect,
   nextTaxonomyRank,
   structuralComparisonChoiceIsCorrect,
-  type CuratorHandoverId,
+  type BiodiversityArchiveGroupId,
+  type BiodiversityArchiveSpecimen,
+  type BiodiversityArchiveSpecimenId,
+  type BiodiversityCompareChoiceId,
+  type BiodiversityHandoverSelection,
   type HabitatRouteMission,
   type LivingGameCode,
   type MrsGrenStationId,
   type StructuralComparisonChoice,
 } from "@/src/games/living/outcome-games-living";
 import { COMPARE_GROUPS, COMPARE_SPECIMENS } from "@/src/science/classification/compare-engine";
-import {
-  PURPOSE_CRITERIA,
-  PURPOSE_SPECIMENS,
-} from "@/src/science/classification/purpose-engine";
 import {
   INTERPRETER_KEY,
   KEY_FEATURES,
@@ -196,8 +200,8 @@ function LifeSignalsLab() {
   );
 }
 
-function GameSoundToggle({ muted, onToggle }: Readonly<{ muted: boolean; onToggle: () => void }>) {
-  return <button className="mrs-sound-toggle" type="button" aria-label={muted ? "Turn game sound on" : "Mute game sound"} aria-pressed={muted} onClick={onToggle} data-control-id="GAME-AUDIO:3.1.1"><span aria-hidden="true">{muted ? "×" : "♪"}</span><strong>{muted ? "Sound off" : "Sound on"}</strong></button>;
+function GameSoundToggle({ code = "3.1.1", muted, onToggle }: Readonly<{ code?: "3.1.1" | "3.1.2"; muted: boolean; onToggle: () => void }>) {
+  return <button className="mrs-sound-toggle" type="button" aria-label={muted ? "Turn game sound on" : "Mute game sound"} aria-pressed={muted} onClick={onToggle} data-control-id={`GAME-AUDIO:${code}`}><span aria-hidden="true">{muted ? "×" : "♪"}</span><strong>{muted ? "Sound off" : "Sound on"}</strong></button>;
 }
 
 function MrsGrenModel({ stationId, powered, pulse }: Readonly<{ stationId: MrsGrenStationId; powered: boolean; pulse: number }>) {
@@ -351,117 +355,183 @@ function SpecimenModel({ caseId, activeSignals }: Readonly<{ caseId: string; act
   );
 }
 
+const archivePhases = ["sort", "identify", "compare", "communicate"] as const;
+type ArchivePhase = (typeof archivePhases)[number] | "complete";
+
+function archivePortraitStyle(atlasIndex: number): CSSProperties {
+  const column = atlasIndex % 4;
+  const row = Math.floor(atlasIndex / 4);
+  return { backgroundPosition: `${(column / 3) * 100}% ${(row / 2) * 100}%` };
+}
+
+function ArchivePortrait({ specimen, compact = false }: Readonly<{ specimen: BiodiversityArchiveSpecimen; compact?: boolean }>) {
+  return <span className="archive-portrait" data-compact={compact || undefined} style={archivePortraitStyle(specimen.atlasIndex)} aria-hidden="true"><i /></span>;
+}
+
+function ArchiveBenefitRail({ phase }: Readonly<{ phase: ArchivePhase }>) {
+  const phaseIndex = phase === "complete" ? archivePhases.length : archivePhases.indexOf(phase);
+  const benefits = [
+    { label: "Order", symbol: "grid" },
+    { label: "Identify", symbol: "scan" },
+    { label: "Compare", symbol: "split" },
+    { label: "Communicate", symbol: "signal" },
+  ] as const;
+  return <ol className="archive-benefit-rail" aria-label="Why classification matters">
+    {benefits.map((benefit, index) => <li key={benefit.label} data-current={index === phaseIndex} data-complete={index < phaseIndex}><span data-symbol={benefit.symbol} aria-hidden="true"><i /></span><strong>{benefit.label}</strong><small>{index < phaseIndex ? "online" : index === phaseIndex ? "active" : "locked"}</small></li>)}
+  </ol>;
+}
+
 function CuratorChaos() {
-  type Phase = "sort" | "identify" | "handover";
-  type Assignment = "matches" | "does-not-match";
-  const [phase, setPhase] = useState<Phase>("sort");
-  const [selectedId, setSelectedId] = useState<typeof PURPOSE_SPECIMENS[number]["id"] | null>(null);
-  const [assignments, setAssignments] = useState<Partial<Record<typeof PURPOSE_SPECIMENS[number]["id"], Assignment>>>({});
-  const [feedback, setFeedback] = useState("Pick a collection card, then place it using the declared evidence rule.");
-  const criterion = CURATOR_SORT_CRITERION;
+  const [phase, setPhase] = useState<ArchivePhase>("sort");
+  const [selectedId, setSelectedId] = useState<BiodiversityArchiveSpecimenId | null>(null);
+  const [assignments, setAssignments] = useState<Partial<Record<BiodiversityArchiveSpecimenId, BiodiversityArchiveGroupId>>>({});
+  const [wrongGroup, setWrongGroup] = useState<BiodiversityArchiveGroupId | null>(null);
+  const [wrongSpecimen, setWrongSpecimen] = useState<BiodiversityArchiveSpecimenId | null>(null);
+  const [wrongCompare, setWrongCompare] = useState<BiodiversityCompareChoiceId | null>(null);
+  const [handover, setHandover] = useState<BiodiversityHandoverSelection>({});
+  const [handoverChecked, setHandoverChecked] = useState(false);
+  const [feedback, setFeedback] = useState("Select a specimen, then file it in one shared archive section.");
+  const audio = useGameAudio();
   const placedCount = Object.keys(assignments).length;
+  const selected = BIODIVERSITY_ARCHIVE_SPECIMENS.find((item) => item.id === selectedId);
+  const allSorted = placedCount === BIODIVERSITY_ARCHIVE_SPECIMENS.length;
 
   const replay = () => {
-    setPhase("sort");
-    setSelectedId(null);
-    setAssignments({});
-    setFeedback("Pick a collection card, then place it using the declared evidence rule.");
+    audio.play("reset");
+    setPhase("sort"); setSelectedId(null); setAssignments({}); setWrongGroup(null);
+    setWrongSpecimen(null); setWrongCompare(null); setHandover({}); setHandoverChecked(false);
+    setFeedback("Select a specimen, then file it in one shared archive section.");
   };
-  if (phase === "handover" && feedback.startsWith("Shared record sent")) {
-    return <Completion code="3.1.2" message="You sorted, identified and communicated one collection record clearly." onReplay={replay} />;
+
+  const select = (id: BiodiversityArchiveSpecimenId) => {
+    const specimen = BIODIVERSITY_ARCHIVE_SPECIMENS.find((item) => item.id === id)!;
+    setSelectedId(id); setWrongGroup(null);
+    setFeedback(`${specimen.name} selected. Use the verified feature strip to choose its archive section.`);
+  };
+
+  const place = (groupId: BiodiversityArchiveGroupId) => {
+    if (!selectedId || !selected) return;
+    if (!biodiversityArchiveChoiceIsCorrect(selectedId, groupId)) {
+      audio.play("wrong"); setWrongGroup(groupId);
+      setFeedback(`That section conflicts with the record: ${selected.evidence}. Try another section.`);
+      return;
+    }
+    const next = { ...assignments, [selectedId]: groupId };
+    setAssignments(next); setSelectedId(null); setWrongGroup(null); audio.play("success");
+    if (Object.keys(next).length === BIODIVERSITY_ARCHIVE_SPECIMENS.length) {
+      audio.play("unlock");
+      setFeedback("Order restored. Twelve records can now be searched as one shared system.");
+    } else {
+      setFeedback(`${selected.name} filed. ${BIODIVERSITY_ARCHIVE_SPECIMENS.length - Object.keys(next).length} records remain in the intake tray.`);
+    }
+  };
+
+  const startIdentify = () => {
+    audio.play("unlock"); setPhase("identify"); setWrongSpecimen(null);
+    setFeedback("The ordered archive narrows the search. Match every clue to one record.");
+  };
+
+  const identify = (id: BiodiversityArchiveSpecimenId) => {
+    if (id !== BIODIVERSITY_IDENTIFICATION_MISSION.targetId) {
+      audio.play("wrong"); setWrongSpecimen(id);
+      setFeedback("That record misses at least one scanner clue. Check cell number, cilia and scale.");
+      return;
+    }
+    audio.play("unlock"); setWrongSpecimen(null); setPhase("compare");
+    setFeedback("Identification online: shared sections and feature records turned twelve possibilities into one.");
+  };
+
+  const compare = (choiceId: BiodiversityCompareChoiceId) => {
+    if (!biodiversityCompareChoiceIsCorrect(choiceId)) {
+      audio.play("wrong"); setWrongCompare(choiceId);
+      setFeedback("That similarity is superficial. Compare a biological process recorded for both specimens.");
+      return;
+    }
+    audio.play("unlock"); setWrongCompare(null); setPhase("communicate");
+    setFeedback("Comparison online: the shared records expose a meaningful difference in nutrition.");
+  };
+
+  const chooseHandover = (field: keyof BiodiversityHandoverSelection, id: string) => {
+    setHandover((current) => ({ ...current, [field]: id }) as BiodiversityHandoverSelection);
+    setHandoverChecked(false);
+  };
+
+  const transmit = () => {
+    setHandoverChecked(true);
+    if (!biodiversityHandoverIsClear(handover)) {
+      audio.play("wrong");
+      setFeedback("The receiving museum needs a shared name, the correct archive section and recorded biological features.");
+      return;
+    }
+    audio.play("completion"); setPhase("complete");
+    setFeedback("Shared record received. Another curator can find the same organism without guessing.");
+  };
+
+  if (phase === "complete") {
+    return <section className="archive-completion" role="status">
+      <GameSoundToggle code="3.1.2" muted={audio.muted} onToggle={audio.toggleMuted} />
+      <div className="archive-completion-copy"><p className="eyebrow">Archive restored</p><h2>Chaos became a shared system.</h2><p>Classification helps people order diversity, identify organisms, compare evidence and communicate precisely.</p></div>
+      <div className="archive-completion-wall" aria-label="Twelve organised biodiversity records">
+        {BIODIVERSITY_ARCHIVE_GROUPS.map((group) => <section key={group.id}><strong>{group.label}</strong><div>{BIODIVERSITY_ARCHIVE_SPECIMENS.filter((item) => item.group === group.id).map((item) => <ArchivePortrait key={item.id} specimen={item} compact />)}</div></section>)}
+      </div>
+      <ArchiveBenefitRail phase="complete" />
+      <button className="button button-primary" type="button" onClick={replay} data-control-id="GAME-REPLAY:3.1.2">Rebuild the archive</button>
+    </section>;
   }
 
-  const select = (id: typeof PURPOSE_SPECIMENS[number]["id"]) => {
-    if (assignments[id]) return;
-    setSelectedId(id);
-    const specimen = PURPOSE_SPECIMENS.find((item) => item.id === id)!;
-    setFeedback(`${specimen.name} selected. Read the recorded observation before choosing a zone.`);
-  };
-
-  const place = (assignment: Assignment) => {
-    if (!selectedId) { setFeedback("Choose an unplaced collection card before choosing a zone."); return; }
-    const specimen = PURPOSE_SPECIMENS.find((item) => item.id === selectedId)!;
-    const matches = assignment === "matches";
-    if (!curatorChoiceIsCorrect(selectedId, criterion, matches)) {
-      setFeedback(`That zone does not match this card. ${specimen.observation}`);
-      return;
-    }
-    const next = { ...assignments, [selectedId]: assignment };
-    setAssignments(next);
-    setSelectedId(null);
-    if (Object.keys(next).length === PURPOSE_SPECIMENS.length) {
-      setPhase("identify");
-      setFeedback("Collection sorted. Now use the recorded features to identify the mystery card.");
-    } else setFeedback(`${specimen.name} placed using the declared rule. Choose another card.`);
-  };
-
-  const identify = (id: typeof PURPOSE_SPECIMENS[number]["id"]) => {
-    if (id !== CURATOR_IDENTIFICATION_TARGET.specimenId) {
-      setFeedback("Not that record. Use both parts of the mystery clue, not a broad animal group.");
-      return;
-    }
-    setPhase("handover");
-    setFeedback("Correct: the clue identifies the laughing kookaburra card. Send a clear handover record next.");
-  };
-
-  const handover = (choice: CuratorHandoverId) => {
-    const option = CURATOR_HANDOVER_OPTIONS.find((item) => item.id === choice)!;
-    if (!curatorHandoverIsClear(choice)) {
-      setFeedback(`Not reliable enough. ${option.reason}`);
-      return;
-    }
-    setFeedback(`Shared record sent. ${option.reason}`);
-  };
-
   return (
-    <div className="living-game curator-chaos-game">
-      <div className="game-status-row" aria-label="Classification mission progress">
-        <span data-complete={phase !== "sort"}>{placedCount} of {PURPOSE_SPECIMENS.length} cards sorted</span>
-        <span data-current={phase === "identify"} data-complete={phase === "handover"}>Identify from evidence</span>
-        <span data-current={phase === "handover"}>Send a shared record</span>
-      </div>
-      {phase === "sort" && <>
-        <div className="game-rule-banner"><span>Declared sorting rule</span><strong>{PURPOSE_CRITERIA[criterion].label}</strong></div>
-        <div className="game-board game-board-two">
-          <section className="game-zone" aria-label="Unplaced collection cards">
-            <h3>Collection cards</h3>
-            <div className="game-choice-list">
-              {PURPOSE_SPECIMENS.filter((specimen) => !assignments[specimen.id]).map((specimen) => (
-                <button key={specimen.id} type="button" aria-pressed={selectedId === specimen.id} onClick={() => select(specimen.id)} data-control-id={`GAME-ACTION:3.1.2:select-${specimen.id}`}>
-                  <span><strong>{specimen.name}</strong><br />{specimen.observation}</span>
-                </button>
-              ))}
-            </div>
-          </section>
-          <section className="game-zone" data-active={Boolean(selectedId)} aria-label="Sorting zones">
-            <h3>Place the selected card</h3>
-            <div className="game-choice-list">
-              <button type="button" onClick={() => place("matches")} data-control-id="GAME-ACTION:3.1.2:place-wings">{PURPOSE_CRITERIA[criterion].matchesLabel}</button>
-              <button type="button" onClick={() => place("does-not-match")} data-control-id="GAME-ACTION:3.1.2:place-no-wings">{PURPOSE_CRITERIA[criterion].otherLabel}</button>
-            </div>
-          </section>
+    <section className="biodiversity-game" data-phase={phase} aria-labelledby="archive-game-title">
+      <header className="archive-console">
+        <div><p className="eyebrow">Biodiversity archive · system recovery</p><h2 id="archive-game-title">Turn twelve mixed records into one shared system.</h2><p>Use the same evidence rules so anyone can find, compare and name the same organism.</p></div>
+        <div className="archive-console-tools"><GameSoundToggle code="3.1.2" muted={audio.muted} onToggle={audio.toggleMuted} /><div className="archive-system-meter" aria-label={`${phase === "sort" ? 0 : archivePhases.indexOf(phase)} of 4 classification benefits online`}><strong>{phase === "sort" ? placedCount : archivePhases.indexOf(phase)}<span>{phase === "sort" ? "/12" : "/4"}</span></strong><small>{phase === "sort" ? "records filed" : "systems online"}</small><i style={{ "--archive-progress": `${phase === "sort" ? (placedCount / 12) * 100 : (archivePhases.indexOf(phase) / 4) * 100}%` } as CSSProperties} /></div></div>
+      </header>
+
+      <ArchiveBenefitRail phase={phase} />
+
+      {phase === "sort" && <div className="archive-sort-layout">
+        <section className="archive-intake" aria-labelledby="archive-intake-title">
+          <div className="archive-section-heading"><div><p className="eyebrow">Intake tray</p><h3 id="archive-intake-title">Select a specimen</h3></div><span>{BIODIVERSITY_ARCHIVE_SPECIMENS.length - placedCount} unfiled</span></div>
+          <div className="archive-specimen-grid">
+            {BIODIVERSITY_ARCHIVE_SPECIMENS.filter((specimen) => !assignments[specimen.id]).map((specimen) => <button key={specimen.id} type="button" aria-pressed={selectedId === specimen.id} onClick={() => select(specimen.id)} data-control-id={`GAME-ACTION:3.1.2:select-${specimen.id}`}><ArchivePortrait specimen={specimen} /><span><strong>{specimen.name}</strong><small>{specimen.evidence}</small></span></button>)}
+          </div>
+          {allSorted && <div className="archive-sort-complete"><span aria-hidden="true">✓</span><div><strong>Twelve records ordered</strong><small>The archive can now answer a precise search.</small></div><button className="button button-primary" type="button" onClick={startIdentify} data-control-id="GAME-ACTION:3.1.2:start-identify">Open identification scanner</button></div>}
+        </section>
+
+        <aside className="archive-cabinets" aria-labelledby="archive-cabinets-title">
+          <div className="archive-section-heading"><div><p className="eyebrow">Shared sections</p><h3 id="archive-cabinets-title">File the selected record</h3></div></div>
+          <div className="archive-selected-preview" data-empty={!selected}><span>{selected ? <ArchivePortrait specimen={selected} compact /> : <i aria-hidden="true" />}</span><div><strong>{selected?.name ?? "No specimen selected"}</strong><small>{selected?.evidence ?? "Choose a record from the intake tray."}</small></div></div>
+          <div className="archive-cabinet-grid">
+            {BIODIVERSITY_ARCHIVE_GROUPS.map((group) => {
+              const filed = BIODIVERSITY_ARCHIVE_SPECIMENS.filter((item) => assignments[item.id] === group.id);
+              return <button type="button" key={group.id} disabled={!selected} data-wrong={wrongGroup === group.id} onClick={() => place(group.id)} aria-label={`Place selected specimen in ${group.label}`} data-control-id={`GAME-ACTION:3.1.2:place-${group.id}`}><span className="archive-cabinet-icon" data-icon={group.icon} aria-hidden="true"><i /></span><span><strong>{group.label}</strong><small>{group.cue}</small></span><span className="archive-cabinet-count">{filed.length}/3</span><span className="archive-cabinet-shelf" aria-hidden="true">{filed.map((item) => <ArchivePortrait key={item.id} specimen={item} compact />)}</span></button>;
+            })}
+          </div>
+        </aside>
+      </div>}
+
+      {phase === "identify" && <section className="archive-mission archive-identify" aria-labelledby="archive-identify-title">
+        <div className="archive-mission-brief"><span className="archive-scanner-icon" aria-hidden="true"><i /></span><div><p className="eyebrow">Identification request</p><h3 id="archive-identify-title">{BIODIVERSITY_IDENTIFICATION_MISSION.title}</h3><div className="archive-clue-strip">{BIODIVERSITY_IDENTIFICATION_MISSION.clue.split(" · ").map((clue) => <span key={clue}>{clue}</span>)}</div></div></div>
+        <div className="archive-search-grid" role="group" aria-label="Choose the record identified by the scanner clues">{BIODIVERSITY_ARCHIVE_SPECIMENS.map((specimen) => <button type="button" key={specimen.id} data-wrong={wrongSpecimen === specimen.id} onClick={() => identify(specimen.id)} data-control-id={`GAME-ACTION:3.1.2:identify-${specimen.id}`}><ArchivePortrait specimen={specimen} /><strong>{specimen.name}</strong></button>)}</div>
+      </section>}
+
+      {phase === "compare" && <section className="archive-mission archive-compare" aria-labelledby="archive-compare-title">
+        <div className="archive-compare-stage"><article><ArchivePortrait specimen={BIODIVERSITY_ARCHIVE_SPECIMENS[3]} /><span><strong>Sunflower</strong><small>Plants section</small></span></article><div className="archive-compare-beam" aria-hidden="true"><span>VS</span><i /></div><article><ArchivePortrait specimen={BIODIVERSITY_ARCHIVE_SPECIMENS[7]} /><span><strong>Bracket fungus</strong><small>Fungi section</small></span></article></div>
+        <div className="archive-mission-copy"><p className="eyebrow">Comparison scanner</p><h3 id="archive-compare-title">Which recorded difference explains the two sections?</h3><div className="archive-compare-choices">{BIODIVERSITY_COMPARE_CHOICES.map((choice) => <button type="button" key={choice.id} data-wrong={wrongCompare === choice.id} onClick={() => compare(choice.id)} data-control-id={`GAME-ACTION:3.1.2:compare-${choice.id}`}><span data-icon={choice.icon} aria-hidden="true"><i /></span><strong>{choice.label}</strong></button>)}</div></div>
+      </section>}
+
+      {phase === "communicate" && <section className="archive-mission archive-handover" aria-labelledby="archive-handover-title">
+        <div className="archive-handover-specimen"><ArchivePortrait specimen={BIODIVERSITY_ARCHIVE_SPECIMENS[2]} /><span className="archive-transmit-ring" aria-hidden="true"><i /><i /><i /></span></div>
+        <div className="archive-mission-copy"><p className="eyebrow">Inter-museum handover</p><h3 id="archive-handover-title">Build a record another curator can use.</h3><p>Select one shared identity, section and evidence strip.</p>
+          <div className="archive-record-builder">
+            {(["name", "section", "evidence"] as const).map((field) => <fieldset key={field} data-error={handoverChecked && ({ name: handover.name === "shared-name", section: handover.section === "animals", evidence: handover.evidence === "recorded-features" })[field] === false}><legend>{field === "name" ? "1 · Shared name" : field === "section" ? "2 · Archive section" : "3 · Recorded evidence"}</legend><div>{BIODIVERSITY_HANDOVER_CHOICES[field].map((choice) => <button type="button" key={choice.id} aria-pressed={handover[field] === choice.id} onClick={() => chooseHandover(field, choice.id)} data-control-id={`GAME-ACTION:3.1.2:handover-${field}-${choice.id}`}>{choice.label}</button>)}</div></fieldset>)}
+          </div>
+          <button className="button button-primary archive-transmit" type="button" onClick={transmit} data-control-id="GAME-ACTION:3.1.2:transmit">Transmit shared record</button>
         </div>
-        <div className="game-board game-board-two" aria-label="Current provisional grouping">
-          {(["matches", "does-not-match"] as const).map((assignment) => <section className="game-zone" key={assignment}>
-            <h3>{assignment === "matches" ? PURPOSE_CRITERIA[criterion].matchesLabel : PURPOSE_CRITERIA[criterion].otherLabel}</h3>
-            <ul className="game-stack">{PURPOSE_SPECIMENS.filter((item) => assignments[item.id] === assignment).map((item) => <li key={item.id}>{item.name}</li>)}</ul>
-          </section>)}
-        </div>
-      </>}
-      {phase === "identify" && <>
-        <article className="game-case-card"><p className="eyebrow">Mystery card</p><h2>{CURATOR_IDENTIFICATION_TARGET.clue}</h2><p>Tap the collection record that the evidence identifies.</p></article>
-        <div className="game-choice-grid" role="group" aria-label="Identify the mystery collection card">
-          {PURPOSE_SPECIMENS.map((specimen) => <button type="button" key={specimen.id} onClick={() => identify(specimen.id)} data-control-id={`GAME-ACTION:3.1.2:identify-${specimen.id}`}>{specimen.name}</button>)}
-        </div>
-      </>}
-      {phase === "handover" && <>
-        <article className="game-case-card"><p className="eyebrow">Handover desk</p><h2>Another curator must identify the same record.</h2><p>Choose the label that carries a shared identity and evidence, not only a local nickname.</p></article>
-        <div className="game-choice-list" role="group" aria-label="Send a clear collection handover">
-          {CURATOR_HANDOVER_OPTIONS.map((option) => <button type="button" key={option.id} onClick={() => handover(option.id)} data-control-id={`GAME-ACTION:3.1.2:handover-${option.id}`}>{option.label}</button>)}
-        </div>
-      </>}
-      <Feedback message={feedback} />
-    </div>
+      </section>}
+
+      <p className="archive-feedback" role="status" aria-live="polite" aria-atomic="true">{feedback}</p>
+      <button className="archive-reset" type="button" onClick={replay} data-control-id="GAME-REPLAY:3.1.2">Reset archive</button>
+    </section>
   );
 }
 

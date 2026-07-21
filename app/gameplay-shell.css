@@ -186,7 +186,7 @@
 
 .game-lobby-release-track span {
   display: block;
-  width: max(5.56%, .8rem);
+  width: max(11.11%, .8rem);
   height: 100%;
   border-radius: inherit;
   background: var(--lime);
@@ -303,6 +303,24 @@
 
 .game-ready-visual span:nth-child(4n + 1):not(.game-ready-gap) {
   background: var(--lime-soft);
+}
+
+.game-ready-visual[data-ready-visual="classification"] span:not(.game-ready-gap) {
+  border-radius: .65rem;
+  background: var(--green-800);
+  color: white;
+}
+
+.game-ready-visual[data-ready-visual="classification"] span:nth-child(2) {
+  background: var(--green-600);
+}
+
+.game-ready-visual[data-ready-visual="classification"] span:nth-child(3) {
+  background: #72573c;
+}
+
+.game-ready-visual[data-ready-visual="classification"] span:nth-child(4) {
+  background: #1f6670;
 }
 
 .game-ready-gap {

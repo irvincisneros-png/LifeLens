@@ -1,7 +1,8 @@
 html { background: var(--surface-soft); }
 body { min-height: 100vh; }
 #root { min-height: 100vh; }
-.mrs-game { --mrs-atlas-image: url("/LifeLens/images/mrs-gren-atlas.png"); }
+html .mrs-game { --mrs-atlas-image: url("/LifeLens/images/mrs-gren-atlas.png"); }
+html .biodiversity-game, html .archive-completion { --classification-atlas-image: url("/LifeLens/images/classification-atlas-v1.png"); }
 .pages-lobby .game-launch-card[data-tba="true"] {
   border-color: #cdd3ce;
   background: linear-gradient(145deg, #f2f3ef, #e8ebe7);
