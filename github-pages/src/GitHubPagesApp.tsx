@@ -11,6 +11,15 @@ const groups = [
   { label: "In Context", prefix: "3.3." },
 ] as const;
 
+function SyllabusOutcome({ code, title }: Readonly<{ code: string; title: string }>) {
+  return (
+    <section className="mini-game-syllabus" aria-label={`Full syllabus outcome ${code}`}>
+      <span>Full syllabus outcome</span>
+      <p><strong>{code}</strong>{title}</p>
+    </section>
+  );
+}
+
 function Brand() {
   return (
     <a className="brand" href={baseUrl} aria-label="LifeLens mini-games home">
@@ -65,7 +74,7 @@ function Lobby() {
                       <div className="game-launch-number" aria-hidden="true">{outcome.code}</div>
                       <p className="eyebrow">Outcome {outcome.code}</p>
                       <h3>{ready ? outcome.gameTitle : outcome.title}</h3>
-                      <p>{ready ? outcome.gameSummary : "Visual mini-game in development."}</p>
+                      <p>{ready ? outcome.title : "Visual mini-game in development."}</p>
                       {ready ? (
                         <a className="game-launch-link" href={`${baseUrl}play/${outcome.slug}/`}>Play {outcome.gameTitle}<span aria-hidden="true">→</span></a>
                       ) : (
@@ -95,6 +104,7 @@ function MrsGrenGame() {
           </div>
           <p className="mini-game-hook">Seven life processes. Fifteen organism examples. Power the full MRS GREN chain.</p>
         </header>
+        <SyllabusOutcome code="3.1.1" title="Describe the characteristics of living things" />
         <section className="mini-game-stage" aria-label="MRS GREN: Signs of Life play area">
           <LivingWorldGame code="3.1.1" />
         </section>
@@ -115,6 +125,7 @@ function ClassificationGame() {
           </div>
           <p className="mini-game-hook">Twelve specimens. Four archive systems. Turn biodiversity chaos into a shared classification.</p>
         </header>
+        <SyllabusOutcome code="3.1.2" title="Discuss the role and importance of classification in ordering and organising the diversity of life on Earth" />
         <section className="mini-game-stage" aria-label="Curator Chaos: Biodiversity Rescue play area">
           <LivingWorldGame code="3.1.2" />
         </section>

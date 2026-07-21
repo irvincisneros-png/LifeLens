@@ -25,6 +25,7 @@ test("3.1.2 turns twelve detailed specimens into an ordered, searchable shared s
   await page.goto("/play/3-1-2");
 
   await expect(page.getByRole("heading", { level: 1, name: "Curator Chaos: Biodiversity Rescue" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Full syllabus outcome 3.1.2" })).toContainText("Discuss the role and importance of classification in ordering and organising the diversity of life on Earth");
   await expect(page.locator(".biodiversity-game")).toHaveAttribute("data-phase", "sort");
   await expect(page.locator(".archive-specimen-grid button")).toHaveCount(12);
   await expect(page.locator(".archive-portrait").first()).toHaveCSS("background-image", /classification-atlas-v1\.png/);

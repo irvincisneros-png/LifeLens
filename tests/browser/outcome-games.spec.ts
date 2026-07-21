@@ -35,6 +35,7 @@ test("the released visual games deep-link, refresh, fit at phone width and stay 
   for (const game of releasedOutcomeCatalogue.filter((item) => item.code === "3.1.1" || item.code === "3.1.2")) {
     await page.goto(game.playPath);
     await expect(page.getByRole("heading", { level: 1, name: game.gameTitle })).toBeVisible();
+    await expect(page.getByRole("region", { name: `Full syllabus outcome ${game.code}` })).toContainText(`${game.code}${game.title}`);
     const firstAction = page.locator('[data-control-id^="GAME-ACTION:"]:not([disabled])').first();
     await expect(firstAction).toBeVisible();
     await expect(page.locator("textarea, input[type='text']")).toHaveCount(0);

@@ -44,6 +44,7 @@ try {
   check(await page.getByRole("heading", { level: 2, name: "Classification" }).isVisible(), "Classification group is missing.");
   check(await page.getByRole("heading", { level: 2, name: "Cells" }).isVisible(), "Cells group is missing.");
   check(await page.getByRole("heading", { level: 2, name: "In Context" }).isVisible(), "In Context group is missing.");
+  check(await page.getByText("Discuss the role and importance of classification in ordering and organising the diversity of life on Earth", { exact: true }).isVisible(), "The lobby is missing the full 3.1.2 syllabus outcome.");
 
   const lobbyAxe = await new AxeBuilder({ page }).analyze();
   check(!lobbyAxe.violations.some((item) => item.impact === "serious" || item.impact === "critical"), "Lobby has serious or critical accessibility violations.");
@@ -55,6 +56,7 @@ try {
   const gameUrl = new URL("play/3-1-1/", targetUrl).toString();
   await page.goto(gameUrl, { waitUntil: "networkidle" });
   check(await page.getByRole("heading", { level: 1, name: "MRS GREN: Signs of Life" }).isVisible(), "3.1.1 heading is missing.");
+  check((await page.getByRole("region", { name: "Full syllabus outcome 3.1.1" }).innerText()).includes("Describe the characteristics of living things"), "The 3.1.1 page is missing its full syllabus outcome.");
   check((await page.locator(".mrs-atlas-panel").evaluate((element) => getComputedStyle(element).backgroundImage)).includes("/LifeLens/images/mrs-gren-atlas.png"), "The detailed MRS GREN atlas is not loaded from the Pages release path.");
   const mrsAtlasResponse = await context.request.get(new URL("images/mrs-gren-atlas.png", targetUrl).toString());
   check(mrsAtlasResponse.ok() && Number(mrsAtlasResponse.headers()["content-length"] ?? 0) > 1_000_000, "The MRS GREN atlas asset is missing or incomplete.");
@@ -95,6 +97,7 @@ try {
   const classificationUrl = new URL("play/3-1-2/", targetUrl).toString();
   await page.goto(classificationUrl, { waitUntil: "networkidle" });
   check(await page.getByRole("heading", { level: 1, name: "Curator Chaos: Biodiversity Rescue" }).isVisible(), "3.1.2 heading is missing.");
+  check((await page.getByRole("region", { name: "Full syllabus outcome 3.1.2" }).innerText()).includes("Discuss the role and importance of classification in ordering and organising the diversity of life on Earth"), "The 3.1.2 page is missing its full syllabus outcome.");
   check(await page.locator(".archive-specimen-grid button").count() === 12, "3.1.2 must begin with twelve visual specimens.");
   check((await page.locator(".archive-portrait").first().evaluate((element) => getComputedStyle(element).backgroundImage)).includes("/LifeLens/images/classification-atlas-v1.png"), "The detailed classification atlas is not loaded from the Pages release path.");
   const classificationAtlasResponse = await context.request.get(new URL("images/classification-atlas-v1.png", targetUrl).toString());

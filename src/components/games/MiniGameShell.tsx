@@ -23,6 +23,11 @@ export function MiniGameShell({ outcome, children }: Readonly<{ outcome: Release
         )}
       </header>
 
+      <section className="mini-game-syllabus" aria-label={`Full syllabus outcome ${outcome.code}`}>
+        <span>Full syllabus outcome</span>
+        <p><strong>{outcome.code}</strong>{outcome.title}</p>
+      </section>
+
       <section className="mini-game-stage" aria-label={`${outcome.gameTitle} play area`}>
         {children}
       </section>
