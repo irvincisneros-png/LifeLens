@@ -39,12 +39,13 @@ try {
   await page.goto(targetUrl, { waitUntil: "networkidle" });
   check(await page.getByRole("heading", { level: 1, name: /pick today.s science outcome/i }).isVisible(), "Lobby heading is missing.");
   check(await page.locator(".game-launch-card").count() === 18, "The lobby must show all 18 public syllabus outcomes.");
-  check(await page.locator('.game-launch-card[data-tba="true"]').count() === 16, "Exactly 16 outcomes must be TBA.");
-  check(await page.locator(".game-launch-link").count() === 2, "Only 3.1.1 and 3.1.2 may be launchable.");
+  check(await page.locator('.game-launch-card[data-tba="true"]').count() === 15, "Exactly 15 outcomes must be TBA.");
+  check(await page.locator(".game-launch-link").count() === 3, "Only 3.1.1, 3.1.2 and 3.1.3 may be launchable.");
   check(await page.getByRole("heading", { level: 2, name: "Classification" }).isVisible(), "Classification group is missing.");
   check(await page.getByRole("heading", { level: 2, name: "Cells" }).isVisible(), "Cells group is missing.");
   check(await page.getByRole("heading", { level: 2, name: "In Context" }).isVisible(), "In Context group is missing.");
   check(await page.getByText("Discuss the role and importance of classification in ordering and organising the diversity of life on Earth", { exact: true }).isVisible(), "The lobby is missing the full 3.1.2 syllabus outcome.");
+  check(await page.getByText("Classify species using scientific conventions from the binomial system of classification, including kingdom, phylum, class, order, family, genus and species", { exact: true }).isVisible(), "The lobby is missing the full 3.1.3 syllabus outcome.");
 
   const lobbyAxe = await new AxeBuilder({ page }).analyze();
   check(!lobbyAxe.violations.some((item) => item.impact === "serious" || item.impact === "critical"), "Lobby has serious or critical accessibility violations.");
@@ -136,6 +137,36 @@ try {
   check(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), "3.1.2 overflows at 320 px.");
   const classificationAxe = await new AxeBuilder({ page }).analyze();
   check(!classificationAxe.violations.some((item) => item.impact === "serious" || item.impact === "critical"), "3.1.2 has serious or critical accessibility violations.");
+
+  const taxonomyUrl = new URL("play/3-1-3/", targetUrl).toString();
+  await page.goto(taxonomyUrl, { waitUntil: "networkidle" });
+  check(await page.getByRole("heading", { level: 1, name: "Taxonomy Lens: Kangaroo ID" }).isVisible(), "3.1.3 heading is missing.");
+  check((await page.getByRole("region", { name: "Full syllabus outcome 3.1.3" }).innerText()).includes("kingdom, phylum, class, order, family, genus and species"), "The 3.1.3 page is missing its full syllabus outcome.");
+  check(await page.locator(".taxonomy-specimen-deck .taxonomy-portrait").count() === 4, "3.1.3 must begin with four detailed animal portraits.");
+  check((await page.locator(".taxonomy-portrait").first().evaluate((element) => getComputedStyle(element).backgroundImage)).includes("/LifeLens/images/taxonomy-atlas-v1.png"), "The taxonomy atlas is not loaded from the Pages release path.");
+  const taxonomyAtlasResponse = await context.request.get(new URL("images/taxonomy-atlas-v1.png", targetUrl).toString());
+  check(taxonomyAtlasResponse.ok() && Number(taxonomyAtlasResponse.headers()["content-length"] ?? 0) > 1_000_000, "The taxonomy atlas asset is missing or incomplete.");
+  await page.locator('[data-control-id="GAME-ACTION:3.1.3:rank-species"]').click();
+  check(await page.locator('.taxonomy-nest li[data-built="true"]').count() === 0, "A wrong 3.1.3 rank advanced progress.");
+  for (const rank of ["kingdom", "phylum", "class", "order", "family", "genus", "species"]) {
+    const control = page.locator(`[data-control-id="GAME-ACTION:3.1.3:rank-${rank}"]`);
+    await control.focus();
+    await page.keyboard.press("Enter");
+  }
+  await page.locator('[data-control-id="GAME-ACTION:3.1.3:start-path"]').click();
+  for (const [rank, value] of [
+    ["kingdom", "animalia"], ["phylum", "chordata"], ["class", "mammalia"], ["order", "diprotodontia"],
+    ["family", "macropodidae"], ["genus", "macropus"], ["species", "macropus-giganteus"],
+  ]) await page.locator(`[data-control-id="GAME-ACTION:3.1.3:path-${rank}-${value}"]`).click();
+  await page.locator('[data-control-id="GAME-ACTION:3.1.3:start-name"]').click();
+  await page.locator('[data-control-id="GAME-ACTION:3.1.3:name-genus"]').click();
+  await page.locator('[data-control-id="GAME-ACTION:3.1.3:name-epithet"]').click();
+  await page.locator('[data-control-id="GAME-ACTION:3.1.3:stamp-name"]').click();
+  check(await page.getByRole("heading", { name: "Seven nested ranks. One precise species name." }).isVisible(), "The complete 3.1.3 path did not finish.");
+  check(await page.locator(".taxonomy-completion-copy li").count() === 7, "The completed 3.1.3 path does not retain all seven ranks.");
+  check(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), "3.1.3 overflows at 320 px.");
+  const taxonomyAxe = await new AxeBuilder({ page }).analyze();
+  check(!taxonomyAxe.violations.some((item) => item.impact === "serious" || item.impact === "critical"), "3.1.3 has serious or critical accessibility violations.");
   check(errors.length === 0, `Unexpected browser errors: ${errors.join(" | ")}`);
   process.stdout.write(`Verified LifeLens GitHub Pages at ${targetUrl}\n`);
 } finally {

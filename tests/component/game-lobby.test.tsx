@@ -14,23 +14,25 @@ describe("mini-game lobby", () => {
     expect(screen.queryByText(/cultural review|deliberately absent|authorised community/i)).not.toBeInTheDocument();
   });
 
-  it("offers only outcomes 3.1.1 and 3.1.2 as launch controls", () => {
+  it("offers only outcomes 3.1.1, 3.1.2 and 3.1.3 as launch controls", () => {
     const { container } = render(<GameLobby />);
     const links = screen.getAllByRole("link");
 
-    expect(links).toHaveLength(2);
+    expect(links).toHaveLength(3);
     expect(links[0]).toHaveAttribute("href", "/play/3-1-1");
     expect(links[0]).toHaveAttribute("data-control-id", "GAME-LAUNCH:3.1.1");
     expect(links[1]).toHaveAttribute("href", "/play/3-1-2");
     expect(links[1]).toHaveAttribute("data-control-id", "GAME-LAUNCH:3.1.2");
-    expect(container.querySelectorAll('[data-game-status="ready"]')).toHaveLength(2);
+    expect(links[2]).toHaveAttribute("href", "/play/3-1-3");
+    expect(links[2]).toHaveAttribute("data-control-id", "GAME-LAUNCH:3.1.3");
+    expect(container.querySelectorAll('[data-game-status="ready"]')).toHaveLength(3);
   });
 
   it("renders every unavailable outcome as an inert, explicit TBA status", () => {
     const { container } = render(<GameLobby />);
     const tbaCards = [...container.querySelectorAll<HTMLElement>('[data-game-status="tba"]')];
 
-    expect(tbaCards).toHaveLength(16);
+    expect(tbaCards).toHaveLength(15);
     for (const card of tbaCards) {
       expect(within(card).getByRole("status")).toHaveTextContent("TBAIn developmentNot available yet");
       expect(card.querySelector("a, button, input, select, textarea, [tabindex]")).toBeNull();

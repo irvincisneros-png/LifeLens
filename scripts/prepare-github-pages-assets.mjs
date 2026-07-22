@@ -8,6 +8,7 @@ const outputRoot = join(repositoryRoot, "dist-pages");
 const assets = [
   ["public/images/mrs-gren-atlas.png", "images/mrs-gren-atlas.png"],
   ["public/images/classification-atlas-v1.png", "images/classification-atlas-v1.png"],
+  ["public/images/taxonomy-atlas-v1.png", "images/taxonomy-atlas-v1.png"],
   ["public/icon-192.png", "icon-192.png"],
   ["public/icon-512.png", "icon-512.png"],
   ["public/og-lifelens-mrs-gren.png", "og.png"],

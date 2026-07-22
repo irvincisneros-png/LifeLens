@@ -351,6 +351,96 @@ export function biodiversityHandoverIsClear(selection: BiodiversityHandoverSelec
 export const TAXONOMY_TARGET = TAXA[0]!;
 export const TAXONOMY_RANKS = TAXONOMIC_RANKS;
 
+/** Deliberately scrambled so the rank phase asks for broad-to-specific order. */
+export const TAXONOMY_RANK_BANK = ["species", "class", "kingdom", "family", "phylum", "genus", "order"] as const satisfies readonly TaxonomicRank[];
+
+export type TaxonomyPathChoice = Readonly<{
+  value: string;
+  cue: string;
+}>;
+
+export type TaxonomyPathStep = Readonly<{
+  rank: TaxonomicRank;
+  correctValue: string;
+  prompt: string;
+  choices: readonly TaxonomyPathChoice[];
+}>;
+
+/**
+ * One sourced eastern-grey-kangaroo path with plausible teaching distractors.
+ * Choices classify the supplied target; they are not claims that the other
+ * labels belong to the target or form a complete taxonomy reference.
+ */
+export const TAXONOMY_PATH_STEPS = [
+  { rank: "kingdom", correctValue: "Animalia", prompt: "Which kingdom contains the target animal?", choices: [
+    { value: "Animalia", cue: "Animals ingest food and are multicellular." },
+    { value: "Plantae", cue: "Plants are not the target group." },
+    { value: "Fungi", cue: "Fungi are not the target group." },
+  ] },
+  { rank: "phylum", correctValue: "Chordata", prompt: "Which phylum keeps the kangaroo on this path?", choices: [
+    { value: "Chordata", cue: "The sourced path records Chordata." },
+    { value: "Arthropoda", cue: "Arthropoda would route to animals with jointed appendages and an exoskeleton." },
+    { value: "Mollusca", cue: "Mollusca does not match the sourced kangaroo path." },
+  ] },
+  { rank: "class", correctValue: "Mammalia", prompt: "At class, which gate separates the mammals from the reptiles?", choices: [
+    { value: "Mammalia", cue: "Hair or fur and milk production place the target with mammals." },
+    { value: "Reptilia", cue: "That gate belongs to the blue-tongue and brown snake in this teaching set." },
+    { value: "Aves", cue: "Aves is the bird class, not the target class." },
+  ] },
+  { rank: "order", correctValue: "Diprotodontia", prompt: "Which order is recorded for the eastern grey kangaroo?", choices: [
+    { value: "Diprotodontia", cue: "The checked record places both kangaroo and wombat in Diprotodontia." },
+    { value: "Squamata", cue: "Squamata routes to the lizard and snake in this teaching set." },
+    { value: "Passeriformes", cue: "Passeriformes is a bird order, not the target order." },
+  ] },
+  { rank: "family", correctValue: "Macropodidae", prompt: "Which family keeps the kangaroo after the wombat branches away?", choices: [
+    { value: "Macropodidae", cue: "The target remains with the macropods." },
+    { value: "Vombatidae", cue: "That family routes to the common wombat." },
+    { value: "Scincidae", cue: "That family routes to the blue-tongue lizard." },
+  ] },
+  { rank: "genus", correctValue: "Macropus", prompt: "Choose the target's recorded genus.", choices: [
+    { value: "Macropus", cue: "Macropus is the recorded genus." },
+    { value: "Vombatus", cue: "Vombatus is the common wombat's genus." },
+    { value: "Tiliqua", cue: "Tiliqua is the blue-tongue lizard's genus." },
+  ] },
+  { rank: "species", correctValue: "Macropus giganteus", prompt: "Which complete species name closes this path?", choices: [
+    { value: "Macropus giganteus", cue: "This is the accepted two-word name in the checked snapshot." },
+    { value: "Vombatus ursinus", cue: "That complete name identifies the common wombat." },
+    { value: "Tiliqua scincoides", cue: "That complete name identifies the eastern blue-tongue lizard." },
+  ] },
+] as const satisfies readonly TaxonomyPathStep[];
+
+export const TAXONOMY_SPECIMENS = [
+  { id: "eastern-grey-kangaroo", name: "Eastern grey kangaroo", scientificName: "Macropus giganteus", atlasColumn: 0, atlasRow: 0, branchesAfter: null },
+  { id: "common-wombat", name: "Common wombat", scientificName: "Vombatus ursinus", atlasColumn: 1, atlasRow: 0, branchesAfter: "family" },
+  { id: "eastern-blue-tongue", name: "Eastern blue-tongue lizard", scientificName: "Tiliqua scincoides", atlasColumn: 0, atlasRow: 1, branchesAfter: "class" },
+  { id: "eastern-brown-snake", name: "Eastern brown snake", scientificName: "Pseudonaja textilis", atlasColumn: 1, atlasRow: 1, branchesAfter: "class" },
+] as const satisfies readonly Readonly<{
+  id: string;
+  name: string;
+  scientificName: string;
+  atlasColumn: 0 | 1;
+  atlasRow: 0 | 1;
+  branchesAfter: "class" | "family" | null;
+}>[];
+
+export const TAXONOMY_NAME_TOKENS = [
+  { id: "genus", label: "Macropus", role: "genus" },
+  { id: "epithet", label: "giganteus", role: "epithet" },
+  { id: "lowercase-genus", label: "macropus", role: "misconception" },
+  { id: "uppercase-epithet", label: "Giganteus", role: "misconception" },
+  { id: "common-name", label: "Eastern grey kangaroo", role: "misconception" },
+] as const;
+
+export type TaxonomyNameTokenId = (typeof TAXONOMY_NAME_TOKENS)[number]["id"];
+
+export function taxonomyPathChoiceIsCorrect(rank: TaxonomicRank, value: string): boolean {
+  return TAXONOMY_PATH_STEPS.find((step) => step.rank === rank)?.correctValue === value;
+}
+
+export function taxonomyNameTokenIsCorrect(slot: "genus" | "epithet", tokenId: TaxonomyNameTokenId): boolean {
+  return tokenId === slot;
+}
+
 export function nextTaxonomyRank(
   built: readonly TaxonomicRank[],
 ): TaxonomicRank | undefined {

@@ -19,6 +19,7 @@ export default defineConfig({
         lobby: resolve(pagesRoot, "index.html"),
         game311: resolve(pagesRoot, "play/3-1-1/index.html"),
         game312: resolve(pagesRoot, "play/3-1-2/index.html"),
+        game313: resolve(pagesRoot, "play/3-1-3/index.html"),
       },
     },
   },

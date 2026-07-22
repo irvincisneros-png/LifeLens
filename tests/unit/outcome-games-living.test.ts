@@ -13,7 +13,11 @@ import {
   LIFE_SIGNAL_CASES,
   MRS_GREN_STATIONS,
   STRUCTURAL_COMPARISON_MISSIONS,
+  TAXONOMY_NAME_TOKENS,
+  TAXONOMY_PATH_STEPS,
+  TAXONOMY_RANK_BANK,
   TAXONOMY_RANKS,
+  TAXONOMY_SPECIMENS,
   curatorHandoverIsClear,
   curatorChoiceIsCorrect,
   featureDetectiveChoiceIsCorrect,
@@ -24,6 +28,8 @@ import {
   mrsGrenChoiceIsCorrect,
   nextTaxonomyRank,
   structuralComparisonChoiceIsCorrect,
+  taxonomyNameTokenIsCorrect,
+  taxonomyPathChoiceIsCorrect,
 } from "@/src/games/living/outcome-games-living";
 import { CURATED_MATRIX } from "@/src/science/classification/compare-engine";
 import { PURPOSE_SPECIMENS } from "@/src/science/classification/purpose-engine";
@@ -89,6 +95,24 @@ describe("Living World outcome game logic", () => {
       built.push(rank);
     }
     expect(nextTaxonomyRank(built)).toBeUndefined();
+  });
+
+  it("builds a sourced seven-gate taxonomy path and precise binomial forge", () => {
+    expect(TAXONOMY_RANK_BANK).toHaveLength(7);
+    expect(new Set(TAXONOMY_RANK_BANK)).toEqual(new Set(TAXONOMY_RANKS));
+    expect(TAXONOMY_PATH_STEPS.map((step) => step.rank)).toEqual(TAXONOMY_RANKS);
+    expect(TAXONOMY_SPECIMENS).toHaveLength(4);
+    expect(new Set(TAXONOMY_SPECIMENS.map((item) => `${item.atlasColumn}:${item.atlasRow}`)).size).toBe(4);
+    for (const step of TAXONOMY_PATH_STEPS) {
+      expect(step.choices).toHaveLength(3);
+      expect(step.choices.filter((choice) => taxonomyPathChoiceIsCorrect(step.rank, choice.value))).toHaveLength(1);
+      expect(taxonomyPathChoiceIsCorrect(step.rank, step.correctValue)).toBe(true);
+    }
+    expect(TAXONOMY_PATH_STEPS.at(-1)?.correctValue).toBe("Macropus giganteus");
+    expect(TAXONOMY_NAME_TOKENS.filter((token) => taxonomyNameTokenIsCorrect("genus", token.id))).toHaveLength(1);
+    expect(TAXONOMY_NAME_TOKENS.filter((token) => taxonomyNameTokenIsCorrect("epithet", token.id))).toHaveLength(1);
+    expect(taxonomyNameTokenIsCorrect("genus", "lowercase-genus")).toBe(false);
+    expect(taxonomyNameTokenIsCorrect("epithet", "uppercase-epithet")).toBe(false);
   });
 
   it("keeps observation, inference, uncertainty and unknown distinct", () => {

@@ -6,17 +6,18 @@ import { failOnUnexpectedPageErrors } from "./test-helpers";
 test.use({ serviceWorkers: "block" });
 test.setTimeout(120_000);
 
-test("public outcome game lobby shows two ready games and 16 inert TBA outcomes", async ({ page }) => {
+test("public outcome game lobby shows three ready games and 15 inert TBA outcomes", async ({ page }) => {
   const errors = failOnUnexpectedPageErrors(page);
   await page.setViewportSize({ width: 320, height: 900 });
   await page.goto("/play");
-  await expect(page.getByRole("heading", { level: 1, name: /two games are ready/i })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /three games are ready/i })).toBeVisible();
   await expect(page.locator("[data-game-code]")).toHaveCount(18);
-  await expect(page.locator('[data-control-id^="GAME-LAUNCH:"]')).toHaveCount(2);
+  await expect(page.locator('[data-control-id^="GAME-LAUNCH:"]')).toHaveCount(3);
   await expect(page.locator('[data-control-id="GAME-LAUNCH:3.1.1"]')).toHaveAttribute("href", "/play/3-1-1");
   await expect(page.locator('[data-control-id="GAME-LAUNCH:3.1.2"]')).toHaveAttribute("href", "/play/3-1-2");
-  await expect(page.locator('[data-game-status="tba"]')).toHaveCount(16);
-  await expect(page.locator('[data-game-status="tba"] [role="status"]')).toHaveCount(16);
+  await expect(page.locator('[data-control-id="GAME-LAUNCH:3.1.3"]')).toHaveAttribute("href", "/play/3-1-3");
+  await expect(page.locator('[data-game-status="tba"]')).toHaveCount(15);
+  await expect(page.locator('[data-game-status="tba"] [role="status"]')).toHaveCount(15);
   await expect(page.locator('[data-game-status="tba"] a, [data-game-status="tba"] button, [data-game-status="tba"] [tabindex]')).toHaveCount(0);
   await expect(page.getByRole("region", { name: "Classification" }).getByRole("article")).toHaveCount(6);
   await expect(page.getByRole("region", { name: "Cells" }).getByRole("article")).toHaveCount(11);
@@ -32,7 +33,7 @@ test("the released visual games deep-link, refresh, fit at phone width and stay 
   const errors = failOnUnexpectedPageErrors(page);
   await page.setViewportSize({ width: 320, height: 900 });
 
-  for (const game of releasedOutcomeCatalogue.filter((item) => item.code === "3.1.1" || item.code === "3.1.2")) {
+  for (const game of releasedOutcomeCatalogue.filter((item) => item.code === "3.1.1" || item.code === "3.1.2" || item.code === "3.1.3")) {
     await page.goto(game.playPath);
     await expect(page.getByRole("heading", { level: 1, name: game.gameTitle })).toBeVisible();
     await expect(page.getByRole("region", { name: `Full syllabus outcome ${game.code}` })).toContainText(`${game.code}${game.title}`);

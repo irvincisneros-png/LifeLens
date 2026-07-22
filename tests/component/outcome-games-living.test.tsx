@@ -106,16 +106,35 @@ describe("LivingWorldGame keyboard play paths", () => {
     expect(screen.getByRole("button", { name: "Soft, waterlogged sediment with little oxygen" })).toBeInTheDocument();
   });
 
-  it("builds the Taxonomy Tower and unlocks a full binomial", async () => {
+  it("builds the nested taxonomy path and forges a correctly cased binomial", async () => {
     const user = userEvent.setup();
     render(<LivingWorldGame code="3.1.3" />);
 
     for (const rank of ["kingdom", "phylum", "class", "order", "family", "genus", "species"]) {
       await press(user, rank);
     }
+    await press(user, "Trace the kangaroo path");
+    await press(user, "Animalia");
+    await press(user, "Chordata");
+    await press(user, "Reptilia");
+    expect(screen.getByText(/closes the target route/i)).toBeInTheDocument();
+    await press(user, "Mammalia");
+    await press(user, "Diprotodontia");
+    await press(user, "Macropodidae");
+    await press(user, "Macropus");
     await press(user, "Macropus giganteus");
+    await press(user, "Open binomial forge");
+    await press(user, "macropus");
+    expect(screen.getByText(/genus starts with an uppercase/i)).toBeInTheDocument();
+    await press(user, "Macropus");
+    await press(user, "Giganteus");
+    expect(screen.getByText(/specific epithet stays lowercase/i)).toBeInTheDocument();
+    await press(user, "giganteus");
+    await press(user, /Stamp Macropus giganteus/);
 
-    expect(screen.getByRole("heading", { name: /tower complete/i })).toHaveTextContent("Macropus giganteus");
+    expect(screen.getByRole("heading", { name: /Seven nested ranks/i })).toBeInTheDocument();
+    expect(screen.getAllByText("Macropus giganteus").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByRole("button", { name: "Rebuild the taxonomy lens" })).toHaveAttribute("data-control-id", "GAME-REPLAY:3.1.3");
   });
 
   it("compares structural features within and between teaching groups", async () => {

@@ -3,7 +3,7 @@ import { LivingWorldGame } from "@/src/components/games/living/LivingWorldGame";
 import { releasedOutcomeCatalogue } from "@/src/outcomes/catalogue";
 
 const baseUrl = import.meta.env.BASE_URL;
-const readyOutcomes = new Set(["3.1.1", "3.1.2"]);
+const readyOutcomes = new Set(["3.1.1", "3.1.2", "3.1.3"]);
 
 const groups = [
   { label: "Classification", prefix: "3.1." },
@@ -52,9 +52,9 @@ function Lobby() {
       <div className="page-shell game-lobby pages-lobby">
         <header className="game-lobby-intro">
           <div>
-            <p className="eyebrow">Two games ready · more in development</p>
+            <p className="eyebrow">Three games ready · more in development</p>
             <h1>Pick today&apos;s science outcome.</h1>
-            <p>Start with MRS GREN or restore the Biodiversity Archive. Every other syllabus dot point will unlock as its visual mini-game is completed.</p>
+            <p>Power MRS GREN, restore the Biodiversity Archive or build a seven-rank taxonomy. Every other syllabus dot point will unlock as its visual mini-game is completed.</p>
           </div>
           <div className="game-lobby-orbit" aria-hidden="true"><span /><span /><span /></div>
         </header>
@@ -134,9 +134,31 @@ function ClassificationGame() {
   );
 }
 
+function TaxonomyGame() {
+  useEffect(() => { document.title = "Taxonomy Lens: Kangaroo ID · LifeLens"; }, []);
+  return (
+    <Shell game>
+      <div className="page-shell mini-game-page" data-game-first="true">
+        <header className="mini-game-intro mini-game-intro-first">
+          <div>
+            <p className="eyebrow">Outcome 3.1.3 · 4–5 min</p>
+            <h1 tabIndex={-1}>Taxonomy Lens: Kangaroo ID</h1>
+          </div>
+          <p className="mini-game-hook">Seven nested ranks. Four detailed animals. Forge one precise scientific identity.</p>
+        </header>
+        <SyllabusOutcome code="3.1.3" title="Classify species using scientific conventions from the binomial system of classification, including kingdom, phylum, class, order, family, genus and species" />
+        <section className="mini-game-stage" aria-label="Taxonomy Lens: Kangaroo ID play area">
+          <LivingWorldGame code="3.1.3" />
+        </section>
+      </div>
+    </Shell>
+  );
+}
+
 export function GitHubPagesApp() {
   const path = window.location.pathname.replace(/\/+$/, "");
   if (path.endsWith("/play/3-1-1")) return <MrsGrenGame />;
   if (path.endsWith("/play/3-1-2")) return <ClassificationGame />;
+  if (path.endsWith("/play/3-1-3")) return <TaxonomyGame />;
   return <Lobby />;
 }

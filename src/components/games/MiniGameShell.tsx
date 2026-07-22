@@ -2,8 +2,15 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import type { ReleasedOutcome } from "@/src/outcomes/catalogue";
 
+const MINI_GAME_HOOKS: Partial<Readonly<Record<ReleasedOutcome["code"], string>>> = {
+  "3.1.1": "Seven life processes. Fifteen organism examples. Power the full MRS GREN chain.",
+  "3.1.2": "Twelve specimens. Four archive systems. Turn biodiversity chaos into a shared classification.",
+  "3.1.3": "Seven nested ranks. Four detailed animals. Forge one precise scientific identity.",
+};
+
 export function MiniGameShell({ outcome, children }: Readonly<{ outcome: ReleasedOutcome; children: ReactNode }>) {
-  const miniGameOnly = outcome.code === "3.1.1" || outcome.code === "3.1.2";
+  const miniGameHook = MINI_GAME_HOOKS[outcome.code];
+  const miniGameOnly = Boolean(miniGameHook);
 
   return (
     <div className="page-shell mini-game-page" data-game-first={miniGameOnly || undefined}>
@@ -14,7 +21,7 @@ export function MiniGameShell({ outcome, children }: Readonly<{ outcome: Release
           {!miniGameOnly && <p className="mini-game-lede">{outcome.gameSummary}</p>}
         </div>
         {miniGameOnly ? (
-          <p className="mini-game-hook">{outcome.code === "3.1.1" ? "Seven life processes. Fifteen organism examples. Power the full MRS GREN chain." : "Twelve specimens. Four archive systems. Turn biodiversity chaos into a shared classification."}</p>
+          <p className="mini-game-hook">{miniGameHook}</p>
         ) : (
           <aside className="mini-game-mission" aria-label="Mission focus">
             <span>Mission</span>

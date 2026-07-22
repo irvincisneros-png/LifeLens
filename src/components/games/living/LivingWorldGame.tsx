@@ -3,6 +3,7 @@
 import { useMemo, useState, type CSSProperties } from "react";
 import "../../../../app/gameplay-311.css";
 import "../../../../app/gameplay-312.css";
+import "../../../../app/gameplay-313.css";
 import { useGameAudio } from "@/src/audio/useGameAudio";
 import {
   BIODIVERSITY_ARCHIVE_GROUPS,
@@ -15,7 +16,11 @@ import {
   LIFE_SIGNAL_VISUALS,
   MRS_GREN_STATIONS,
   STRUCTURAL_COMPARISON_MISSIONS,
+  TAXONOMY_NAME_TOKENS,
+  TAXONOMY_PATH_STEPS,
+  TAXONOMY_RANK_BANK,
   TAXONOMY_RANKS,
+  TAXONOMY_SPECIMENS,
   TAXONOMY_TARGET,
   biodiversityArchiveChoiceIsCorrect,
   biodiversityCompareChoiceIsCorrect,
@@ -24,8 +29,9 @@ import {
   lifeSignalChoiceIsCorrect,
   lifeSignalEvidenceReady,
   mrsGrenChoiceIsCorrect,
-  nextTaxonomyRank,
   structuralComparisonChoiceIsCorrect,
+  taxonomyNameTokenIsCorrect,
+  taxonomyPathChoiceIsCorrect,
   type BiodiversityArchiveGroupId,
   type BiodiversityArchiveSpecimen,
   type BiodiversityArchiveSpecimenId,
@@ -35,6 +41,7 @@ import {
   type LivingGameCode,
   type MrsGrenStationId,
   type StructuralComparisonChoice,
+  type TaxonomyNameTokenId,
 } from "@/src/games/living/outcome-games-living";
 import { COMPARE_GROUPS, COMPARE_SPECIMENS } from "@/src/science/classification/compare-engine";
 import {
@@ -200,7 +207,7 @@ function LifeSignalsLab() {
   );
 }
 
-function GameSoundToggle({ code = "3.1.1", muted, onToggle }: Readonly<{ code?: "3.1.1" | "3.1.2"; muted: boolean; onToggle: () => void }>) {
+function GameSoundToggle({ code = "3.1.1", muted, onToggle }: Readonly<{ code?: "3.1.1" | "3.1.2" | "3.1.3"; muted: boolean; onToggle: () => void }>) {
   return <button className="mrs-sound-toggle" type="button" aria-label={muted ? "Turn game sound on" : "Mute game sound"} aria-pressed={muted} onClick={onToggle} data-control-id={`GAME-AUDIO:${code}`}><span aria-hidden="true">{muted ? "×" : "♪"}</span><strong>{muted ? "Sound off" : "Sound on"}</strong></button>;
 }
 
@@ -535,44 +542,142 @@ function CuratorChaos() {
   );
 }
 
-function TaxonomyTower() {
-  const [built, setBuilt] = useState<readonly TaxonomicRank[]>([]);
-  const [nameUnlocked, setNameUnlocked] = useState(false);
-  const [feedback, setFeedback] = useState("Start with the broadest rank.");
-  const next = nextTaxonomyRank(built);
+type TaxonomyGamePhase = "ranks" | "path" | "name" | "complete";
 
-  const replay = () => { setBuilt([]); setNameUnlocked(false); setFeedback("Start with the broadest rank."); };
-  if (nameUnlocked) return <Completion code="3.1.3" message={`Tower complete: ${TAXONOMY_TARGET.acceptedScientificName}.`} onReplay={replay} />;
+function TaxonomyPortrait({ specimen, compact = false, branched = false }: Readonly<{
+  specimen: (typeof TAXONOMY_SPECIMENS)[number];
+  compact?: boolean;
+  branched?: boolean;
+}>) {
+  return <span className="taxonomy-portrait" data-compact={compact || undefined} data-branched={branched || undefined} style={{ "--taxonomy-atlas-x": `${specimen.atlasColumn * 100}%`, "--taxonomy-atlas-y": `${specimen.atlasRow * 100}%` } as CSSProperties} aria-hidden="true" />;
+}
+
+function TaxonomyTower() {
+  const [phase, setPhase] = useState<TaxonomyGamePhase>("ranks");
+  const [builtRanks, setBuiltRanks] = useState<readonly TaxonomicRank[]>([]);
+  const [builtPath, setBuiltPath] = useState<readonly TaxonomicRank[]>([]);
+  const [nameParts, setNameParts] = useState<readonly TaxonomyNameTokenId[]>([]);
+  const [wrongChoice, setWrongChoice] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState("Build from the broadest rank towards one species.");
+  const audio = useGameAudio();
+  const target = TAXONOMY_SPECIMENS[0];
+  const nextRank = TAXONOMY_RANKS[builtRanks.length];
+  const pathStep = TAXONOMY_PATH_STEPS[builtPath.length];
+
+  const replay = () => {
+    audio.play("reset");
+    setPhase("ranks"); setBuiltRanks([]); setBuiltPath([]); setNameParts([]); setWrongChoice(null);
+    setFeedback("Build from the broadest rank towards one species.");
+  };
 
   const chooseRank = (rank: TaxonomicRank) => {
-    if (rank !== next) { setFeedback(`That rank does not come next. The tower currently needs ${next}.`); return; }
-    setBuilt((value) => [...value, rank]);
-    setFeedback(`${rank}: ${TAXONOMY_TARGET.rankPath[rank]}. Keep moving from broad groups to the species.`);
-  };
-  const chooseName = (name: string) => {
-    if (name !== TAXONOMY_TARGET.acceptedScientificName) { setFeedback("A binomial needs the genus followed by the specific epithet; the epithet alone is incomplete."); return; }
-    setFeedback(`Correct: ${name} is the accepted two-word name in this dated snapshot.`);
-    setNameUnlocked(true);
+    if (rank !== nextRank) {
+      audio.play("wrong"); setWrongChoice(`rank-${rank}`);
+      setFeedback(`${rank} cannot fit there. The next lens must be ${nextRank}: classification moves from broad groups to more specific groups.`);
+      return;
+    }
+    audio.play("success"); setWrongChoice(null); setBuiltRanks((value) => [...value, rank]);
+    setFeedback(rank === "species" ? "All seven ranks are nested. Now trace the kangaroo through the actual groups." : `${rank} locked. The next lens narrows the group further.`);
   };
 
+  const choosePath = (rank: TaxonomicRank, choice: string) => {
+    if (!taxonomyPathChoiceIsCorrect(rank, choice)) {
+      audio.play("wrong"); setWrongChoice(`path-${choice}`);
+      const cue = pathStep?.choices.find((item) => item.value === choice)?.cue;
+      setFeedback(`${choice} closes the target route. ${cue ?? "Choose the sourced value for this rank."}`);
+      return;
+    }
+    audio.play(rank === "species" ? "unlock" : "success"); setWrongChoice(null); setBuiltPath((value) => [...value, rank]);
+    const cue = pathStep?.choices.find((item) => item.value === choice)?.cue;
+    setFeedback(rank === "species" ? "The seven-rank path is complete. One naming convention remains." : `${choice} opened. ${cue ?? "The target stays on the sourced path."}`);
+  };
+
+  const chooseNameToken = (tokenId: TaxonomyNameTokenId) => {
+    const slot = nameParts.length === 0 ? "genus" : "epithet";
+    if (!taxonomyNameTokenIsCorrect(slot, tokenId)) {
+      audio.play("wrong"); setWrongChoice(`name-${tokenId}`);
+      const message = tokenId === "common-name"
+        ? "A common name is not a binomial. Use the genus and specific epithet."
+        : tokenId === "lowercase-genus"
+          ? "The genus starts with an uppercase letter."
+          : tokenId === "uppercase-epithet"
+            ? "The specific epithet stays lowercase."
+            : slot === "genus"
+              ? "The genus is the first word of a binomial."
+              : "The specific epithet is the second word of this binomial.";
+      setFeedback(message);
+      return;
+    }
+    audio.play("success"); setWrongChoice(null); setNameParts((value) => [...value, tokenId]);
+    setFeedback(slot === "genus" ? "Genus locked: Macropus. Add the lowercase specific epithet." : "Both words are correctly ordered and cased. Stamp the accepted name.");
+  };
+
+  const complete = () => { audio.play("completion"); setPhase("complete"); setFeedback("Accepted identity stamped."); };
+  const phaseNumber = phase === "ranks" ? 1 : phase === "path" ? 2 : 3;
+  const pathRankIndex = builtPath.length;
+
   return (
-    <div className="living-game taxonomy-tower-game">
-      <RoundHeader current={built.length} total={TAXONOMY_RANKS.length + 1} completed={built.length} />
-      <article className="game-case-card"><p className="eyebrow">Target animal</p><h2>{TAXONOMY_TARGET.commonName}</h2></article>
-      <ol className="taxonomy-tower" aria-label="Built taxonomy ranks">
-        {built.map((rank) => <li key={rank}><strong>{rank}</strong><span>{TAXONOMY_TARGET.rankPath[rank]}</span></li>)}
+    <section className="taxonomy-game" data-phase={phase}>
+      <header className="taxonomy-console-header">
+        <div><p className="eyebrow">Taxonomy lens online</p><h2>Classify the eastern grey kangaroo</h2></div>
+        <div className="taxonomy-console-tools"><GameSoundToggle code="3.1.3" muted={audio.muted} onToggle={audio.toggleMuted} /><div className="taxonomy-system-meter" aria-label={`Phase ${phaseNumber} of 3`}><strong>{phaseNumber}<span>/3</span></strong><small>{phase === "ranks" ? "rank lens" : phase === "path" ? "taxon path" : "binomial"}</small></div></div>
+      </header>
+
+      <ol className="taxonomy-phase-track" aria-label="Taxonomy game phases">
+        {["Rank lens", "Classification path", "Binomial forge"].map((label, index) => <li key={label} data-current={index + 1 === phaseNumber} data-complete={index + 1 < phaseNumber}><span>{index + 1}</span>{label}</li>)}
       </ol>
-      {built.length < TAXONOMY_RANKS.length ? (
-        <div className="game-choice-grid" role="group" aria-label="Choose the next rank">
-          {TAXONOMY_RANKS.filter((rank) => !built.includes(rank)).map((rank) => <button type="button" key={rank} onClick={() => chooseRank(rank)} data-control-id={`GAME-ACTION:3.1.3:rank-${rank}`}>{rank}</button>)}
+
+      {phase === "ranks" && <section className="taxonomy-rank-phase" aria-labelledby="taxonomy-rank-title">
+        <div className="taxonomy-specimen-deck" aria-label="Four sourced teaching specimens">
+          {TAXONOMY_SPECIMENS.map((specimen) => <article key={specimen.id} data-target={specimen.id === target.id || undefined}><TaxonomyPortrait specimen={specimen} /><span><strong>{specimen.name}</strong><small>{specimen.id === target.id ? "Target" : "Reference branch"}</small></span></article>)}
         </div>
-      ) : (
-        <div className="game-choice-grid" role="group" aria-label="Unlock the binomial name">
-          {[TAXONOMY_TARGET.specificEpithet, TAXONOMY_TARGET.acceptedScientificName, TAXONOMY_TARGET.commonName].map((name) => <button type="button" key={name} onClick={() => chooseName(name)} data-control-id={`GAME-ACTION:3.1.3:name-${name.toLowerCase().replaceAll(" ", "-")}`}>{name}</button>)}
+        <div className="taxonomy-rank-workbench">
+          <div><p className="eyebrow">Nested rank lens</p><h3 id="taxonomy-rank-title">Fit broad → specific</h3><p>Each rank must sit inside the broader group before it.</p></div>
+          <ol className="taxonomy-nest" aria-label="Nested taxonomy rank lens">
+            {TAXONOMY_RANKS.map((rank, index) => <li key={rank} data-built={builtRanks.includes(rank)} data-next={index === builtRanks.length} style={{ "--taxonomy-depth": index } as CSSProperties}><span>{index + 1}</span><strong>{builtRanks.includes(rank) ? rank : index === builtRanks.length ? "next rank" : "locked"}</strong></li>)}
+          </ol>
+          {builtRanks.length < TAXONOMY_RANKS.length ? <fieldset className="taxonomy-token-bank"><legend>Choose the next rank</legend>{TAXONOMY_RANK_BANK.filter((rank) => !builtRanks.includes(rank)).map((rank) => <button type="button" key={rank} data-wrong={wrongChoice === `rank-${rank}`} onClick={() => chooseRank(rank)} data-control-id={`GAME-ACTION:3.1.3:rank-${rank}`}><span aria-hidden="true">{TAXONOMY_RANKS.indexOf(rank) + 1}</span><strong>{rank}</strong></button>)}</fieldset> : <button className="button button-primary taxonomy-advance" type="button" onClick={() => { audio.play("unlock"); setPhase("path"); setFeedback("Trace the target through the sourced taxon values."); }} data-control-id="GAME-ACTION:3.1.3:start-path">Trace the kangaroo path</button>}
         </div>
-      )}
-      <Feedback message={feedback} />
-    </div>
+      </section>}
+
+      {phase === "path" && <section className="taxonomy-path-phase" aria-labelledby="taxonomy-path-title">
+        <div className="taxonomy-branch-board">
+          <div><p className="eyebrow">Grouping consequence</p><h3 id="taxonomy-path-title">Watch nearby animals branch away</h3></div>
+          <div className="taxonomy-branch-strip">
+            {TAXONOMY_SPECIMENS.map((specimen) => {
+              const branched = specimen.branchesAfter === "class" ? pathRankIndex >= 3 : specimen.branchesAfter === "family" ? pathRankIndex >= 5 : false;
+              return <article key={specimen.id} data-target={specimen.id === target.id || undefined} data-branched={branched || undefined}><TaxonomyPortrait specimen={specimen} compact branched={branched} /><span><strong>{specimen.name}</strong><small>{branched ? `branched at ${specimen.branchesAfter}` : specimen.id === target.id ? "target path" : "still grouped"}</small></span></article>;
+            })}
+          </div>
+        </div>
+        <div className="taxonomy-route-layout">
+          <ol className="taxonomy-route" aria-label="Eastern grey kangaroo classification path">
+            {TAXONOMY_PATH_STEPS.map((step, index) => <li key={step.rank} data-complete={index < builtPath.length} data-current={index === builtPath.length}><span>{index + 1}</span><div><strong>{step.rank}</strong><small>{index < builtPath.length ? step.correctValue : index === builtPath.length ? "open gate" : "locked"}</small></div></li>)}
+          </ol>
+          <div className="taxonomy-gate-console">
+            <div className="taxonomy-target-card"><TaxonomyPortrait specimen={target} /><span><small>Target specimen</small><strong>{target.name}</strong></span></div>
+            {pathStep ? <><p className="eyebrow">{pathStep.rank} gate</p><h3>{pathStep.prompt}</h3><div className="taxonomy-path-choices" role="group" aria-label={`Choose the ${pathStep.rank} value`}>{pathStep.choices.map((choice) => <button type="button" key={choice.value} data-wrong={wrongChoice === `path-${choice.value}`} onClick={() => choosePath(pathStep.rank, choice.value)} data-control-id={`GAME-ACTION:3.1.3:path-${pathStep.rank}-${choice.value.toLowerCase().replaceAll(/[^a-z0-9]+/g, "-")}`}><span aria-hidden="true"><i /></span><strong className={pathStep.rank === "species" ? "scientific-name" : undefined}>{choice.value}</strong></button>)}</div></> : <div className="taxonomy-path-ready"><span aria-hidden="true">✓</span><div><strong>Seven-rank path complete</strong><small>Now apply the binomial naming convention.</small></div><button className="button button-primary" type="button" onClick={() => { audio.play("unlock"); setPhase("name"); setFeedback("Forge the name: genus first, specific epithet second."); }} data-control-id="GAME-ACTION:3.1.3:start-name">Open binomial forge</button></div>}
+          </div>
+        </div>
+      </section>}
+
+      {phase === "name" && <section className="taxonomy-name-phase" aria-labelledby="taxonomy-name-title">
+        <div className="taxonomy-name-specimen"><TaxonomyPortrait specimen={target} /><span className="taxonomy-name-orbits" aria-hidden="true"><i /><i /><i /></span></div>
+        <div className="taxonomy-name-console"><p className="eyebrow">Binomial forge</p><h3 id="taxonomy-name-title">Build the accepted two-word name</h3><p>Genus first with an uppercase initial. Specific epithet second and lowercase. Scientific names are shown in italics.</p>
+          <div className="taxonomy-name-slots" aria-label="Scientific name slots"><span data-filled={nameParts.includes("genus")}><small>Genus</small><strong>{nameParts.includes("genus") ? "Macropus" : "?"}</strong></span><i aria-hidden="true">+</i><span data-filled={nameParts.includes("epithet")}><small>specific epithet</small><strong>{nameParts.includes("epithet") ? "giganteus" : "?"}</strong></span></div>
+          <div className="taxonomy-name-bank" role="group" aria-label={`Choose the ${nameParts.length === 0 ? "genus" : "specific epithet"}`}>{TAXONOMY_NAME_TOKENS.filter((token) => !nameParts.includes(token.id)).map((token) => <button type="button" key={token.id} data-wrong={wrongChoice === `name-${token.id}`} onClick={() => chooseNameToken(token.id)} data-control-id={`GAME-ACTION:3.1.3:name-${token.id}`}><strong>{token.label}</strong></button>)}</div>
+          {nameParts.length === 2 && <button className="button button-primary taxonomy-stamp" type="button" onClick={complete} data-control-id="GAME-ACTION:3.1.3:stamp-name">Stamp <i>{TAXONOMY_TARGET.acceptedScientificName}</i></button>}
+        </div>
+      </section>}
+
+      {phase === "complete" && <section className="taxonomy-completion" role="status">
+        <div className="taxonomy-completion-identity"><TaxonomyPortrait specimen={target} /><span><small>Accepted identity</small><strong>{target.name}</strong><i>{TAXONOMY_TARGET.acceptedScientificName}</i></span></div>
+        <div className="taxonomy-completion-copy"><p className="eyebrow">Classification path complete</p><h3>Seven nested ranks. One precise species name.</h3><ol aria-label="Completed seven-rank classification">{TAXONOMY_PATH_STEPS.map((step) => <li key={step.rank}><span>{step.rank}</span><strong className={step.rank === "species" ? "scientific-name" : undefined}>{step.correctValue}</strong></li>)}</ol><p className="taxonomy-snapshot-note">This is a dated teaching snapshot. Intermediate ranks are omitted and taxonomy can be revised.</p><button className="button button-primary" type="button" onClick={replay} data-control-id="GAME-REPLAY:3.1.3">Rebuild the taxonomy lens</button></div>
+      </section>}
+
+      <p className="taxonomy-feedback" role="status" aria-live="polite" aria-atomic="true" data-error={Boolean(wrongChoice)} data-success={phase === "complete"}>{feedback}</p>
+      {phase !== "complete" && <button className="taxonomy-reset" type="button" onClick={replay} data-control-id="GAME-REPLAY:3.1.3">Reset taxonomy lens</button>}
+    </section>
   );
 }
 

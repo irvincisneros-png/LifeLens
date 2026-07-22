@@ -1,7 +1,13 @@
 import Link from "next/link";
 import { releasedOutcomeCatalogue } from "@/src/outcomes/catalogue";
 
-const READY_OUTCOMES = new Set(["3.1.1", "3.1.2"]);
+const READY_OUTCOMES = new Set(["3.1.1", "3.1.2", "3.1.3"]);
+
+const READY_VISUALS: Readonly<Record<string, Readonly<{ kind: string; tokens: readonly string[] }>>> = {
+  "3.1.1": { kind: "mrs-gren", tokens: "MRS GREN".split("") },
+  "3.1.2": { kind: "classification", tokens: ["A", "P", "F", "P"] },
+  "3.1.3": { kind: "taxonomy", tokens: ["K", "P", "C", "O", "F", "G", "S"] },
+};
 
 const catalogueGroups = [
   {
@@ -33,13 +39,13 @@ export function GameLobby() {
       <header className="game-lobby-intro">
         <div className="game-lobby-intro-copy">
           <p className="eyebrow">Outcome mini-games · no login</p>
-          <h1 tabIndex={-1} data-route-heading>Two games are ready. More are on the way.</h1>
-          <p>Power MRS GREN, then restore the Biodiversity Archive. The remaining outcome games stay visible while they are being developed.</p>
+          <h1 tabIndex={-1} data-route-heading>Three games are ready. More are on the way.</h1>
+          <p>Power MRS GREN, restore the Biodiversity Archive, then build a complete taxonomy. The remaining outcome games stay visible while they are being developed.</p>
         </div>
         <aside className="game-lobby-release-panel" aria-label="Mini-game release status">
-          <div className="game-lobby-release-count"><strong>2</strong><span>ready now</span></div>
+          <div className="game-lobby-release-count"><strong>3</strong><span>ready now</span></div>
           <div className="game-lobby-release-track" aria-hidden="true"><span /></div>
-          <p><strong>16 in development</strong><br />Every outcome keeps its place in the catalogue.</p>
+          <p><strong>15 in development</strong><br />Every outcome keeps its place in the catalogue.</p>
         </aside>
       </header>
 
@@ -57,6 +63,7 @@ export function GameLobby() {
             <div className="game-lobby-grid">
               {games.map((game) => {
                 const isReady = READY_OUTCOMES.has(game.code);
+                const readyVisual = READY_VISUALS[game.code];
                 const titleId = `game-title-${game.code.replaceAll(".", "-")}`;
                 const statusId = `game-status-${game.code.replaceAll(".", "-")}`;
 
@@ -78,8 +85,8 @@ export function GameLobby() {
 
                     {isReady ? (
                       <div className="game-launch-ready">
-                        <div className="game-ready-visual" data-ready-visual={game.code === "3.1.1" ? "mrs-gren" : "classification"} aria-hidden="true">
-                          {(game.code === "3.1.1" ? "MRS GREN".split("") : ["A", "P", "F", "P"]).map((letter, index) => letter === " "
+                        <div className="game-ready-visual" data-ready-visual={readyVisual?.kind} aria-hidden="true">
+                          {(readyVisual?.tokens ?? []).map((letter, index) => letter === " "
                             ? <span className="game-ready-gap" key={`gap-${index}`} />
                             : <span key={`${letter}-${index}`}>{letter}</span>)}
                         </div>
