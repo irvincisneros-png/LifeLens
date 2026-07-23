@@ -42,6 +42,8 @@ test("3.1.2 teaches classification through candy, buttons and everyday living th
   await expect(page.getByRole("region", { name: "Full syllabus outcome 3.1.2" })).toContainText("Discuss the role and importance of classification in ordering and organising the diversity of life on Earth");
   await expect(page.locator(".sorting-game")).toHaveAttribute("data-phase", "candy");
   await expect(page.locator(".candy-conveyor .candy-visual")).toHaveCount(12);
+  await expect(page.locator('.candy-conveyor .candy-visual[data-candy="jumbo-lollipop"]')).toHaveCount(1);
+  await expect(page.locator('.candy-conveyor .candy-visual[data-candy="liquorice-stick"]')).toHaveCount(1);
   await expect(page.locator(".drag-piece")).toHaveCount(6);
   await expect(page.locator(".drop-zone")).toHaveCount(2);
   await expect(page.locator(".sorting-card-actions")).toHaveCount(0);
@@ -69,6 +71,9 @@ test("3.1.2 teaches classification through candy, buttons and everyday living th
 
   await expect(page.locator(".sorting-game")).toHaveAttribute("data-phase", "living");
   await expect(page.getByText("Sort by size compared with a school backpack.")).toBeVisible();
+  await expect(page.locator(".drag-piece .living-visual")).toHaveCount(6);
+  await expect(page.locator('.living-visual[data-specimen="kookaburra"]')).toHaveCount(1);
+  await expect(page.locator(".living-symbol")).toHaveCount(0);
   await completeLivingStage(page);
   await expect(page.locator(".sorting-game")).toHaveAttribute("data-phase", "why");
 

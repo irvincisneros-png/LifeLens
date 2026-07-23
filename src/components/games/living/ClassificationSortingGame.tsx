@@ -68,12 +68,22 @@ function CandyVisual({ id }: Readonly<{ id: CandyId }>) {
   return (
     <span
       className="candy-visual"
+      data-candy={candy.id}
       data-colour={candy.colour}
       data-size={candy.size}
       data-shape={candy.shape}
       aria-hidden="true"
     >
-      <i>{candy.symbol}</i>
+      <i className="candy-core" />
+      <i className="candy-detail" />
+    </span>
+  );
+}
+
+function LivingVisual({ id }: Readonly<{ id: LivingSortSpecimenId }>) {
+  return (
+    <span className="living-visual" data-specimen={id} aria-hidden="true">
+      <i />
     </span>
   );
 }
@@ -638,7 +648,7 @@ export function ClassificationSortingGame() {
                 id: specimen.id,
                 name: specimen.name,
                 fact: roundItem.fact,
-                visual: <span className="living-symbol" aria-hidden="true">{specimen.symbol}</span>,
+                visual: <LivingVisual id={specimen.id} />,
               };
             })}
             onDrop={(itemId, groupId) => sortLiving(itemId as LivingSortSpecimenId, groupId as LivingSortGroupId)}
