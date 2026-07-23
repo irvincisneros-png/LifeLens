@@ -5,7 +5,7 @@ const READY_OUTCOMES = new Set(["3.1.1", "3.1.2", "3.1.3"]);
 
 const READY_VISUALS: Readonly<Record<string, Readonly<{ kind: string; tokens: readonly string[] }>>> = {
   "3.1.1": { kind: "mrs-gren", tokens: "MRS GREN".split("") },
-  "3.1.2": { kind: "classification", tokens: ["A", "P", "F", "P"] },
+  "3.1.2": { kind: "classification", tokens: ["🍬", "◉", "🌱"] },
   "3.1.3": { kind: "taxonomy", tokens: ["K", "P", "C", "O", "F", "G", "S"] },
 };
 
@@ -40,7 +40,7 @@ export function GameLobby() {
         <div className="game-lobby-intro-copy">
           <p className="eyebrow">Outcome mini-games · no login</p>
           <h1 tabIndex={-1} data-route-heading>Three games are ready. More are on the way.</h1>
-          <p>Power MRS GREN, restore the Biodiversity Archive, then build a complete taxonomy. The remaining outcome games stay visible while they are being developed.</p>
+          <p>Power MRS GREN, learn how classification works in Sort It Out, then build a complete taxonomy. The remaining outcome games stay visible while they are being developed.</p>
         </div>
         <aside className="game-lobby-release-panel" aria-label="Mini-game release status">
           <div className="game-lobby-release-count"><strong>3</strong><span>ready now</span></div>

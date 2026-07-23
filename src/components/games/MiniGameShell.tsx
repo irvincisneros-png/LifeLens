@@ -4,7 +4,7 @@ import type { ReleasedOutcome } from "@/src/outcomes/catalogue";
 
 const MINI_GAME_HOOKS: Partial<Readonly<Record<ReleasedOutcome["code"], string>>> = {
   "3.1.1": "Seven life processes. Fifteen organism examples. Power the full MRS GREN chain.",
-  "3.1.2": "Twelve specimens. Four archive systems. Turn biodiversity chaos into a shared classification.",
+  "3.1.2": "Candy, buttons and familiar living things. Discover how a clear sorting rule turns a mixed collection into useful groups.",
   "3.1.3": "Seven nested ranks. Four detailed animals. Forge one precise scientific identity.",
 };
 

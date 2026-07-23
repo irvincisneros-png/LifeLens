@@ -2,6 +2,12 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { LivingWorldGame } from "@/src/components/games/living/LivingWorldGame";
+import {
+  CANDY_ASSORTMENT,
+  CANDY_SORT_ROUNDS,
+  CLASSIFICATION_GAME_BENEFITS,
+  LIVING_SORT_ROUNDS,
+} from "@/src/games/living/outcome-games-living";
 
 async function press(user: ReturnType<typeof userEvent.setup>, name: string | RegExp) {
   const button = screen.getByRole("button", { name });
@@ -62,37 +68,47 @@ describe("LivingWorldGame keyboard play paths", () => {
     window.localStorage.clear();
   });
 
-  it("orders twelve visual specimens, identifies, compares and communicates a shared record", async () => {
+  it("moves from directed candy sorts to student-chosen button and living-thing criteria", async () => {
     const user = userEvent.setup();
-    render(<LivingWorldGame code="3.1.2" />);
+    const { container } = render(<LivingWorldGame code="3.1.2" />);
+    const clickControl = async (id: string) => {
+      const control = container.querySelector<HTMLElement>(`[data-control-id="${id}"]`);
+      expect(control).not.toBeNull();
+      await user.click(control!);
+    };
 
-    await press(user, /Laughing kookaburra/);
-    await press(user, "Place selected specimen in Fungi");
-    expect(screen.getByText(/conflicts with the record/i)).toBeInTheDocument();
+    await clickControl("GAME-ACTION:3.1.2:candy-size-mini-mint-large");
+    expect(screen.getByText(/sorting rule did/i)).toBeInTheDocument();
 
-    const groups = [
-      ["Animals", [/Laughing kookaburra/, /Common wombat/, /Eastern blue-tongue lizard/]],
-      ["Plants", [/Sunflower/, /Bird’s-nest fern/, /Sphagnum moss/]],
-      ["Fungi", [/Oyster mushroom/, /Bracket fungus/, /Bread mould/]],
-      ["Protists", [/Paramecium/, /Euglena/, /Freshwater diatoms/]],
-    ] as const;
-    for (const [group, specimens] of groups) {
-      for (const specimen of specimens) {
-        await press(user, specimen);
-        await press(user, `Place selected specimen in ${group}`);
+    for (const round of CANDY_SORT_ROUNDS) {
+      for (const id of round.itemIds) {
+        const candy = CANDY_ASSORTMENT.find((item) => item.id === id)!;
+        await clickControl(`GAME-ACTION:3.1.2:candy-${round.id}-${id}-${candy[round.id]}`);
       }
+      await clickControl(`GAME-ACTION:3.1.2:candy-next-${round.id}`);
     }
 
-    await press(user, "Open identification scanner");
-    await press(user, /Paramecium/);
-    await press(user, /Sunflower makes sugars using light/);
-    await press(user, "Eastern blue-tongue lizard");
-    await press(user, "Animals section");
-    await press(user, /scales · four limbs · ingests food/);
-    await press(user, "Transmit shared record");
+    for (const rule of ["colour", "shape", "holes"]) {
+      await clickControl(`GAME-ACTION:3.1.2:button-rule-${rule}`);
+    }
+    await clickControl("GAME-ACTION:3.1.2:button-check");
 
-    expect(screen.getByRole("heading", { name: /Chaos became a shared system/i })).toBeInTheDocument();
-    expect(document.querySelectorAll(".archive-completion-wall .archive-portrait")).toHaveLength(12);
+    for (const round of LIVING_SORT_ROUNDS) {
+      if (round.id !== "size") await clickControl(`GAME-ACTION:3.1.2:living-rule-${round.id}`);
+      for (const item of round.items) {
+        await clickControl(`GAME-ACTION:3.1.2:living-${round.id}-${item.id}-${item.answer}`);
+      }
+      await clickControl(`GAME-ACTION:3.1.2:living-next-${round.id}`);
+    }
+
+    for (const benefit of CLASSIFICATION_GAME_BENEFITS.filter((item) => item.correct)) {
+      await clickControl(`GAME-ACTION:3.1.2:benefit-${benefit.id}`);
+    }
+    await clickControl("GAME-ACTION:3.1.2:benefits-check");
+
+    expect(screen.getByRole("heading", { name: /One collection. Many useful lenses/i })).toBeInTheDocument();
+    expect(screen.getByText(/order and organise the diversity of life/i)).toBeInTheDocument();
+    expect(container).not.toHaveTextContent(/Animals section|Plants section|Fungi section|Protists|Paramecium/i);
   });
 
   it("keeps Living World progress in place after an unsupported action", async () => {

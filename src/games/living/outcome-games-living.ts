@@ -255,97 +255,208 @@ export function curatorHandoverIsClear(choice: CuratorHandoverId): boolean {
 }
 
 /**
- * Visual teaching collection for outcome 3.1.2. These are deliberately
- * labelled archive sections rather than formal taxonomic ranks: the game is
- * about the value of a shared organising system, while 3.1.3 introduces the
- * formal hierarchy and binomial conventions.
+ * Outcome 3.1.2 begins with familiar, non-biological collections so students
+ * learn the act of classification before formal organism groups are taught in
+ * 3.1.3. Every answer is grounded in a visible label or supplied fact.
  */
-export const BIODIVERSITY_ARCHIVE_GROUPS = [
-  { id: "animal", label: "Animals", icon: "paw", cue: "Multicellular consumers" },
-  { id: "plant", label: "Plants", icon: "leaf", cue: "Photosynthetic organisms" },
-  { id: "fungus", label: "Fungi", icon: "hypha", cue: "Absorptive feeders" },
-  { id: "protist", label: "Protists", icon: "cell", cue: "Mostly microscopic eukaryotes" },
+export const CANDY_ASSORTMENT = [
+  { id: "mini-mint", name: "Mini mint", symbol: "●", colour: "green", size: "small", shape: "round", taste: "sweet" },
+  { id: "jumbo-lollipop", name: "Jumbo lollipop", symbol: "●", colour: "red", size: "large", shape: "round", taste: "sweet" },
+  { id: "sour-strap", name: "Lemon sour strap", symbol: "▬", colour: "yellow", size: "large", shape: "long", taste: "sour" },
+  { id: "gummy-ring", name: "Grape gummy ring", symbol: "◉", colour: "purple", size: "small", shape: "ring", taste: "sweet" },
+  { id: "lemon-drop", name: "Lemon drop", symbol: "●", colour: "yellow", size: "small", shape: "round", taste: "sour" },
+  { id: "cola-bottle", name: "Cola bottle", symbol: "▮", colour: "brown", size: "large", shape: "long", taste: "sweet" },
+  { id: "raspberry-chew", name: "Raspberry chew", symbol: "●", colour: "red", size: "small", shape: "round", taste: "sweet" },
+  { id: "apple-rope", name: "Sour apple rope", symbol: "▬", colour: "green", size: "large", shape: "long", taste: "sour" },
+  { id: "marshmallow", name: "Jumbo marshmallow", symbol: "●", colour: "white", size: "large", shape: "round", taste: "sweet" },
+  { id: "choc-button", name: "Chocolate button", symbol: "●", colour: "brown", size: "small", shape: "round", taste: "sweet" },
+  { id: "peach-ring", name: "Sour peach ring", symbol: "◉", colour: "orange", size: "large", shape: "ring", taste: "sour" },
+  { id: "liquorice-stick", name: "Liquorice stick", symbol: "▬", colour: "black", size: "large", shape: "long", taste: "sweet" },
 ] as const;
 
-export type BiodiversityArchiveGroupId = (typeof BIODIVERSITY_ARCHIVE_GROUPS)[number]["id"];
+export type CandyId = (typeof CANDY_ASSORTMENT)[number]["id"];
 
-export const BIODIVERSITY_ARCHIVE_SPECIMENS = [
-  { id: "kookaburra", name: "Laughing kookaburra", group: "animal", atlasIndex: 0, evidence: "feathers · beak · ingests food" },
-  { id: "wombat", name: "Common wombat", group: "animal", atlasIndex: 1, evidence: "fur · four limbs · ingests food" },
-  { id: "blue-tongue", name: "Eastern blue-tongue lizard", group: "animal", atlasIndex: 2, evidence: "scales · four limbs · ingests food" },
-  { id: "sunflower", name: "Sunflower", group: "plant", atlasIndex: 3, evidence: "leaves · chlorophyll · makes sugars using light" },
-  { id: "birds-nest-fern", name: "Bird’s-nest fern", group: "plant", atlasIndex: 4, evidence: "fronds · chlorophyll · spores" },
-  { id: "sphagnum", name: "Sphagnum moss", group: "plant", atlasIndex: 5, evidence: "leaf-like structures · chlorophyll · spores" },
-  { id: "oyster-mushroom", name: "Oyster mushroom", group: "fungus", atlasIndex: 6, evidence: "gills · hyphae · absorbs nutrients" },
-  { id: "bracket-fungus", name: "Bracket fungus", group: "fungus", atlasIndex: 7, evidence: "pores · hyphae · absorbs nutrients" },
-  { id: "bread-mould", name: "Bread mould", group: "fungus", atlasIndex: 8, evidence: "hyphae · sporangia · absorbs nutrients" },
-  { id: "paramecium", name: "Paramecium", group: "protist", atlasIndex: 9, evidence: "one cell · cilia · microscopic" },
-  { id: "euglena", name: "Euglena", group: "protist", atlasIndex: 10, evidence: "one cell · flagellum · microscopic" },
-  { id: "diatoms", name: "Freshwater diatoms", group: "protist", atlasIndex: 11, evidence: "single cells · silica walls · microscopic" },
-] as const satisfies readonly Readonly<{
-  id: string;
-  name: string;
-  group: BiodiversityArchiveGroupId;
-  atlasIndex: number;
-  evidence: string;
-}>[];
+export const CANDY_SORT_ROUNDS = [
+  {
+    id: "size",
+    label: "Size",
+    directive: "Sort these candies by size.",
+    question: "Is each candy labelled small or large?",
+    groups: [{ id: "small", label: "Small" }, { id: "large", label: "Large" }],
+    itemIds: ["mini-mint", "jumbo-lollipop", "lemon-drop", "marshmallow", "choc-button", "liquorice-stick"],
+  },
+  {
+    id: "colour",
+    label: "Colour",
+    directive: "Now sort by colour.",
+    question: "Use only the colour you can see.",
+    groups: [{ id: "red", label: "Red" }, { id: "yellow", label: "Yellow" }, { id: "green", label: "Green" }],
+    itemIds: ["jumbo-lollipop", "raspberry-chew", "sour-strap", "lemon-drop", "mini-mint", "apple-rope"],
+  },
+  {
+    id: "shape",
+    label: "Shape",
+    directive: "Change the rule: sort by shape.",
+    question: "Place each candy with the round, long or ring shapes.",
+    groups: [{ id: "round", label: "Round" }, { id: "long", label: "Long" }, { id: "ring", label: "Ring" }],
+    itemIds: ["jumbo-lollipop", "lemon-drop", "sour-strap", "apple-rope", "gummy-ring", "peach-ring"],
+  },
+  {
+    id: "taste",
+    label: "Taste",
+    directive: "One last change: sort by taste.",
+    question: "Use the sour or sweet label on each candy card.",
+    groups: [{ id: "sour", label: "Sour" }, { id: "sweet", label: "Sweet" }],
+    itemIds: ["sour-strap", "lemon-drop", "apple-rope", "peach-ring", "marshmallow", "choc-button"],
+  },
+] as const;
 
-export type BiodiversityArchiveSpecimen = (typeof BIODIVERSITY_ARCHIVE_SPECIMENS)[number];
-export type BiodiversityArchiveSpecimenId = BiodiversityArchiveSpecimen["id"];
+export type CandySortRoundId = (typeof CANDY_SORT_ROUNDS)[number]["id"];
+export type CandySortGroupId = (typeof CANDY_SORT_ROUNDS)[number]["groups"][number]["id"];
 
-export function biodiversityArchiveChoiceIsCorrect(
-  specimenId: BiodiversityArchiveSpecimenId,
-  groupId: BiodiversityArchiveGroupId,
+export function candySortChoiceIsCorrect(
+  roundId: CandySortRoundId,
+  candyId: CandyId,
+  groupId: CandySortGroupId,
 ): boolean {
-  return BIODIVERSITY_ARCHIVE_SPECIMENS.find((specimen) => specimen.id === specimenId)?.group === groupId;
+  const candy = CANDY_ASSORTMENT.find((item) => item.id === candyId);
+  return candy?.[roundId] === groupId;
 }
 
-export const BIODIVERSITY_IDENTIFICATION_MISSION = {
-  targetId: "paramecium" as const satisfies BiodiversityArchiveSpecimenId,
-  title: "Find the one-celled swimmer",
-  clue: "one cell · covered in cilia · microscopic",
-};
-
-export const BIODIVERSITY_COMPARE_CHOICES = [
-  { id: "nutrition-route", label: "Sunflower makes sugars using light; bracket fungus absorbs nutrients.", icon: "light-vs-absorb" },
-  { id: "both-stationary", label: "Both usually stay fixed in one place.", icon: "anchor" },
-  { id: "same-colour", label: "Both can look brown in a photograph.", icon: "colour" },
+export const BUTTON_ASSORTMENT = [
+  { id: "red-round-2", colour: "red", size: "small", shape: "round", holes: "2", material: "plastic" },
+  { id: "blue-square-4", colour: "blue", size: "large", shape: "square", holes: "4", material: "plastic" },
+  { id: "green-round-4", colour: "green", size: "large", shape: "round", holes: "4", material: "wood" },
+  { id: "yellow-star-2", colour: "yellow", size: "small", shape: "star", holes: "2", material: "plastic" },
+  { id: "red-square-4", colour: "red", size: "large", shape: "square", holes: "4", material: "wood" },
+  { id: "blue-round-2", colour: "blue", size: "small", shape: "round", holes: "2", material: "metal" },
+  { id: "green-star-2", colour: "green", size: "small", shape: "star", holes: "2", material: "plastic" },
+  { id: "yellow-round-4", colour: "yellow", size: "large", shape: "round", holes: "4", material: "metal" },
+  { id: "red-star-4", colour: "red", size: "small", shape: "star", holes: "4", material: "plastic" },
+  { id: "blue-square-2", colour: "blue", size: "large", shape: "square", holes: "2", material: "wood" },
 ] as const;
 
-export type BiodiversityCompareChoiceId = (typeof BIODIVERSITY_COMPARE_CHOICES)[number]["id"];
+export const BUTTON_SORT_CRITERIA = [
+  { id: "colour", label: "Colour", useful: true, example: "red / blue / green / yellow" },
+  { id: "size", label: "Size", useful: true, example: "small / large" },
+  { id: "shape", label: "Shape", useful: true, example: "round / square / star" },
+  { id: "holes", label: "Number of holes", useful: true, example: "two / four" },
+  { id: "material", label: "Material", useful: true, example: "plastic / wood / metal" },
+  { id: "owner", label: "Previous owner", useful: false, example: "not shown by the buttons" },
+  { id: "luck", label: "How lucky it is", useful: false, example: "not an observable characteristic" },
+] as const;
 
-export function biodiversityCompareChoiceIsCorrect(choiceId: BiodiversityCompareChoiceId): boolean {
-  return choiceId === "nutrition-route";
+export type ButtonCriterionId = (typeof BUTTON_SORT_CRITERIA)[number]["id"];
+
+export function buttonCriteriaAreUseful(selected: readonly ButtonCriterionId[]): boolean {
+  const unique = new Set(selected);
+  return unique.size >= 3
+    && [...unique].every((id) => BUTTON_SORT_CRITERIA.find((criterion) => criterion.id === id)?.useful === true);
 }
 
-export const BIODIVERSITY_HANDOVER_CHOICES = {
-  name: [
-    { id: "shared-name", label: "Eastern blue-tongue lizard" },
-    { id: "nickname", label: "Bluey" },
-    { id: "vague-name", label: "The scaly one" },
-  ],
-  section: [
-    { id: "animals", label: "Animals section" },
-    { id: "plants", label: "Plants section" },
-    { id: "fungi", label: "Fungi section" },
-  ],
-  evidence: [
-    { id: "recorded-features", label: "scales · four limbs · ingests food" },
-    { id: "outside", label: "found outside" },
-    { id: "looks-old", label: "looks old" },
-  ],
-} as const;
+export const LIVING_SORT_SPECIMENS = [
+  { id: "ant", name: "Ant", symbol: "🐜" },
+  { id: "dog", name: "Dog", symbol: "🐕" },
+  { id: "cow", name: "Cow", symbol: "🐄" },
+  { id: "frog", name: "Frog", symbol: "🐸" },
+  { id: "goldfish", name: "Goldfish", symbol: "🐟" },
+  { id: "duck", name: "Duck", symbol: "🦆" },
+  { id: "snake", name: "Snake", symbol: "🐍" },
+  { id: "snail", name: "Garden snail", symbol: "🐌" },
+  { id: "kookaburra", name: "Kookaburra", symbol: "🐦" },
+  { id: "sunflower", name: "Sunflower", symbol: "🌻" },
+  { id: "gum-tree", name: "Gum tree", symbol: "🌳" },
+  { id: "mushroom", name: "Mushroom", symbol: "🍄" },
+] as const;
 
-export type BiodiversityHandoverSelection = Readonly<{
-  name?: (typeof BIODIVERSITY_HANDOVER_CHOICES.name)[number]["id"];
-  section?: (typeof BIODIVERSITY_HANDOVER_CHOICES.section)[number]["id"];
-  evidence?: (typeof BIODIVERSITY_HANDOVER_CHOICES.evidence)[number]["id"];
-}>;
+export type LivingSortSpecimenId = (typeof LIVING_SORT_SPECIMENS)[number]["id"];
 
-export function biodiversityHandoverIsClear(selection: BiodiversityHandoverSelection): boolean {
-  return selection.name === "shared-name"
-    && selection.section === "animals"
-    && selection.evidence === "recorded-features";
+export const LIVING_SORT_ROUNDS = [
+  {
+    id: "size",
+    label: "Size",
+    prompt: "Sort by size compared with a school backpack.",
+    groups: [{ id: "smaller", label: "Smaller than a backpack" }, { id: "larger", label: "Larger than a backpack" }],
+    items: [
+      { id: "ant", fact: "much smaller than a backpack", answer: "smaller" },
+      { id: "frog", fact: "smaller than a backpack", answer: "smaller" },
+      { id: "kookaburra", fact: "body smaller than a backpack", answer: "smaller" },
+      { id: "dog", fact: "body larger than a backpack", answer: "larger" },
+      { id: "cow", fact: "much larger than a backpack", answer: "larger" },
+      { id: "gum-tree", fact: "much larger than a backpack", answer: "larger" },
+    ],
+  },
+  {
+    id: "shape",
+    label: "Overall shape",
+    prompt: "Sort by the overall shape described on each card.",
+    groups: [{ id: "long", label: "Long and narrow" }, { id: "compact", label: "Rounded or compact" }, { id: "spreading", label: "Branched or spreading" }],
+    items: [
+      { id: "snake", fact: "long, narrow body", answer: "long" },
+      { id: "snail", fact: "rounded shell and compact body", answer: "compact" },
+      { id: "goldfish", fact: "compact, oval body", answer: "compact" },
+      { id: "mushroom", fact: "rounded cap", answer: "compact" },
+      { id: "sunflower", fact: "spreading leaves and branches", answer: "spreading" },
+      { id: "gum-tree", fact: "branched, spreading crown", answer: "spreading" },
+    ],
+  },
+  {
+    id: "habitat",
+    label: "Where it lives",
+    prompt: "Sort by the usual habitat stated on each card.",
+    groups: [{ id: "land", label: "Mostly land" }, { id: "water", label: "Mostly water" }, { id: "both", label: "Land and water" }],
+    items: [
+      { id: "dog", fact: "usually lives on land", answer: "land" },
+      { id: "cow", fact: "usually lives on land", answer: "land" },
+      { id: "goldfish", fact: "lives in freshwater", answer: "water" },
+      { id: "frog", fact: "uses land and freshwater", answer: "both" },
+      { id: "duck", fact: "uses land and water", answer: "both" },
+      { id: "sunflower", fact: "grows rooted on land", answer: "land" },
+    ],
+  },
+  {
+    id: "food",
+    label: "How it gets food",
+    prompt: "Sort by the food source stated on each card.",
+    groups: [{ id: "plant-food", label: "Gets food from plant material" }, { id: "animal-food", label: "Eats other animals" }, { id: "makes-food", label: "Makes sugars using light" }],
+    items: [
+      { id: "cow", fact: "eats grass and other plants", answer: "plant-food" },
+      { id: "snail", fact: "this garden snail eats leaves", answer: "plant-food" },
+      { id: "frog", fact: "eats insects and other small animals", answer: "animal-food" },
+      { id: "kookaburra", fact: "eats insects, worms and small animals", answer: "animal-food" },
+      { id: "sunflower", fact: "makes sugars using light", answer: "makes-food" },
+      { id: "gum-tree", fact: "makes sugars using light", answer: "makes-food" },
+    ],
+  },
+] as const;
+
+export type LivingSortRoundId = (typeof LIVING_SORT_ROUNDS)[number]["id"];
+export type LivingSortGroupId = (typeof LIVING_SORT_ROUNDS)[number]["groups"][number]["id"];
+
+export function livingSortChoiceIsCorrect(
+  roundId: LivingSortRoundId,
+  specimenId: LivingSortSpecimenId,
+  groupId: LivingSortGroupId,
+): boolean {
+  return LIVING_SORT_ROUNDS
+    .find((round) => round.id === roundId)
+    ?.items.find((item) => item.id === specimenId)?.answer === groupId;
+}
+
+export const CLASSIFICATION_GAME_BENEFITS = [
+  { id: "order", label: "Order and organise a large collection", correct: true },
+  { id: "identify", label: "Find and identify an item more efficiently", correct: true },
+  { id: "compare", label: "Compare similarities and differences", correct: true },
+  { id: "communicate", label: "Communicate the same grouping rule to other people", correct: true },
+  { id: "one-rule", label: "Prove there is only one possible useful sorting rule", correct: false },
+  { id: "fixed", label: "Keep every group permanently fixed, even when evidence changes", correct: false },
+] as const;
+
+export type ClassificationGameBenefitId = (typeof CLASSIFICATION_GAME_BENEFITS)[number]["id"];
+
+export function classificationBenefitsAreCorrect(selected: readonly ClassificationGameBenefitId[]): boolean {
+  const expected = CLASSIFICATION_GAME_BENEFITS.filter((item) => item.correct).map((item) => item.id);
+  return new Set(selected).size === expected.length && expected.every((id) => selected.includes(id));
 }
 
 export const TAXONOMY_TARGET = TAXA[0]!;
