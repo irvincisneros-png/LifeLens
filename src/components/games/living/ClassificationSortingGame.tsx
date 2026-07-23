@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { useGameAudio } from "@/src/audio/useGameAudio";
 import {
   BUTTON_ASSORTMENT,
@@ -78,6 +78,238 @@ function CandyVisual({ id }: Readonly<{ id: CandyId }>) {
   );
 }
 
+type DragSortItem = Readonly<{
+  id: string;
+  name: string;
+  fact: string;
+  visual: ReactNode;
+}>;
+
+type DragSortGroup = Readonly<{
+  id: string;
+  label: string;
+}>;
+
+type ActiveDrag = Readonly<{
+  itemId: string;
+  pointerId: number;
+  startX: number;
+  startY: number;
+  x: number;
+  y: number;
+}>;
+
+function DragSortBoard({
+  items,
+  groups,
+  assignments,
+  wrongId,
+  criterion,
+  controlPrefix,
+  kind,
+  onDrop,
+}: Readonly<{
+  items: readonly DragSortItem[];
+  groups: readonly DragSortGroup[];
+  assignments: Readonly<Partial<Record<string, string>>>;
+  wrongId: string | null;
+  criterion: string;
+  controlPrefix: string;
+  kind: "candy" | "living";
+  onDrop: (itemId: string, groupId: string) => boolean;
+}>) {
+  const [activeDrag, setActiveDrag] = useState<ActiveDrag | null>(null);
+  const [overGroup, setOverGroup] = useState<string | null>(null);
+  const [keyboardPicked, setKeyboardPicked] = useState<string | null>(null);
+  const [announcement, setAnnouncement] = useState("Drag a piece into a sorting group.");
+
+  const unsortedItems = items.filter((item) => !assignments[item.id]);
+  const groupAtPoint = (x: number, y: number) =>
+    document.elementFromPoint(x, y)?.closest<HTMLElement>("[data-drop-group]")?.dataset.dropGroup ?? null;
+
+  const finishDrop = (itemId: string, groupId: string) => {
+    const item = items.find((candidate) => candidate.id === itemId);
+    const group = groups.find((candidate) => candidate.id === groupId);
+    if (!item || !group) return;
+    const accepted = onDrop(itemId, groupId);
+    setAnnouncement(accepted
+      ? `${item.name} placed in ${group.label}.`
+      : `${item.name} does not match ${group.label} for the ${criterion.toLowerCase()} rule.`);
+  };
+
+  const startPointerDrag = (event: PointerEvent<HTMLElement>, item: DragSortItem) => {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    setKeyboardPicked(null);
+    setActiveDrag({
+      itemId: item.id,
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      x: event.clientX,
+      y: event.clientY,
+    });
+    setAnnouncement(`Dragging ${item.name}. Move it over a group and release.`);
+  };
+
+  const movePointerDrag = (event: PointerEvent<HTMLElement>) => {
+    if (!activeDrag || activeDrag.pointerId !== event.pointerId) return;
+    event.preventDefault();
+    setActiveDrag({ ...activeDrag, x: event.clientX, y: event.clientY });
+    setOverGroup(groupAtPoint(event.clientX, event.clientY));
+  };
+
+  const endPointerDrag = (event: PointerEvent<HTMLElement>) => {
+    if (!activeDrag || activeDrag.pointerId !== event.pointerId) return;
+    event.preventDefault();
+    const groupId = groupAtPoint(event.clientX, event.clientY);
+    if (groupId) {
+      finishDrop(activeDrag.itemId, groupId);
+    } else {
+      const item = items.find((candidate) => candidate.id === activeDrag.itemId);
+      setAnnouncement(`${item?.name ?? "Piece"} returned to the unsorted tray.`);
+    }
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+    setActiveDrag(null);
+    setOverGroup(null);
+  };
+
+  const cancelPointerDrag = (event: PointerEvent<HTMLElement>) => {
+    if (!activeDrag || activeDrag.pointerId !== event.pointerId) return;
+    setActiveDrag(null);
+    setOverGroup(null);
+    setAnnouncement("Drag cancelled.");
+  };
+
+  const pickUpWithKeyboard = (event: KeyboardEvent<HTMLElement>, item: DragSortItem) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      setKeyboardPicked((current) => current === item.id ? null : item.id);
+      setAnnouncement(keyboardPicked === item.id
+        ? `${item.name} returned to the unsorted tray.`
+        : `${item.name} picked up. Focus a sorting group and press Enter to drop it.`);
+    } else if (event.key === "Escape") {
+      setKeyboardPicked(null);
+      setAnnouncement("Keyboard drag cancelled.");
+    }
+  };
+
+  const dropWithKeyboard = (event: KeyboardEvent<HTMLElement>, groupId: string) => {
+    if (!keyboardPicked || (event.key !== "Enter" && event.key !== " ")) return;
+    event.preventDefault();
+    finishDrop(keyboardPicked, groupId);
+    setKeyboardPicked(null);
+  };
+
+  return (
+    <div className="drag-sort-board" data-kind={kind} data-active={Boolean(activeDrag || keyboardPicked)}>
+      <p className="visually-hidden" role="status" aria-live="polite" aria-atomic="true">{announcement}</p>
+      <section className="drag-drop-panel" aria-label={`${criterion} sorting groups`}>
+        <header>
+          <span aria-hidden="true">↓</span>
+          <div><strong>Sorting groups</strong><small>Drop each piece into one tray</small></div>
+        </header>
+        <div className="drop-zone-grid">
+          {groups.map((group) => {
+            const placed = items.filter((item) => assignments[item.id] === group.id);
+            return (
+              <div
+                className="drop-zone"
+                role="button"
+                tabIndex={0}
+                key={group.id}
+                data-drop-group={group.id}
+                data-over={overGroup === group.id}
+                data-keyboard-target={Boolean(keyboardPicked)}
+                data-control-id={`GAME-DROP:3.1.2:${controlPrefix}-${group.id}`}
+                aria-label={keyboardPicked
+                  ? `Drop ${items.find((item) => item.id === keyboardPicked)?.name} into ${group.label}`
+                  : `${group.label} sorting group, ${placed.length} placed`}
+                onKeyDown={(event) => dropWithKeyboard(event, group.id)}
+              >
+                <div className="drop-zone-label">
+                  <span aria-hidden="true">↧</span>
+                  <strong>{group.label}</strong>
+                  <small>{placed.length} placed</small>
+                </div>
+                <div className="drop-zone-contents" aria-hidden="true">
+                  {placed.map((item) => (
+                    <span className="placed-piece" key={item.id}>
+                      <span className="placed-piece-visual">{item.visual}</span>
+                      <small>{item.name}</small>
+                    </span>
+                  ))}
+                  {placed.length === 0 && <span className="drop-zone-empty">Drop here</span>}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="drag-piece-tray" aria-label={`Unsorted pieces for the ${criterion} rule`}>
+        <header>
+          <span aria-hidden="true">⠿</span>
+          <div>
+            <strong>{unsortedItems.length === 0 ? "Tray sorted" : `${unsortedItems.length} pieces to sort`}</strong>
+            <small>Grab, drag and release · Keyboard: Enter, then choose a tray</small>
+          </div>
+        </header>
+        <div className="drag-piece-grid">
+          {unsortedItems.map((item) => {
+            const dragging = activeDrag?.itemId === item.id;
+            const picked = keyboardPicked === item.id;
+            const style = dragging
+              ? {
+                  "--drag-x": `${activeDrag.x - activeDrag.startX}px`,
+                  "--drag-y": `${activeDrag.y - activeDrag.startY}px`,
+                } as CSSProperties
+              : undefined;
+            return (
+              <article
+                className="drag-piece"
+                role="button"
+                tabIndex={0}
+                key={item.id}
+                style={style}
+                data-kind={kind}
+                data-dragging={dragging}
+                data-picked={picked}
+                data-wrong={wrongId === item.id}
+                data-control-id={`GAME-DRAG:3.1.2:${controlPrefix}-${item.id}`}
+                aria-label={`${item.name}. ${item.fact}. Drag to sort by ${criterion}.`}
+                aria-pressed={picked}
+                onPointerDown={(event) => startPointerDrag(event, item)}
+                onPointerMove={movePointerDrag}
+                onPointerUp={endPointerDrag}
+                onPointerCancel={cancelPointerDrag}
+                onKeyDown={(event) => pickUpWithKeyboard(event, item)}
+              >
+                <span className="drag-grip" aria-hidden="true">⠿</span>
+                <span className="drag-piece-visual">{item.visual}</span>
+                <span className="drag-piece-copy">
+                  <strong>{item.name}</strong>
+                  <small>{item.fact}</small>
+                </span>
+                <span className="drag-cue" aria-hidden="true">Drag me</span>
+              </article>
+            );
+          })}
+          {unsortedItems.length === 0 && (
+            <div className="drag-tray-complete" role="status">
+              <span aria-hidden="true">✓</span>
+              <strong>Every piece has a place.</strong>
+            </div>
+          )}
+        </div>
+      </section>
+    </div>
+  );
+}
+
 export function ClassificationSortingGame() {
   const [phase, setPhase] = useState<ClassificationPhase>("candy");
   const [candyRoundIndex, setCandyRoundIndex] = useState(0);
@@ -122,7 +354,7 @@ export function ClassificationSortingGame() {
       audio.play("wrong");
       setWrongCandy(candyId);
       setFeedback(`Check the ${candyRound.label.toLowerCase()} clue on ${candy.name}. The object did not change—the sorting rule did.`);
-      return;
+      return false;
     }
 
     const next = { ...candyAssignments, [candyId]: groupId };
@@ -135,6 +367,7 @@ export function ClassificationSortingGame() {
     } else {
       setFeedback(`${candy.name} matches the ${groupId} group. Keep using the same rule.`);
     }
+    return true;
   };
 
   const nextCandyRule = () => {
@@ -180,7 +413,7 @@ export function ClassificationSortingGame() {
       audio.play("wrong");
       setWrongLiving(specimenId);
       setFeedback(`Use the supplied ${livingRound.label.toLowerCase()} fact for ${specimen.name}. This task tests the rule, not what you already know.`);
-      return;
+      return false;
     }
 
     const next = { ...livingAssignments, [specimenId]: groupId };
@@ -193,6 +426,7 @@ export function ClassificationSortingGame() {
     } else {
       setFeedback(`${specimen.name} placed using the stated ${livingRound.label.toLowerCase()} fact.`);
     }
+    return true;
   };
 
   const finishLivingRule = () => {
@@ -298,30 +532,25 @@ export function ClassificationSortingGame() {
           <div className="candy-conveyor" role="region" tabIndex={0} aria-label="Large candy assortment">
             {CANDY_ASSORTMENT.map((candy) => <CandyVisual key={candy.id} id={candy.id} />)}
           </div>
-          <div className="sorting-card-grid">
-            {candyRound.itemIds.map((id) => {
+          <DragSortBoard
+            key={`candy-${candyRound.id}`}
+            kind="candy"
+            criterion={candyRound.label}
+            controlPrefix={`candy-${candyRound.id}`}
+            groups={candyRound.groups}
+            assignments={candyAssignments}
+            wrongId={wrongCandy}
+            items={candyRound.itemIds.map((id) => {
               const candy = CANDY_ASSORTMENT.find((item) => item.id === id)!;
-              const assigned = candyAssignments[id];
-              return (
-                <article className="sorting-card candy-card" data-wrong={wrongCandy === id} data-complete={Boolean(assigned)} key={id}>
-                  <CandyVisual id={id} />
-                  <div>
-                    <strong>{candy.name}</strong>
-                    <small>{candy.size} · {candy.colour} · {candy.shape} · {candy.taste}</small>
-                  </div>
-                  {assigned
-                    ? <p className="sorting-card-success">✓ {candyRound.groups.find((group) => group.id === assigned)?.label}</p>
-                    : (
-                      <div className="sorting-card-actions" role="group" aria-label={`Sort ${candy.name} by ${candyRound.label}`}>
-                        {candyRound.groups.map((group) => (
-                          <button type="button" key={group.id} onClick={() => sortCandy(id, group.id)} data-control-id={`GAME-ACTION:3.1.2:candy-${candyRound.id}-${id}-${group.id}`}>{group.label}</button>
-                        ))}
-                      </div>
-                    )}
-                </article>
-              );
+              return {
+                id,
+                name: candy.name,
+                fact: `${candy.size} · ${candy.colour} · ${candy.shape} · ${candy.taste}`,
+                visual: <CandyVisual id={id} />,
+              };
             })}
-          </div>
+            onDrop={(itemId, groupId) => sortCandy(itemId as CandyId, groupId as CandySortGroupId)}
+          />
           {candyComplete && (
             <button className="button button-primary sorting-next" type="button" onClick={nextCandyRule} data-control-id={`GAME-ACTION:3.1.2:candy-next-${candyRound.id}`}>
               {candyRoundIndex === CANDY_SORT_ROUNDS.length - 1 ? "Move to the button challenge" : "Change the sorting rule"}
@@ -395,27 +624,25 @@ export function ClassificationSortingGame() {
               </button>
             ))}
           </div>
-          <div className="sorting-card-grid living-card-grid">
-            {livingRound.items.map((roundItem) => {
+          <DragSortBoard
+            key={`living-${livingRound.id}`}
+            kind="living"
+            criterion={livingRound.label}
+            controlPrefix={`living-${livingRound.id}`}
+            groups={livingRound.groups}
+            assignments={livingAssignments}
+            wrongId={wrongLiving}
+            items={livingRound.items.map((roundItem) => {
               const specimen = LIVING_SORT_SPECIMENS.find((item) => item.id === roundItem.id)!;
-              const assigned = livingAssignments[specimen.id];
-              return (
-                <article className="sorting-card living-sort-card" data-wrong={wrongLiving === specimen.id} data-complete={Boolean(assigned)} key={specimen.id}>
-                  <span className="living-symbol" aria-hidden="true">{specimen.symbol}</span>
-                  <div><strong>{specimen.name}</strong><small>{roundItem.fact}</small></div>
-                  {assigned
-                    ? <p className="sorting-card-success">✓ {livingRound.groups.find((group) => group.id === assigned)?.label}</p>
-                    : (
-                      <div className="sorting-card-actions" role="group" aria-label={`Sort ${specimen.name} by ${livingRound.label}`}>
-                        {livingRound.groups.map((group) => (
-                          <button type="button" key={group.id} onClick={() => sortLiving(specimen.id, group.id)} data-control-id={`GAME-ACTION:3.1.2:living-${livingRound.id}-${specimen.id}-${group.id}`}>{group.label}</button>
-                        ))}
-                      </div>
-                    )}
-                </article>
-              );
+              return {
+                id: specimen.id,
+                name: specimen.name,
+                fact: roundItem.fact,
+                visual: <span className="living-symbol" aria-hidden="true">{specimen.symbol}</span>,
+              };
             })}
-          </div>
+            onDrop={(itemId, groupId) => sortLiving(itemId as LivingSortSpecimenId, groupId as LivingSortGroupId)}
+          />
           {livingComplete && (
             <button className="button button-primary sorting-next" type="button" onClick={finishLivingRule} data-control-id={`GAME-ACTION:3.1.2:living-next-${livingRound.id}`}>
               {livingCompleted.length === LIVING_SORT_ROUNDS.length - 1 ? "Explain why classification matters" : "Choose another sorting rule"}

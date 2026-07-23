@@ -110,13 +110,17 @@ try {
     shape: [["jumbo-lollipop", "round"], ["lemon-drop", "round"], ["sour-strap", "long"], ["apple-rope", "long"], ["gummy-ring", "ring"], ["peach-ring", "ring"]],
     taste: [["sour-strap", "sour"], ["lemon-drop", "sour"], ["apple-rope", "sour"], ["peach-ring", "sour"], ["marshmallow", "sweet"], ["choc-button", "sweet"]],
   };
-  await page.locator('[data-control-id="GAME-ACTION:3.1.2:candy-size-mini-mint-large"]').click();
-  check(await page.locator(".sorting-card[data-complete='true']").count() === 0, "A wrong candy sort advanced progress.");
+  const keyboardDrop = async (prefix, item, group) => {
+    await page.locator(`[data-control-id="GAME-DRAG:3.1.2:${prefix}-${item}"]`).focus();
+    await page.keyboard.press("Enter");
+    await page.locator(`[data-control-id="GAME-DROP:3.1.2:${prefix}-${group}"]`).focus();
+    await page.keyboard.press("Enter");
+  };
+  await keyboardDrop("candy-size", "mini-mint", "large");
+  check(await page.locator(".placed-piece").count() === 0, "A wrong candy sort advanced progress.");
   for (const [round, placements] of Object.entries(candyRounds)) {
     for (const [item, group] of placements) {
-      const control = page.locator(`[data-control-id="GAME-ACTION:3.1.2:candy-${round}-${item}-${group}"]`);
-      await control.focus();
-      await page.keyboard.press("Enter");
+      await keyboardDrop(`candy-${round}`, item, group);
     }
     await page.locator(`[data-control-id="GAME-ACTION:3.1.2:candy-next-${round}"]`).click();
   }
@@ -135,7 +139,7 @@ try {
   for (const [round, placements] of Object.entries(livingRounds)) {
     if (round !== "size") await page.locator(`[data-control-id="GAME-ACTION:3.1.2:living-rule-${round}"]`).click();
     for (const [item, group] of placements) {
-      await page.locator(`[data-control-id="GAME-ACTION:3.1.2:living-${round}-${item}-${group}"]`).click();
+      await keyboardDrop(`living-${round}`, item, group);
     }
     await page.locator(`[data-control-id="GAME-ACTION:3.1.2:living-next-${round}"]`).click();
   }

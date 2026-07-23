@@ -76,14 +76,24 @@ describe("LivingWorldGame keyboard play paths", () => {
       expect(control).not.toBeNull();
       await user.click(control!);
     };
+    const dragWithKeyboard = async (prefix: string, item: string, group: string) => {
+      const piece = container.querySelector<HTMLElement>(`[data-control-id="GAME-DRAG:3.1.2:${prefix}-${item}"]`);
+      const tray = container.querySelector<HTMLElement>(`[data-control-id="GAME-DROP:3.1.2:${prefix}-${group}"]`);
+      expect(piece).not.toBeNull();
+      expect(tray).not.toBeNull();
+      piece!.focus();
+      await user.keyboard("{Enter}");
+      tray!.focus();
+      await user.keyboard("{Enter}");
+    };
 
-    await clickControl("GAME-ACTION:3.1.2:candy-size-mini-mint-large");
+    await dragWithKeyboard("candy-size", "mini-mint", "large");
     expect(screen.getByText(/sorting rule did/i)).toBeInTheDocument();
 
     for (const round of CANDY_SORT_ROUNDS) {
       for (const id of round.itemIds) {
         const candy = CANDY_ASSORTMENT.find((item) => item.id === id)!;
-        await clickControl(`GAME-ACTION:3.1.2:candy-${round.id}-${id}-${candy[round.id]}`);
+        await dragWithKeyboard(`candy-${round.id}`, id, candy[round.id]);
       }
       await clickControl(`GAME-ACTION:3.1.2:candy-next-${round.id}`);
     }
@@ -96,7 +106,7 @@ describe("LivingWorldGame keyboard play paths", () => {
     for (const round of LIVING_SORT_ROUNDS) {
       if (round.id !== "size") await clickControl(`GAME-ACTION:3.1.2:living-rule-${round.id}`);
       for (const item of round.items) {
-        await clickControl(`GAME-ACTION:3.1.2:living-${round.id}-${item.id}-${item.answer}`);
+        await dragWithKeyboard(`living-${round.id}`, item.id, item.answer);
       }
       await clickControl(`GAME-ACTION:3.1.2:living-next-${round.id}`);
     }

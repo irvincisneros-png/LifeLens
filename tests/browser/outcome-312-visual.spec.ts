@@ -14,7 +14,8 @@ async function completeCandyStage(page: Page) {
   for (const round of CANDY_SORT_ROUNDS) {
     for (const id of round.itemIds) {
       const candy = CANDY_ASSORTMENT.find((item) => item.id === id)!;
-      await page.locator(`[data-control-id="GAME-ACTION:3.1.2:candy-${round.id}-${id}-${candy[round.id]}"]`).click();
+      await page.locator(`[data-control-id="GAME-DRAG:3.1.2:candy-${round.id}-${id}"]`)
+        .dragTo(page.locator(`[data-control-id="GAME-DROP:3.1.2:candy-${round.id}-${candy[round.id]}"]`));
     }
     await page.locator(`[data-control-id="GAME-ACTION:3.1.2:candy-next-${round.id}"]`).click();
   }
@@ -26,7 +27,8 @@ async function completeLivingStage(page: Page) {
       await page.locator(`[data-control-id="GAME-ACTION:3.1.2:living-rule-${round.id}"]`).click();
     }
     for (const item of round.items) {
-      await page.locator(`[data-control-id="GAME-ACTION:3.1.2:living-${round.id}-${item.id}-${item.answer}"]`).click();
+      await page.locator(`[data-control-id="GAME-DRAG:3.1.2:living-${round.id}-${item.id}"]`)
+        .dragTo(page.locator(`[data-control-id="GAME-DROP:3.1.2:living-${round.id}-${item.answer}"]`));
     }
     await page.locator(`[data-control-id="GAME-ACTION:3.1.2:living-next-${round.id}"]`).click();
   }
@@ -40,11 +42,15 @@ test("3.1.2 teaches classification through candy, buttons and everyday living th
   await expect(page.getByRole("region", { name: "Full syllabus outcome 3.1.2" })).toContainText("Discuss the role and importance of classification in ordering and organising the diversity of life on Earth");
   await expect(page.locator(".sorting-game")).toHaveAttribute("data-phase", "candy");
   await expect(page.locator(".candy-conveyor .candy-visual")).toHaveCount(12);
+  await expect(page.locator(".drag-piece")).toHaveCount(6);
+  await expect(page.locator(".drop-zone")).toHaveCount(2);
+  await expect(page.locator(".sorting-card-actions")).toHaveCount(0);
   await expect(page.locator(".sorting-game")).not.toContainText(/Animals section|Plants section|Fungi section|Protists|Paramecium|one cell/i);
 
-  await page.locator('[data-control-id="GAME-ACTION:3.1.2:candy-size-mini-mint-large"]').click();
+  await page.locator('[data-control-id="GAME-DRAG:3.1.2:candy-size-mini-mint"]')
+    .dragTo(page.locator('[data-control-id="GAME-DROP:3.1.2:candy-size-large"]'));
   await expect(page.locator(".sorting-feedback")).toContainText("sorting rule");
-  await expect(page.locator(".sorting-card[data-complete='true']")).toHaveCount(0);
+  await expect(page.locator(".placed-piece")).toHaveCount(0);
 
   await completeCandyStage(page);
   await expect(page.locator(".sorting-game")).toHaveAttribute("data-phase", "buttons");
@@ -83,15 +89,19 @@ test("3.1.2 remains keyboard-operable, contained and accessible at 320 px", asyn
   await page.setViewportSize({ width: 320, height: 900 });
   await page.goto("/play/3-1-2");
 
-  const action = page.locator('[data-control-id="GAME-ACTION:3.1.2:candy-size-mini-mint-small"]');
-  await action.focus();
-  await expect(action).toBeFocused();
+  const piece = page.locator('[data-control-id="GAME-DRAG:3.1.2:candy-size-mini-mint"]');
+  await piece.focus();
+  await expect(piece).toBeFocused();
   await page.keyboard.press("Enter");
-  await expect(page.locator(".sorting-card[data-complete='true']")).toHaveCount(1);
+  const tray = page.locator('[data-control-id="GAME-DROP:3.1.2:candy-size-small"]');
+  await tray.focus();
+  await expect(tray).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".placed-piece")).toHaveCount(1);
 
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
-  const smallestAction = await page.locator(".sorting-game button").evaluateAll((buttons) =>
-    Math.min(...buttons.map((button) => button.getBoundingClientRect().height)),
+  const smallestAction = await page.locator(".sorting-game button, .drag-piece, .drop-zone").evaluateAll((controls) =>
+    Math.min(...controls.map((control) => control.getBoundingClientRect().height)),
   );
   expect(smallestAction).toBeGreaterThanOrEqual(44);
 
