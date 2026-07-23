@@ -1,6 +1,6 @@
 # LifeLens Year 7 science mini-games
 
-LifeLens is a public, visual Year 7 science mini-game site. The current release contains **MRS GREN: Signs of Life** for outcome 3.1.1, **Curator Chaos: Biodiversity Rescue** for outcome 3.1.2 and **Taxonomy Lens: Kangaroo ID** for outcome 3.1.3. Every other listed syllabus dot point is visible in the catalogue as TBA and cannot be opened yet.
+LifeLens is a public, visual Year 7 science mini-game site. The current release contains **MRS GREN: Signs of Life** for outcome 3.1.1, **Sort It Out: Classification Challenge** for outcome 3.1.2 and **Taxonomy Lens: Kangaroo ID** for outcome 3.1.3. Every other listed syllabus dot point is visible in the catalogue as TBA and cannot be opened yet.
 
 [Open LifeLens](https://irvincisneros-png.github.io/LifeLens/)
 

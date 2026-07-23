@@ -1,58 +1,81 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import {
+  CANDY_ASSORTMENT,
+  CANDY_SORT_ROUNDS,
+  CLASSIFICATION_GAME_BENEFITS,
+  LIVING_SORT_ROUNDS,
+} from "../../src/games/living/outcome-games-living";
 import { failOnUnexpectedPageErrors } from "./test-helpers";
 
 test.use({ serviceWorkers: "block" });
 
-const archiveGroups = {
-  animal: ["kookaburra", "wombat", "blue-tongue"],
-  plant: ["sunflower", "birds-nest-fern", "sphagnum"],
-  fungus: ["oyster-mushroom", "bracket-fungus", "bread-mould"],
-  protist: ["paramecium", "euglena", "diatoms"],
-} as const;
-
-async function completeSorting(page: Page) {
-  for (const [group, specimens] of Object.entries(archiveGroups)) {
-    for (const specimen of specimens) {
-      await page.locator(`[data-control-id="GAME-ACTION:3.1.2:select-${specimen}"]`).click();
-      await page.locator(`[data-control-id="GAME-ACTION:3.1.2:place-${group}"]`).click();
+async function completeCandyStage(page: Page) {
+  for (const round of CANDY_SORT_ROUNDS) {
+    for (const id of round.itemIds) {
+      const candy = CANDY_ASSORTMENT.find((item) => item.id === id)!;
+      await page.locator(`[data-control-id="GAME-ACTION:3.1.2:candy-${round.id}-${id}-${candy[round.id]}"]`).click();
     }
+    await page.locator(`[data-control-id="GAME-ACTION:3.1.2:candy-next-${round.id}"]`).click();
   }
 }
 
-test("3.1.2 turns twelve detailed specimens into an ordered, searchable shared system", async ({ page }) => {
+async function completeLivingStage(page: Page) {
+  for (const round of LIVING_SORT_ROUNDS) {
+    if (round.id !== "size") {
+      await page.locator(`[data-control-id="GAME-ACTION:3.1.2:living-rule-${round.id}"]`).click();
+    }
+    for (const item of round.items) {
+      await page.locator(`[data-control-id="GAME-ACTION:3.1.2:living-${round.id}-${item.id}-${item.answer}"]`).click();
+    }
+    await page.locator(`[data-control-id="GAME-ACTION:3.1.2:living-next-${round.id}"]`).click();
+  }
+}
+
+test("3.1.2 teaches classification through candy, buttons and everyday living things", async ({ page }) => {
   const errors = failOnUnexpectedPageErrors(page);
   await page.goto("/play/3-1-2");
 
-  await expect(page.getByRole("heading", { level: 1, name: "Curator Chaos: Biodiversity Rescue" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Sort It Out: Classification Challenge" })).toBeVisible();
   await expect(page.getByRole("region", { name: "Full syllabus outcome 3.1.2" })).toContainText("Discuss the role and importance of classification in ordering and organising the diversity of life on Earth");
-  await expect(page.locator(".biodiversity-game")).toHaveAttribute("data-phase", "sort");
-  await expect(page.locator(".archive-specimen-grid button")).toHaveCount(12);
-  await expect(page.locator(".archive-portrait").first()).toHaveCSS("background-image", /classification-atlas-v1\.png/);
-  await expect(page.getByRole("list", { name: "Why classification matters" }).getByRole("listitem")).toHaveCount(4);
+  await expect(page.locator(".sorting-game")).toHaveAttribute("data-phase", "candy");
+  await expect(page.locator(".candy-conveyor .candy-visual")).toHaveCount(12);
+  await expect(page.locator(".sorting-game")).not.toContainText(/Animals section|Plants section|Fungi section|Protists|Paramecium|one cell/i);
 
-  await page.locator('[data-control-id="GAME-ACTION:3.1.2:select-kookaburra"]').click();
-  await page.locator('[data-control-id="GAME-ACTION:3.1.2:place-fungus"]').click();
-  await expect(page.locator(".archive-feedback")).toContainText("conflicts with the record");
-  await expect(page.locator(".archive-system-meter")).toContainText("0/12");
+  await page.locator('[data-control-id="GAME-ACTION:3.1.2:candy-size-mini-mint-large"]').click();
+  await expect(page.locator(".sorting-feedback")).toContainText("sorting rule");
+  await expect(page.locator(".sorting-card[data-complete='true']")).toHaveCount(0);
 
-  await completeSorting(page);
-  await expect(page.getByText("Twelve records ordered")).toBeVisible();
-  await page.locator('[data-control-id="GAME-ACTION:3.1.2:start-identify"]').click();
-  await expect(page.locator(".biodiversity-game")).toHaveAttribute("data-phase", "identify");
+  await completeCandyStage(page);
+  await expect(page.locator(".sorting-game")).toHaveAttribute("data-phase", "buttons");
+  await expect(page.locator(".button-piece")).toHaveCount(10);
 
-  await page.locator('[data-control-id="GAME-ACTION:3.1.2:identify-sunflower"]').click();
-  await expect(page.locator(".archive-feedback")).toContainText("misses at least one scanner clue");
-  await page.locator('[data-control-id="GAME-ACTION:3.1.2:identify-paramecium"]').click();
-  await page.locator('[data-control-id="GAME-ACTION:3.1.2:compare-nutrition-route"]').click();
-  await page.locator('[data-control-id="GAME-ACTION:3.1.2:handover-name-shared-name"]').click();
-  await page.locator('[data-control-id="GAME-ACTION:3.1.2:handover-section-animals"]').click();
-  await page.locator('[data-control-id="GAME-ACTION:3.1.2:handover-evidence-recorded-features"]').click();
-  await page.locator('[data-control-id="GAME-ACTION:3.1.2:transmit"]').click();
+  await page.locator('[data-control-id="GAME-ACTION:3.1.2:button-rule-colour"]').check();
+  await page.locator('[data-control-id="GAME-ACTION:3.1.2:button-rule-owner"]').check();
+  await page.locator('[data-control-id="GAME-ACTION:3.1.2:button-rule-luck"]').check();
+  await page.locator('[data-control-id="GAME-ACTION:3.1.2:button-check"]').click();
+  await expect(page.locator(".sorting-feedback")).toContainText("observed or measured");
+  await page.locator('[data-control-id="GAME-ACTION:3.1.2:button-rule-owner"]').uncheck();
+  await page.locator('[data-control-id="GAME-ACTION:3.1.2:button-rule-luck"]').uncheck();
+  await page.locator('[data-control-id="GAME-ACTION:3.1.2:button-rule-shape"]').check();
+  await page.locator('[data-control-id="GAME-ACTION:3.1.2:button-rule-holes"]').check();
+  await page.locator('[data-control-id="GAME-ACTION:3.1.2:button-check"]').click();
 
-  await expect(page.getByRole("heading", { name: "Chaos became a shared system." })).toBeVisible();
-  await expect(page.locator(".archive-completion-wall .archive-portrait")).toHaveCount(12);
-  await expect(page.getByRole("list", { name: "Why classification matters" })).toContainText("OrderonlineIdentifyonlineCompareonlineCommunicateonline");
+  await expect(page.locator(".sorting-game")).toHaveAttribute("data-phase", "living");
+  await expect(page.getByText("Sort by size compared with a school backpack.")).toBeVisible();
+  await completeLivingStage(page);
+  await expect(page.locator(".sorting-game")).toHaveAttribute("data-phase", "why");
+
+  for (const benefit of CLASSIFICATION_GAME_BENEFITS.filter((item) => item.correct)) {
+    await page.locator(`[data-control-id="GAME-ACTION:3.1.2:benefit-${benefit.id}"]`).check();
+  }
+  await page.locator('[data-control-id="GAME-ACTION:3.1.2:benefits-check"]').click();
+
+  await expect(page.getByRole("heading", { name: "One collection. Many useful lenses." })).toBeVisible();
+  await expect(page.locator(".sorting-completion")).toContainText("order and organise");
+  await expect(page.locator(".sorting-completion")).toContainText("identify living things");
+  await expect(page.locator(".sorting-completion")).toContainText("compare similarities and differences");
+  await expect(page.locator(".sorting-completion")).toContainText("communicate using shared criteria");
   expect(errors()).toEqual([]);
 });
 
@@ -60,17 +83,14 @@ test("3.1.2 remains keyboard-operable, contained and accessible at 320 px", asyn
   await page.setViewportSize({ width: 320, height: 900 });
   await page.goto("/play/3-1-2");
 
-  const specimen = page.locator('[data-control-id="GAME-ACTION:3.1.2:select-kookaburra"]');
-  await specimen.focus();
-  await expect(specimen).toBeFocused();
+  const action = page.locator('[data-control-id="GAME-ACTION:3.1.2:candy-size-mini-mint-small"]');
+  await action.focus();
+  await expect(action).toBeFocused();
   await page.keyboard.press("Enter");
-  const cabinet = page.locator('[data-control-id="GAME-ACTION:3.1.2:place-animal"]');
-  await cabinet.focus();
-  await page.keyboard.press("Enter");
-  await expect(page.locator(".archive-system-meter")).toContainText("1/12");
+  await expect(page.locator(".sorting-card[data-complete='true']")).toHaveCount(1);
 
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
-  const smallestAction = await page.locator(".biodiversity-game button").evaluateAll((buttons) =>
+  const smallestAction = await page.locator(".sorting-game button").evaluateAll((buttons) =>
     Math.min(...buttons.map((button) => button.getBoundingClientRect().height)),
   );
   expect(smallestAction).toBeGreaterThanOrEqual(44);

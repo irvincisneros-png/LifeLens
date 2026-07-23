@@ -1,16 +1,17 @@
 import { describe, expect, it } from "vitest";
 import {
-  BIODIVERSITY_ARCHIVE_GROUPS,
-  BIODIVERSITY_ARCHIVE_SPECIMENS,
-  BIODIVERSITY_COMPARE_CHOICES,
-  biodiversityArchiveChoiceIsCorrect,
-  biodiversityCompareChoiceIsCorrect,
-  biodiversityHandoverIsClear,
+  BUTTON_ASSORTMENT,
+  BUTTON_SORT_CRITERIA,
+  CANDY_ASSORTMENT,
+  CANDY_SORT_ROUNDS,
+  CLASSIFICATION_GAME_BENEFITS,
   CURATOR_HANDOVER_OPTIONS,
   FEATURE_DETECTIVE_ROUNDS,
   HABITAT_GAME_ROUNDS,
   HABITAT_ROUTE_MISSIONS,
   LIFE_SIGNAL_CASES,
+  LIVING_SORT_ROUNDS,
+  LIVING_SORT_SPECIMENS,
   MRS_GREN_STATIONS,
   STRUCTURAL_COMPARISON_MISSIONS,
   TAXONOMY_NAME_TOKENS,
@@ -18,6 +19,9 @@ import {
   TAXONOMY_RANK_BANK,
   TAXONOMY_RANKS,
   TAXONOMY_SPECIMENS,
+  buttonCriteriaAreUseful,
+  candySortChoiceIsCorrect,
+  classificationBenefitsAreCorrect,
   curatorHandoverIsClear,
   curatorChoiceIsCorrect,
   featureDetectiveChoiceIsCorrect,
@@ -25,6 +29,7 @@ import {
   habitatRouteChoiceIsCorrect,
   lifeSignalChoiceIsCorrect,
   lifeSignalEvidenceReady,
+  livingSortChoiceIsCorrect,
   mrsGrenChoiceIsCorrect,
   nextTaxonomyRank,
   structuralComparisonChoiceIsCorrect,
@@ -73,19 +78,47 @@ describe("Living World outcome game logic", () => {
     expect(CURATOR_HANDOVER_OPTIONS.filter((choice) => curatorHandoverIsClear(choice.id))).toHaveLength(1);
   });
 
-  it("builds the 3.1.2 visual archive from twelve specimens and one valid route per mission", () => {
-    expect(BIODIVERSITY_ARCHIVE_SPECIMENS).toHaveLength(12);
-    expect(BIODIVERSITY_ARCHIVE_GROUPS).toHaveLength(4);
-    expect(new Set(BIODIVERSITY_ARCHIVE_SPECIMENS.map((item) => item.atlasIndex)).size).toBe(12);
-    for (const group of BIODIVERSITY_ARCHIVE_GROUPS) {
-      expect(BIODIVERSITY_ARCHIVE_SPECIMENS.filter((item) => item.group === group.id)).toHaveLength(3);
+  it("builds 3.1.2 from candy, buttons and familiar living things without formal group knowledge", () => {
+    expect(CANDY_ASSORTMENT).toHaveLength(12);
+    expect(CANDY_SORT_ROUNDS.map((round) => round.id)).toEqual(["size", "colour", "shape", "taste"]);
+    for (const round of CANDY_SORT_ROUNDS) {
+      expect(round.itemIds).toHaveLength(6);
+      for (const id of round.itemIds) {
+        const candy = CANDY_ASSORTMENT.find((item) => item.id === id)!;
+        expect(candySortChoiceIsCorrect(
+          round.id,
+          id,
+          candy[round.id] as Parameters<typeof candySortChoiceIsCorrect>[2],
+        )).toBe(true);
+      }
+      for (const group of round.groups) {
+        expect(round.itemIds.some((id) => candySortChoiceIsCorrect(round.id, id, group.id))).toBe(true);
+      }
     }
-    for (const specimen of BIODIVERSITY_ARCHIVE_SPECIMENS) {
-      expect(biodiversityArchiveChoiceIsCorrect(specimen.id, specimen.group)).toBe(true);
+
+    expect(BUTTON_ASSORTMENT).toHaveLength(10);
+    const usefulButtonRules = BUTTON_SORT_CRITERIA.filter((criterion) => criterion.useful).map((criterion) => criterion.id);
+    expect(usefulButtonRules).toEqual(["colour", "size", "shape", "holes", "material"]);
+    expect(buttonCriteriaAreUseful(["colour", "shape", "holes"])).toBe(true);
+    expect(buttonCriteriaAreUseful(["colour", "shape", "owner"])).toBe(false);
+
+    expect(LIVING_SORT_SPECIMENS).toHaveLength(12);
+    expect(LIVING_SORT_ROUNDS.map((round) => round.id)).toEqual(["size", "shape", "habitat", "food"]);
+    for (const round of LIVING_SORT_ROUNDS) {
+      expect(round.items).toHaveLength(6);
+      for (const item of round.items) {
+        expect(item.fact.length).toBeGreaterThan(8);
+        expect(livingSortChoiceIsCorrect(round.id, item.id, item.answer)).toBe(true);
+      }
+      for (const group of round.groups) {
+        expect(round.items.some((item) => item.answer === group.id)).toBe(true);
+      }
     }
-    expect(BIODIVERSITY_COMPARE_CHOICES.filter((choice) => biodiversityCompareChoiceIsCorrect(choice.id))).toHaveLength(1);
-    expect(biodiversityHandoverIsClear({ name: "shared-name", section: "animals", evidence: "recorded-features" })).toBe(true);
-    expect(biodiversityHandoverIsClear({ name: "nickname", section: "animals", evidence: "recorded-features" })).toBe(false);
+
+    const correctBenefits = CLASSIFICATION_GAME_BENEFITS.filter((benefit) => benefit.correct).map((benefit) => benefit.id);
+    expect(correctBenefits).toEqual(["order", "identify", "compare", "communicate"]);
+    expect(classificationBenefitsAreCorrect(correctBenefits)).toBe(true);
+    expect(classificationBenefitsAreCorrect([...correctBenefits, "fixed"])).toBe(false);
   });
 
   it("builds the exact seven-rank order", () => {

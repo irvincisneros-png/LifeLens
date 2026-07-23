@@ -97,43 +97,53 @@ try {
   await page.evaluate(() => localStorage.removeItem("lifelens.game-audio-muted"));
   const classificationUrl = new URL("play/3-1-2/", targetUrl).toString();
   await page.goto(classificationUrl, { waitUntil: "networkidle" });
-  check(await page.getByRole("heading", { level: 1, name: "Curator Chaos: Biodiversity Rescue" }).isVisible(), "3.1.2 heading is missing.");
+  check(await page.getByRole("heading", { level: 1, name: "Sort It Out: Classification Challenge" }).isVisible(), "3.1.2 heading is missing.");
   check((await page.getByRole("region", { name: "Full syllabus outcome 3.1.2" }).innerText()).includes("Discuss the role and importance of classification in ordering and organising the diversity of life on Earth"), "The 3.1.2 page is missing its full syllabus outcome.");
-  check(await page.locator(".archive-specimen-grid button").count() === 12, "3.1.2 must begin with twelve visual specimens.");
-  check((await page.locator(".archive-portrait").first().evaluate((element) => getComputedStyle(element).backgroundImage)).includes("/LifeLens/images/classification-atlas-v1.png"), "The detailed classification atlas is not loaded from the Pages release path.");
-  const classificationAtlasResponse = await context.request.get(new URL("images/classification-atlas-v1.png", targetUrl).toString());
-  check(classificationAtlasResponse.ok() && Number(classificationAtlasResponse.headers()["content-length"] ?? 0) > 1_000_000, "The classification atlas asset is missing or incomplete.");
+  check(await page.locator(".candy-conveyor .candy-visual").count() === 12, "3.1.2 must begin with a twelve-candy assortment.");
+  check(!/Animals section|Plants section|Fungi section|Protists|Paramecium/i.test(await page.locator(".sorting-game").innerText()), "3.1.2 still exposes later formal-group knowledge.");
   const classificationSound = page.locator('[data-control-id="GAME-AUDIO:3.1.2"]');
   check(await classificationSound.getAttribute("aria-pressed") === "false", "3.1.2 sound must start on.");
 
-  const archiveGroups = {
-    animal: ["kookaburra", "wombat", "blue-tongue"],
-    plant: ["sunflower", "birds-nest-fern", "sphagnum"],
-    fungus: ["oyster-mushroom", "bracket-fungus", "bread-mould"],
-    protist: ["paramecium", "euglena", "diatoms"],
+  const candyRounds = {
+    size: [["mini-mint", "small"], ["jumbo-lollipop", "large"], ["lemon-drop", "small"], ["marshmallow", "large"], ["choc-button", "small"], ["liquorice-stick", "large"]],
+    colour: [["jumbo-lollipop", "red"], ["raspberry-chew", "red"], ["sour-strap", "yellow"], ["lemon-drop", "yellow"], ["mini-mint", "green"], ["apple-rope", "green"]],
+    shape: [["jumbo-lollipop", "round"], ["lemon-drop", "round"], ["sour-strap", "long"], ["apple-rope", "long"], ["gummy-ring", "ring"], ["peach-ring", "ring"]],
+    taste: [["sour-strap", "sour"], ["lemon-drop", "sour"], ["apple-rope", "sour"], ["peach-ring", "sour"], ["marshmallow", "sweet"], ["choc-button", "sweet"]],
   };
-  await page.locator('[data-control-id="GAME-ACTION:3.1.2:select-kookaburra"]').click();
-  await page.locator('[data-control-id="GAME-ACTION:3.1.2:place-fungus"]').click();
-  check((await page.locator(".archive-system-meter").innerText()).includes("0/12"), "A wrong archive placement advanced progress.");
-  for (const [group, specimens] of Object.entries(archiveGroups)) {
-    for (const specimen of specimens) {
-      const select = page.locator(`[data-control-id="GAME-ACTION:3.1.2:select-${specimen}"]`);
-      await select.focus();
-      await page.keyboard.press("Enter");
-      const place = page.locator(`[data-control-id="GAME-ACTION:3.1.2:place-${group}"]`);
-      await place.focus();
+  await page.locator('[data-control-id="GAME-ACTION:3.1.2:candy-size-mini-mint-large"]').click();
+  check(await page.locator(".sorting-card[data-complete='true']").count() === 0, "A wrong candy sort advanced progress.");
+  for (const [round, placements] of Object.entries(candyRounds)) {
+    for (const [item, group] of placements) {
+      const control = page.locator(`[data-control-id="GAME-ACTION:3.1.2:candy-${round}-${item}-${group}"]`);
+      await control.focus();
       await page.keyboard.press("Enter");
     }
+    await page.locator(`[data-control-id="GAME-ACTION:3.1.2:candy-next-${round}"]`).click();
   }
-  await page.locator('[data-control-id="GAME-ACTION:3.1.2:start-identify"]').click();
-  await page.locator('[data-control-id="GAME-ACTION:3.1.2:identify-paramecium"]').click();
-  await page.locator('[data-control-id="GAME-ACTION:3.1.2:compare-nutrition-route"]').click();
-  await page.locator('[data-control-id="GAME-ACTION:3.1.2:handover-name-shared-name"]').click();
-  await page.locator('[data-control-id="GAME-ACTION:3.1.2:handover-section-animals"]').click();
-  await page.locator('[data-control-id="GAME-ACTION:3.1.2:handover-evidence-recorded-features"]').click();
-  await page.locator('[data-control-id="GAME-ACTION:3.1.2:transmit"]').click();
-  check(await page.getByRole("heading", { name: "Chaos became a shared system." }).isVisible(), "The complete 3.1.2 path did not finish.");
-  check(await page.locator(".archive-completion-wall .archive-portrait").count() === 12, "The completed archive does not show all twelve specimens.");
+
+  for (const rule of ["colour", "shape", "holes"]) {
+    await page.locator(`[data-control-id="GAME-ACTION:3.1.2:button-rule-${rule}"]`).check();
+  }
+  await page.locator('[data-control-id="GAME-ACTION:3.1.2:button-check"]').click();
+
+  const livingRounds = {
+    size: [["ant", "smaller"], ["frog", "smaller"], ["kookaburra", "smaller"], ["dog", "larger"], ["cow", "larger"], ["gum-tree", "larger"]],
+    shape: [["snake", "long"], ["snail", "compact"], ["goldfish", "compact"], ["mushroom", "compact"], ["sunflower", "spreading"], ["gum-tree", "spreading"]],
+    habitat: [["dog", "land"], ["cow", "land"], ["goldfish", "water"], ["frog", "both"], ["duck", "both"], ["sunflower", "land"]],
+    food: [["cow", "plant-food"], ["snail", "plant-food"], ["frog", "animal-food"], ["kookaburra", "animal-food"], ["sunflower", "makes-food"], ["gum-tree", "makes-food"]],
+  };
+  for (const [round, placements] of Object.entries(livingRounds)) {
+    if (round !== "size") await page.locator(`[data-control-id="GAME-ACTION:3.1.2:living-rule-${round}"]`).click();
+    for (const [item, group] of placements) {
+      await page.locator(`[data-control-id="GAME-ACTION:3.1.2:living-${round}-${item}-${group}"]`).click();
+    }
+    await page.locator(`[data-control-id="GAME-ACTION:3.1.2:living-next-${round}"]`).click();
+  }
+  for (const benefit of ["order", "identify", "compare", "communicate"]) {
+    await page.locator(`[data-control-id="GAME-ACTION:3.1.2:benefit-${benefit}"]`).check();
+  }
+  await page.locator('[data-control-id="GAME-ACTION:3.1.2:benefits-check"]').click();
+  check(await page.getByRole("heading", { name: "One collection. Many useful lenses." }).isVisible(), "The complete 3.1.2 path did not finish.");
   check(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), "3.1.2 overflows at 320 px.");
   const classificationAxe = await new AxeBuilder({ page }).analyze();
   check(!classificationAxe.violations.some((item) => item.impact === "serious" || item.impact === "critical"), "3.1.2 has serious or critical accessibility violations.");

@@ -54,7 +54,7 @@ function Lobby() {
           <div>
             <p className="eyebrow">Three games ready · more in development</p>
             <h1>Pick today&apos;s science outcome.</h1>
-            <p>Power MRS GREN, restore the Biodiversity Archive or build a seven-rank taxonomy. Every other syllabus dot point will unlock as its visual mini-game is completed.</p>
+            <p>Power MRS GREN, learn how classification works in Sort It Out or build a seven-rank taxonomy. Every other syllabus dot point will unlock as its visual mini-game is completed.</p>
           </div>
           <div className="game-lobby-orbit" aria-hidden="true"><span /><span /><span /></div>
         </header>
@@ -114,19 +114,19 @@ function MrsGrenGame() {
 }
 
 function ClassificationGame() {
-  useEffect(() => { document.title = "Curator Chaos: Biodiversity Rescue · LifeLens"; }, []);
+  useEffect(() => { document.title = "Sort It Out: Classification Challenge · LifeLens"; }, []);
   return (
     <Shell game>
       <div className="page-shell mini-game-page" data-game-first="true">
         <header className="mini-game-intro mini-game-intro-first">
           <div>
             <p className="eyebrow">Outcome 3.1.2 · 4–5 min</p>
-            <h1 tabIndex={-1}>Curator Chaos: Biodiversity Rescue</h1>
+            <h1 tabIndex={-1}>Sort It Out: Classification Challenge</h1>
           </div>
-          <p className="mini-game-hook">Twelve specimens. Four archive systems. Turn biodiversity chaos into a shared classification.</p>
+          <p className="mini-game-hook">Candy, buttons and familiar living things. Learn how a clear sorting rule creates useful groups.</p>
         </header>
         <SyllabusOutcome code="3.1.2" title="Discuss the role and importance of classification in ordering and organising the diversity of life on Earth" />
-        <section className="mini-game-stage" aria-label="Curator Chaos: Biodiversity Rescue play area">
+        <section className="mini-game-stage" aria-label="Sort It Out: Classification Challenge play area">
           <LivingWorldGame code="3.1.2" />
         </section>
       </div>
